@@ -637,7 +637,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.76.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.77.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -687,6 +687,10 @@
                         <legend>🎚️ Sound Studio — the owner's own recordings</legend>
                         <p id="sound-studio-help" class="settings-note">Replace any sound of the game with your own recording. Choose the sound you mean, add the file, listen back, then publish: every player hears it from their next start-up. Recorded files only — wav, mp3, ogg, m4a, aac or flac, up to 3 MB. Say <strong>studio</strong> at any time to come straight here.</p>
                         <p id="sound-studio-status" role="status" aria-live="polite">Checking owner access…</p>
+                        <label for="sound-studio-search">Search the sounds</label>
+                        <input id="sound-studio-search" type="search" autocomplete="off" placeholder="fishing, cast, cooking, garden, door…">
+                        <button id="sound-studio-clear" class="menu-btn" type="button">Show every sound again</button>
+                        <p id="sound-studio-count" class="settings-note" role="status" aria-live="polite"></p>
                         <label for="sound-studio-target">Which sound do you want to change?</label>
                         <select id="sound-studio-target">
                             <option value="">Every sound of the game…</option>
@@ -939,6 +943,9 @@
     <script defer src="christmas-decor-v772.js"></script>
     <script defer src="purse-v773.js"></script>
     <script defer src="christmas-town-v776.js"></script>
+    <script defer src="sfx-library-v777.js"></script>
+    <script defer src="kitchen-v777.js"></script>
+    <script defer src="farm-v777.js"></script>
 <script src="accessible-dialogs.js"></script>
 <script defer src="narration-v755.js"></script>
 <script defer src="bsu-server.js"></script>

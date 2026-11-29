@@ -8,6 +8,13 @@ only reaches players after the owner publishes it in the **Sound Studio**
 This page is the shopping list: the exact cue names to publish, what each one
 should sound like, and the words to put into a free sound library's search box.
 
+The studio's list holds **every** sound in the game — combat, travel, shops,
+the minigames, fishing, the kitchen, the garden, presents, Christmas City, the
+music — grouped under a heading that says what the sound is *for*, with a search
+box above it. Type `water` and you will be shown `farm-water`, the watering can
+and anything else that mentions water. Nothing is menu-only: every row in the
+list is a cue the game actually plays.
+
 ---
 
 ## 1. Where to search (free, no copyright problems)
@@ -67,7 +74,72 @@ spoken voice instead, not its effect.
 
 ---
 
-## 3. Other moments worth a real recording
+## 3. Fishing, the kitchen, the garden, presents, the season, doors
+
+These are the sounds added in 7.77.0. Every one of them already plays in the
+game on a borrowed recording, so nothing is silent while you shop for the real
+thing — but each one is its own cue in the studio, with its own row in the
+**Sound Studio** list under the heading named below. Publishing any of them
+replaces it for every player at their next start-up.
+
+### Fishing — *"One cast, one bite, one fish — four moments and the one that got away."*
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `fish-cast` | the rod comes forward and the line goes out, before anything else happens | `fishing rod cast`, `fishing line whoosh`, `reel spin out` |
+| `fish-bite` | the float goes under and the line tightens | `water plop`, `bobber splash`, `fish bite` |
+| `fish-reel` | the fight: a ratchet reel winding, quick and even | `fishing reel ratchet`, `reel winding` (a clicky one, not a motor) |
+| `fish-catch` | a fish landed: a wet slap on wood | `fish flop`, `fish landed boat` |
+| `fish-escape` | the line goes slack and the water closes over it | `small splash`, `line snap soft` |
+
+### The kitchen — *"Knife, pan, pot and plate: a dish being made."*
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `cook-chop` | the basket is accepted and the knife goes down | `knife chop vegetables`, `cutting board` |
+| `cook-pot` | the pot goes on with everything in it | `pot bubbling`, `stew simmer`, `stirring` |
+| `cook-sizzle` | the moment the pan takes the heat | `pan sizzle`, `frying short` |
+| `cook-plate` | the dish comes off the heat and into the bag | `plate set down`, `bowl ceramic` |
+| `cook-burn` | a dish that catches — the basket is lost | `food burning`, `smoke puff`, `pan flare` |
+
+### Farming and the garden — *"Spade, seed, water, harvest — the soil answering back."*
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `farm-dig` | a bed is turned over | `spade digging`, `shovel soil` |
+| `farm-plant` | the seed is pressed in and the soil closed | `seed planting`, `soil pat` |
+| `farm-water` | the watering can | `watering can pour`, `water leaves` |
+| `farm-harvest` | a crop is pulled | `pulling carrot`, `harvest rustle` |
+| `farm-ripe` | something in the beds is ready to pick | `soft chime`, `ready bell` |
+
+### Presents and counters
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `present-open` | the paper comes off a present | `gift wrap tear`, `paper unwrap` |
+| `present-seal` | a present bought and tied for someone else | `ribbon pull`, `paper fold`, `wax seal stamp` |
+| `shop-buy` | anything bought over a counter | `coins clink`, `purse coins small` |
+| `shop-refuse` | a purchase turned down — not enough rupees, not enough of the basket | `denied buzz soft`, `wooden knock small` |
+
+### Christmas City — *"The season: singing, bells and boots in snow."*
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `carol-raise` | a carol starts at the Carolers' Arch | `choir aah short`, `voices reverb hall` |
+| `bell-chapel` | the Candle Chapel bell, pulled once | `church bell deep`, `cathedral bell single` |
+| `snow-crunch` | walking into Christmas City in the snow | `walking snow crunch`, `footsteps snow` |
+
+### Doors — *"The world opening, and the sound of a key turning."*
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `door-unlock` | a house door that was shut opens — the key turns, the bolt draws back | `key in lock turn`, `deadbolt`, `latch`
+
+A door that refuses to open makes no unlocking sound at all; it stays quiet.
+
+---
+
+## 4. Other moments worth a real recording
 
 | Cue | When it plays | Search terms |
 | --- | --- | --- |
@@ -84,7 +156,7 @@ spoken voice instead, not its effect.
 
 ---
 
-## 4. Making a file the studio will accept
+## 5. Making a file the studio will accept
 
 - **Format:** wav, mp3, ogg, m4a, aac or flac. Mono is plenty for effects.
 - **Size:** 3 MB or smaller (about 30 s of mp3 at 128 kbps).
@@ -93,7 +165,7 @@ spoken voice instead, not its effect.
 - **Name** the file after the cue: `blessing.mp3`, `intro-02-sfx.mp3`.
 - The studio checks the file's real header, so a renamed `.txt` is refused.
 
-## 5. Publishing, and what to do when it refuses
+## 6. Publishing, and what to do when it refuses
 
 1. Settings → **Open the Sound Studio** (or say `studio`).
 2. Choose the sound, or type its cue name; choose what kind of recording it is.

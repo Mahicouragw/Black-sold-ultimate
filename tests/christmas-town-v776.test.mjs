@@ -228,7 +228,7 @@ test('the chapel bells answer once a night and then keep quiet', async t => {
     w.MusicSystem.playSFX = name => played.push(name);
     assert.equal(G.ringCandleBells(new w.Date()), true);
     assert.match(narrative(w), /the arch answers from across the city/);
-    assert.deepEqual(played, ['game-win'], 'a recorded bell, not a synthesised one');
+    assert.deepEqual(played, ['bell-chapel'], 'the chapel has its own recorded bell since 7.77.0');
     assert.equal(G.ringCandleBells(new w.Date()), false);
     assert.match(narrative(w), /already answered tonight/);
 
