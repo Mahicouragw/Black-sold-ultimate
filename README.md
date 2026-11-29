@@ -14,6 +14,51 @@ connection returns the stored Google session signs itself back in — on the
 seconds. "Continue with Google" appears in exactly one case: the saved sign-in
 has genuinely expired, and the line then says so.
 
+## A kitchen that asks for a basket, and a garden to fill it (7.77.0)
+
+Cooking used to take one food item and hand back "cooked" plus that item's name.
+That is warming something up, not cooking. Every dish now wants two, three or
+four things out of the bag — a silver trout, a mountain flower and a swamp herb
+for **herb trout**; flour, honey and a moon berry for **honey cakes** — and the
+pan is only put on when the whole basket is there. `cook` with nothing after it
+reads the book against the bag and tells you what is missing; `cook herb trout`
+cooks it; `cook honey jar` tells you which dishes want honey. The chooser above
+the message box lists dishes, not ingredients, with what each one still needs.
+
+- **A hand can slip.** A dish can catch; when it does, the basket is gone and the
+  kitchen says so plainly. Luck improves with the cooking skill, never beyond
+  ninety-five in a hundred.
+- **The garden.** Four beds behind Kaliwasch Market Square, and the Garden Path
+  is the second place to dig. Seed is bought for rupees from the seed tray on any
+  provisions counter or with `buy seed wheat`. `plant wheat` presses it in,
+  `water` brings it on by a third of what is left, `harvest` picks it when it is
+  ripe. Beds grow while the game is closed, because growth is measured from when
+  the seed went in, and they come back after a reload.
+- **What grows, feeds the kitchen.** Wheat becomes flour sacks, herb becomes
+  mountain flowers, apples become winter apples, beans become forest rations —
+  four of the six dishes can be made from the garden alone, with honey from any
+  provisioner.
+- **Eating what you cook.** A dish restores what its description says, once, and
+  a full hero keeps it for later.
+
+## Every sound in the game, in the studio (7.77.0)
+
+The studio used to list the sounds that happened to have a name. It now lists all
+of them — combat, travel, shops, the board games, fishing, the kitchen, the
+garden, presents, Christmas City, doors and the music — grouped under headings
+that say what the sound is *for*, with a search box and a count above the list.
+
+Twenty-three of those cues are new, and each one is played by a real action, not
+just listed: the line leaving the hand, the float going under, the reel, the fish
+landing, the one that got away; knife, pot, sizzle, plate, and a pan that catches;
+spade, seed, water and harvest; the paper coming off a present and the ribbon on
+one given away; the chapel bell, the carol at the arch, boots in the snow; a key
+turning in a lock. Every one starts on a recording the game already owns, so no
+cue is silent while you shop for the real thing — and a recording you publish
+reaches every player at their next start-up.
+
+Details: [`SOUND_EFFECTS.md`](SOUND_EFFECTS.md).
+
 ## Christmas City, inhabited (7.76.0)
 
 The fair used to be rooms with nobody in them. It now has a cast of ten, each in

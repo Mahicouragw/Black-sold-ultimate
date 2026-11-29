@@ -81,9 +81,17 @@ test('cooking finishes a kitchen door and the wrong action never does', async t 
     A.sync(G); G.state.location = room(2); await wait(200);
     G.processCommand('christmas search');
     assert.ok(!A.journal(G).done[2], 'searching is not the baker’s task');
-    G.state.inventory = [{ id: 'raw fish', name: 'Raw Fish', type: 'food', quantity: 2 }];
+    // A door that asks a hero to cook wants a dish, and since 7.77.0 a dish is a
+    // basket: the fish is not enough on its own.
+    G.state.inventory = [{ id: 'silver trout', name: 'Silver Trout', type: 'food', quantity: 2 }];
     w.Math.random = () => 0;
-    G.processCommand('cook');
+    G.processCommand('cook herb trout');
+    assert.ok(!A.journal(G).done[2], 'a missing basket is not a dish');
+    G.state.inventory.push(
+        { id: 'mountain flower', name: 'Mountain Flower', type: 'food', quantity: 1, value: 12, effect: 'heal', power: 8 },
+        { id: 'swamp herb', name: 'Swamp Herb', type: 'food', quantity: 1, value: 10, effect: 'heal', power: 6 }
+    );
+    G.processCommand('cook herb trout');
     assert.ok(A.journal(G).done[2], 'a real cooked dish finishes door two');
 });
 

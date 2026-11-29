@@ -574,7 +574,7 @@
             return false;
         }
         state.bells[night] = true;
-        sfx('game-win');
+        sfx('bell-chapel');
         say(this, 'You take the rope in both hands and pull. The bell speaks once, then the next, then the arch answers from across the city, and for a moment the whole square is ringing at itself. Sister Aline listens with her eyes shut, and then goes back to trimming wicks.', 'treasure');
         this.save?.();
         return true;

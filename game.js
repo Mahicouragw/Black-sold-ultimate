@@ -1688,24 +1688,27 @@ const Game = {
         }
 
         const isDrink = /potion|tonic|drink|water|elixir|ale|wine|juice|milk|flask/i.test(`${item.id || ''} ${item.name || ''}`);
+        // A food's `power` is what it restores; `value` is what it costs. Older
+        // items only ever had the price, so they keep healing by that.
+        const strength = Number(item.power ?? item.value) || 0;
         if (item.effect === 'heal') {
-            const healAmount = item.value;
+            const healAmount = strength;
             this.state.player.hp = Math.min(this.state.player.maxHp, this.state.player.hp + healAmount);
             const text = `${isDrink ? 'You drink' : 'You use'} ${item.name}. Healed ${healAmount} HP!`;
             const effects = isDrink ? ['drink', 'heal'] : ['heal'];
             if (this.emitGameEvent) this.emitGameEvent(text, 'item', { sfx: effects });
             else { this.addNarrative(text, 'item'); effects.forEach(effect => MusicSystem.playSFX(effect)); }
         } else if (item.effect === 'mana') {
-            const manaAmount = item.value;
+            const manaAmount = strength;
             this.state.player.mp = Math.min(this.state.player.maxMp, this.state.player.mp + manaAmount);
             const text = `${isDrink ? 'You drink' : 'You use'} ${item.name}. Restored ${manaAmount} MP!`;
             const effects = isDrink ? ['drink', 'heal'] : ['heal'];
             if (this.emitGameEvent) this.emitGameEvent(text, 'magic', { sfx: effects });
             else { this.addNarrative(text, 'magic'); effects.forEach(effect => MusicSystem.playSFX(effect)); }
         } else if (item.effect === 'both') {
-            this.state.player.hp = Math.min(this.state.player.maxHp, this.state.player.hp + item.value);
-            this.state.player.mp = Math.min(this.state.player.maxMp, this.state.player.mp + item.value);
-            const text = `${isDrink ? 'You drink' : 'You eat'} ${item.name}.`;
+            this.state.player.hp = Math.min(this.state.player.maxHp, this.state.player.hp + strength);
+            this.state.player.mp = Math.min(this.state.player.maxMp, this.state.player.mp + strength);
+            const text = `${isDrink ? 'You drink' : 'You eat'} ${item.name}.${strength ? ` ${strength} health and ${strength} magic.` : ''}`;
             if (this.emitGameEvent) this.emitGameEvent(text, 'item', { sfx: [isDrink ? 'drink' : 'eat'] });
             else { this.addNarrative(text, 'item'); MusicSystem.playSFX(isDrink ? 'drink' : 'eat'); }
         } else {

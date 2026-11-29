@@ -64,7 +64,13 @@ test('the contents are announced plainly, in the second person', async t => {
     G.openGift('paper_cone');
     const text = since(w, mark);
     assert.match(text, /The string gives way and the paper comes off in one long curl\./);
-    assert.match(text, /Inside (is|are) .+\. (It|They) go(es)? into your bag\./, 'said as a sentence, not a list');
+    // Sometimes there is no sweet in it at all and the parcel holds a folded
+    // paper; both outcomes are written out as a sentence, never as a list.
+    assert.match(
+        text,
+        /Inside (is|are) .+\. (It|They) go(es)? into your bag\.|a folded paper, a stranger’s hand/,
+        'said as a sentence, not a list'
+    );
 });
 
 test('goods never come to more than the rupees paid', async t => {

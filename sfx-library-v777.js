@@ -1,0 +1,225 @@
+/**
+ * 7.77.0 — every sound of the game, named, grouped and reachable.
+ *
+ * The studio could only change the cues the game happened to have a name for.
+ * Fishing had no sound of its own, the kitchen had none, the garden had none,
+ * and the presents were borrowed noises from elsewhere. This file gives each of
+ * those moments its own cue, plays it at the right time, and hands the whole
+ * catalogue to the studio so the owner can replace any of them with a recording.
+ *
+ * A cue is only useful if it is played, so every entry below is wired to a real
+ * action: the line leaving the hand, the float going under, the knife on the
+ * board, the spade in the soil, the key in the lock.
+ *
+ * Each cue starts on the closest recording the game already owns, so nothing is
+ * silent in the meantime. As soon as the owner publishes a recording under that
+ * name, `CustomAudio` swaps it in for every player at their next start-up.
+ */
+(() => {
+    'use strict';
+    const w = window, G = w.Game, system = w.MusicSystem;
+    if (!G || !system || !system.sfx) return;
+
+    const F = name => `assets/audio/sfx/${name}`;
+
+    /**
+     * The catalogue. `about` is what the studio prints under the name, `terms`
+     * are the words to put into a free sound library.
+     */
+    const CATALOGUE = [
+        {
+            id: 'fishing', title: 'Fishing', about: 'One cast, one bite, one fish — four moments and the one that got away.',
+            cues: [
+                { cue: 'fish-cast', name: 'Line leaving the hand', files: [F('spell-cast.wav')], about: 'the rod coming forward and the line going out', terms: 'fishing rod cast, fishing line whoosh, reel spin out' },
+                { cue: 'fish-bite', name: 'The float goes under', files: [F('pickup.wav')], about: 'a small plop on water, then the line tightening', terms: 'water plop, bobber splash, fish bite' },
+                { cue: 'fish-reel', name: 'Reeling in', files: [F('gear-shift.ogg')], about: 'a ratchet reel winding, quick and even', terms: 'fishing reel ratchet, reel winding' },
+                { cue: 'fish-catch', name: 'A fish landed', files: [F('coin-collision.wav')], about: 'a wet slap on wood, a fish in the bottom of the boat', terms: 'fish flop, fish landed boat' },
+                { cue: 'fish-escape', name: 'The one that got away', files: [F('miss.wav')], about: 'line going slack, a splash going the other way', terms: 'small splash, line snap soft' }
+            ]
+        },
+        {
+            id: 'cooking', title: 'Cooking', about: 'Knife, pan, pot and plate: a dish being made.',
+            cues: [
+                { cue: 'cook-chop', name: 'Knife on the board', files: [F('attack-fast.wav')], about: 'three quick knife cuts on wood', terms: 'knife chop vegetables, cutting board' },
+                { cue: 'cook-sizzle', name: 'In the pan', files: [F('haunted-wind.wav')], about: 'a short, close sizzle', terms: 'pan sizzle, frying short' },
+                { cue: 'cook-pot', name: 'Stirring the pot', files: [F('step-mud.ogg')], about: 'a spoon through something thick, bubbling', terms: 'pot bubbling, stew simmer, stirring' },
+                { cue: 'cook-plate', name: 'Set down, served', files: [F('hit-metal-1.wav')], about: 'a plate or bowl put on a table, spoon beside it', terms: 'plate set down, bowl ceramic' },
+                { cue: 'cook-burn', name: 'Burned', files: [F('ghost-moan.wav')], about: 'a hiss, a puff of smoke, a small disaster', terms: 'food burning, smoke puff, pan flare' }
+            ]
+        },
+        {
+            id: 'farming', title: 'Farming and the garden', about: 'Spade, seed, water, harvest — the soil answering back.',
+            cues: [
+                { cue: 'farm-dig', name: 'Spade in the soil', files: [F('step-gravel.ogg')], about: 'a spade biting into earth and turning it', terms: 'spade digging, shovel soil' },
+                { cue: 'farm-plant', name: 'A seed pressed in', files: [F('pickup.wav')], about: 'a small soft press into earth', terms: 'seed planting, soil pat' },
+                { cue: 'farm-water', name: 'Watering', files: [F('drink.ogg')], about: 'a watering can pouring, water on leaves', terms: 'watering can pour, water leaves' },
+                { cue: 'farm-harvest', name: 'Pulling a root', files: [F('step-leaves-1.ogg')], about: 'a plant pulled free, a rustle of leaves', terms: 'pulling carrot, harvest rustle' },
+                { cue: 'farm-ripe', name: 'Ready to pick', files: [F('check.wav')], about: 'one soft chime: something in the garden is ready', terms: 'soft chime, ready bell' }
+            ]
+        },
+        {
+            id: 'presents', title: 'Presents and counters', about: 'Paper, string, coins and a shopkeeper saying no.',
+            cues: [
+                { cue: 'present-open', name: 'Paper coming off', files: [F('card-shuffle.wav')], about: 'string slipping, paper tearing open', terms: 'gift wrap tearing, paper unwrap' },
+                { cue: 'present-seal', name: 'Tied and sealed', files: [F('card-flip.wav')], about: 'paper folded, string pulled tight', terms: 'paper fold, ribbon tie' },
+                { cue: 'shop-buy', name: 'Paid for', files: [F('coin-collision.wav')], about: 'coins set on a counter, one by one', terms: 'coins on counter, purchase small' },
+                { cue: 'shop-refuse', name: 'Not enough, or not for sale', files: [F('board-error.wav')], about: 'a flat, polite refusal', terms: 'error dull thud, refusal soft' }
+            ]
+        },
+        {
+            id: 'christmas', title: 'Christmas City', about: 'The season: singing, bells and boots in snow.',
+            cues: [
+                { cue: 'carol-raise', name: 'The arch answers', files: [F('heal-chain.wav')], about: 'voices rising in a stone arch, short', terms: 'choir aah short, voices reverb hall' },
+                { cue: 'bell-chapel', name: 'The chapel bell', files: [F('game-win.ogg')], about: 'one deep bell, allowed to ring out', terms: 'church bell deep, cathedral bell single' },
+                { cue: 'snow-crunch', name: 'Boots in snow', files: [F('step-gravel.ogg')], about: 'two steps in dry snow', terms: 'walking snow crunch, footsteps snow' }
+            ]
+        },
+        {
+            id: 'doors', title: 'Doors and locks', about: 'The world opening, and the sound of a key turning.',
+            cues: [
+                { cue: 'door-unlock', name: 'A key turning', files: [F('ladder-up.ogg')], about: 'a key in a lock, a bolt drawn back', terms: 'key in lock turn, deadbolt' }
+            ]
+        }
+    ];
+
+    const BY_CUE = new Map();
+    for (const section of CATALOGUE) {
+        section.cues.forEach((row, index) => {
+            row.section = section.id;
+            row.sectionTitle = section.title;
+            row.order = index;
+            BY_CUE.set(row.cue, row);
+        });
+    }
+
+    // Teach the audio engine every cue it does not already know. A cue the game
+    // already has keeps its own recordings; only the missing ones are added.
+    const added = [];
+    for (const row of BY_CUE.values()) {
+        if (!system.sfx[row.cue]) { system.sfx[row.cue] = row.files.slice(); added.push(row.cue); }
+    }
+
+    const play = cue => { try { return system.playSFX(cue); } catch { return false; } };
+    const lastWords = game => {
+        try {
+            const box = document.getElementById('narrative');
+            const entries = box?.children || [];
+            return entries.length ? entries[entries.length - 1].textContent : '';
+        } catch { return ''; }
+    };
+
+    /* ─────────────────────── wrapping, and staying wrapped ─────────────────────── */
+
+    /**
+     * Wrapping has to be repeated. Several of these methods are installed by
+     * other files from timers after load (the skill system builds `goFishing`
+     * and `goCooking` that way), and a wrapper put on too early is simply
+     * replaced. Each wrapper is marked, so re-running this never stacks one
+     * version of itself on top of another.
+     */
+    const mark = (fn, name) => { try { fn.__sfxCue = name; } catch { /* frozen */ } return fn; };
+    const wrap = (name, make) => {
+        const current = G[name];
+        if (typeof current !== 'function' || current.__sfxCue) return;
+        G[name] = mark(make(current), name);
+    };
+
+    let lastSnow = 0;
+
+    function install() {
+        wrap('goFishing', old => function (...args) {
+            const before = (this.state.inventory || []).length;
+            const result = old.apply(this, args);
+            const words = lastWords(this);
+            if (/no fishing spot|nowhere to fish/i.test(words)) return result;
+            play('fish-cast');
+            if (/got away|nothing|empty/i.test(words)) { play('fish-escape'); return result; }
+            if ((this.state.inventory || []).length !== before || /caught/i.test(words)) {
+                play('fish-bite');
+                play('fish-reel');
+                play('fish-catch');
+            }
+            return result;
+        });
+
+        wrap('openGift', old => function (...args) {
+            const result = old.apply(this, args);
+            if (result) play('present-open');
+            return result;
+        });
+
+        wrap('buyPresent', old => function (...args) {
+            const ok = old.apply(this, args);
+            play(ok ? 'shop-buy' : 'shop-refuse');
+            if (ok) play('present-seal');
+            return ok;
+        });
+
+        wrap('singAtTheArch', old => function (...args) {
+            const result = old.apply(this, args);
+            if (result) play('carol-raise');
+            return result;
+        });
+
+        wrap('enterLocation', old => function (id, ...rest) {
+            const result = old.call(this, id, ...rest);
+            if (String(id).startsWith('starlight_') && Date.now() - lastSnow > 1500) {
+                lastSnow = Date.now();
+                play('snow-crunch');
+            }
+            return result;
+        });
+
+        // A door that opens with a lock turning gets the key-and-bolt sound as
+        // well as the door itself. A door that refuses to open stays quiet.
+        wrap('openPhysicalDoor', old => function (...args) {
+            const where = w.WorldData?.locations?.[this.state.location];
+            const wasOpen = Boolean(where?.exits?.up);
+            const result = old.apply(this, args);
+            const nowOpen = Boolean(w.WorldData?.locations?.[this.state.location]?.exits?.up);
+            if (!wasOpen && nowOpen) play('door-unlock');
+            return result;
+        });
+    }
+
+    install();
+    if (typeof document !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', () => { install(); setTimeout(install, 300); setTimeout(install, 1500); });
+    }
+    setTimeout(install, 0);
+
+    /* ───────────────────────────── for the studio ───────────────────────────── */
+
+    const all = () => CATALOGUE.flatMap(section => section.cues.map(row => ({ ...row, sectionTitle: section.title })));
+
+    function matches(row, text) {
+        const wanted = String(text || '').trim().toLowerCase();
+        if (!wanted) return true;
+        const haystack = [row.cue, row.name, row.about, row.terms, row.sectionTitle].join(' ').toLowerCase();
+        return wanted.split(/\s+/).every(word => haystack.includes(word));
+    }
+
+    function search(text) {
+        return all().filter(row => matches(row, text));
+    }
+
+    function sectionsFor(text) {
+        return CATALOGUE.map(section => ({
+            id: section.id,
+            title: section.title,
+            about: section.about,
+            cues: section.cues.filter(row => matches(row, text)).map(row => ({ ...row }))
+        })).filter(section => section.cues.length);
+    }
+
+    for (const delay of [2500, 5000]) setTimeout(install, delay);
+
+    w.SoundLibrary = {
+        catalogue: CATALOGUE,
+        sections: CATALOGUE,
+        added: added.slice(),
+        all, search, sectionsFor, find: cue => BY_CUE.get(cue) || null,
+        count: BY_CUE.size,
+        sectionsForStudio: sectionsFor
+    };
+})();

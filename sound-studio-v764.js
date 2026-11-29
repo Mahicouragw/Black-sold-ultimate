@@ -111,14 +111,22 @@
         catch { return new Map(); }
     }
 
+    /**
+     * The menu of sounds. The game's own catalogue (`SoundLibrary`) comes first,
+     * grouped by what the player is doing — fishing, cooking, the garden — then
+     * every other cue the game can say, then the music. The search box narrows
+     * the whole thing to whatever the owner types.
+     */
     function renderTargets() {
         const select = el('sound-studio-target');
         if (!select) return;
         const chosen = select.value;
         const published = publishedCues();
-        const label = (cue, extra = '') => {
+        const filter = String(el('sound-studio-search')?.value || '').trim();
+        const label = (cue, extra = '', about = '', name = '') => {
             const own = published.has(cue) ? ' — your recording' : '';
-            return `${human(cue)}${extra ? ' — ' + extra : ''} (${cue})${own}`;
+            const why = about ? ` — ${about}` : extra ? ` — ${extra}` : '';
+            return `${name || human(cue)} (${cue})${why}${own}`;
         };
         const group = (title, rows) => {
             if (!rows.length) return;
@@ -127,22 +135,40 @@
             for (const row of rows) {
                 const option = document.createElement('option');
                 option.value = row.cue;
-                option.textContent = label(row.cue, row.extra);
+                option.textContent = label(row.cue, row.extra, row.about, row.name);
                 box.appendChild(option);
             }
             select.appendChild(box);
         };
 
         select.replaceChildren();
+        const library = window.SoundLibrary;
+        const covered = new Set();
+
         const head = document.createElement('option');
         head.value = '';
-        head.textContent = 'Every sound of the game…';
+        head.textContent = filter ? `Sounds matching “${filter}”…` : 'Every sound of the game…';
         select.appendChild(head);
 
-        const sfx = Object.keys(system().sfx || {}).sort();
+        if (library) {
+            for (const section of library.sectionsForStudio(filter)) {
+                for (const row of section.cues) covered.add(row.cue);
+                group(`${section.title} — ${section.about}`, section.cues);
+            }
+        }
+
+        const sfx = Object.keys(system().sfx || {}).filter(cue => !covered.has(cue)).sort();
         const music = Object.keys(system().music || {}).sort();
-        group('Sound effects', sfx.map(cue => ({ cue })));
-        group('Music tracks', music.map(cue => ({ cue, extra: system().music[cue]?.title || '' })));
+        if (!filter) {
+            group('Every other sound effect', sfx.map(cue => ({ cue })));
+            group('Music tracks', music.map(cue => ({ cue, extra: system().music[cue]?.title || '' })));
+        } else {
+            const needle = filter.toLowerCase();
+            const hit = cue => cue.toLowerCase().includes(needle) || human(cue).toLowerCase().includes(needle);
+            group('Other sound effects', sfx.filter(hit).map(cue => ({ cue })));
+            group('Music tracks', music.filter(cue => hit(cue) || String(system().music[cue]?.title || '').toLowerCase().includes(needle))
+                .map(cue => ({ cue, extra: system().music[cue]?.title || '' })));
+        }
 
         const own = document.createElement('option');
         own.value = '__new';
@@ -150,6 +176,13 @@
         select.appendChild(own);
 
         if (chosen && [...select.options].some(option => option.value === chosen)) select.value = chosen;
+        const count = el('sound-studio-count');
+        if (count) {
+            const total = library ? library.count : 0;
+            count.textContent = filter
+                ? `${[...select.options].length - 2} sounds match “${filter}”.`
+                : `${total} sounds in ${library ? library.catalogue.length : 0} groups, ${Object.keys(system().sfx || {}).length} sound effects and ${music.length} music tracks in all.`;
+        }
     }
 
     function describeTarget() {
@@ -176,6 +209,22 @@
         } catch { played = false; }
         if (played) speak(`Playing ${target} as the game has it now.`, true);
         else speak(`${target} could not be played here. It is still the sound you would replace.`, true);
+    }
+
+    function bindSearch() {
+        const search = el('sound-studio-search');
+        if (!search || search.dataset.bound === 'true') return;
+        search.dataset.bound = 'true';
+        search.addEventListener('input', () => renderTargets());
+        const clear = el('sound-studio-clear');
+        if (clear && clear.dataset.bound !== 'true') {
+            clear.dataset.bound = 'true';
+            clear.addEventListener('click', () => {
+                if (search) search.value = '';
+                renderTargets();
+                search?.focus();
+            });
+        }
     }
 
     /* ───────────────────────────── owner access ───────────────────────────── */
@@ -218,6 +267,7 @@
         state.admin = Boolean(answer?.data?.admin);
         show(state.admin);
         if (state.admin) {
+            bindSearch();
             renderTargets();
             renderList();
             const who = String(answer?.data?.name || '').trim();
