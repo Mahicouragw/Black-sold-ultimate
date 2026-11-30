@@ -150,14 +150,17 @@ test('a queued save can never be written into a different signed-in account', as
     assert.equal(calls.length, 1, 'stale queued writes are discarded after account change');
 });
 
-test('background startup cache does not overwrite an existing local roster', async t => {
+test('background startup cache does not overwrite an existing local roster of the same account', async t => {
     const { window } = await fixture(t);
     const { Game, OnlineSystem } = window;
+    // The hero is made while signed in, so it belongs to user-one: this is the
+    // same account's own newer copy, which a stale cloud row must not replace.
+    // (A guest's hero is a different matter — 7.78.0 sets that aside instead.)
+    OnlineSystem.linked = true;
+    OnlineSystem.user = { id: 'user-one' };
     const local = makeHero(window, 'Local Hero');
     Game.state.player = null;
     OnlineSystem.ready = true;
-    OnlineSystem.linked = true;
-    OnlineSystem.user = { id: 'user-one' };
     OnlineSystem.profile = {};
     OnlineSystem.client = { from() { return { update() { return { eq() { return { then(resolve) { resolve({ error: null }); } }; } }; } }; } };
     OnlineSystem.loadCloudSave = async () => ({
@@ -171,7 +174,7 @@ test('background startup cache does not overwrite an existing local roster', asy
     assert.equal(Game.state.activeHeroId, local);
 });
 
-test('Google merge snapshots a title-screen roster even before a hero is loaded', async t => {
+test('a Google sign-in never snapshots the title-screen roster for merging', async t => {
     const { window } = await fixture(t);
     const { Game, OnlineSystem, localStorage } = window;
     makeHero(window, 'Guest Hero');
@@ -181,8 +184,15 @@ test('Google merge snapshots a title-screen roster even before a hero is loaded'
     OnlineSystem.welcomeSignedInPlayer = async () => {};
 
     await OnlineSystem.handleGoogleCredential({ credential: 'valid-test-token' });
-    const pending = JSON.parse(localStorage.getItem('black_sword_pending_google_merge'));
-    assert.equal(Object.values(pending.heroes)[0].player.name, 'Guest Hero');
+
+    // 7.78.0 — the snapshot that used to be merged into the account is gone. The
+    // guest hero waits in the archive, out of play, and nothing marks a merge.
+    assert.equal(localStorage.getItem('black_sword_pending_google_merge'), null, 'no merge snapshot is written');
+    assert.equal(localStorage.getItem('black_sword_merge_requested'), null, 'and no merge is requested');
+    const archive = JSON.parse(localStorage.getItem('black_sword_guest_hero_archive') || '{"heroes":{}}');
+    const names = Object.values(archive.heroes || {}).map(hero => hero.player?.name);
+    assert.ok(names.includes('Guest Hero'), 'the guest hero is kept, set aside');
+    assert.equal(Object.keys(Game.getRoster().heroes).length, 0, 'and it is not in the account roster');
 });
 
 test('blocked Google origin feedback uses the visible login status element', async t => {

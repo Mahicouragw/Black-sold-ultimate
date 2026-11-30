@@ -14,6 +14,58 @@ connection returns the stored Google session signs itself back in — on the
 seconds. "Continue with Google" appears in exactly one case: the saved sign-in
 has genuinely expired, and the line then says so.
 
+## Your Google hero comes back as itself (7.78.0)
+
+A hero made before the first sign-in used to be left in the guest slot on
+purpose, "just in case". On the next Google sign-in that hero was merged into the
+account and made the active hero, so an account at level 5 with fourteen diamonds
+opened as a level 4 stranger with an empty bag; signing out then brought the same
+stranger back, frozen at whatever level it had reached before the account was
+ever linked. It was the most-complained-about bug in the game, and it was three
+faults in a row.
+
+- **Every hero now has an owner.** A hero is stamped either with the Google
+  account id it was played under or with `guest`. `saveGame` refuses to write a
+  hero into a cloud row that does not belong to it, so a guest hero can no longer
+  reach an account even by accident.
+- **The account's cloud roster is the truth on sign-in.** If the account has
+  heroes, they are restored exactly — level, XP, diamonds, items, HP and MP, at
+  the place the hero stopped. A hero found on the device that belongs to a guest
+  is **set aside** in `black_sword_guest_hero_archive` and is not loaded, not
+  resumed, not uploaded, and not shown to the guest afterwards. Only a
+  brand-new account with nothing in the cloud claims the heroes made on the
+  device, which is the one case where that is what the player meant.
+- **Signing out leaves a clean guest.** Sign-out empties the guest slot instead of
+  leaving the pre-link hero behind, so the title screen offers no old name, no old
+  level and no old diamonds. A hero made after signing out is a new guest, and it
+  stays a guest.
+- **Nothing is destroyed, and nothing moves by itself.** Heroes set aside are kept
+  on the device, and Settings offers **Claim the hero waiting on this device** —
+  the one deliberate way to move one into the account. It arrives as a new hero
+  in the roster; nothing that was already there is renamed, levelled or replaced.
+
+The old automatic merge is gone from every path: `prepareGoogleMerge`,
+`restoreRosterFromCloud`, `cacheCloudSave`, `mergeNewestRoster` and
+`adoptAccount` each decide by owner rather than by timestamp, and the flags that
+used to trigger it (`black_sword_merge_requested`,
+`black_sword_pending_google_merge`) are cleared wherever they are met.
+
+## The bag has its own sounds (7.78.0)
+
+Five ways of picking something up and three ways of putting it down, each a row
+of its own in the Sound Studio with its own search words and starting recording:
+`pickup-item-1` (soft), `pickup-item-2` (metal), `pickup-item-3` (paper),
+`pickup-coin`, `pickup-quest`, and `drop-soft`, `drop-clink`, `drop-heavy`. The
+cue is chosen from the material of the item that actually moved, so a loaf and an
+iron mace no longer sound the same.
+
+Dropping also works again. There were two `throwItem` implementations — the
+inventory button deleted the item outright, the older one put it on the ground —
+and the ground one was unreachable, so "drop bread" did nothing and a drop sound
+had nothing to attach to. One implementation now puts the item into the ground
+loot of the place the hero is standing, where `loot` takes it back, and the words
+`drop`, `throw`, `take loot` and `loot` all reach it again.
+
 ## A kitchen that asks for a basket, and a garden to fill it (7.77.0)
 
 Cooking used to take one food item and hand back "cooked" plus that item's name.

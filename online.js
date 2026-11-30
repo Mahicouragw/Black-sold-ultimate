@@ -459,13 +459,19 @@ const OnlineSystem = {
         }catch{return true;}
     },
 
+    /**
+     * 7.78.0 — this used to snapshot the device's heroes and merge them into the
+     * Google account on the next sign-in. On a device that had been linked
+     * before, that snapshot was an old guest hero: it was added to the account
+     * and made the active hero, so a level 5 account appeared as a level 4
+     * stranger with nothing in its pockets. Guest heroes are no longer merged.
+     * They are set aside, and the account's own heroes are restored.
+     */
     prepareGoogleMerge() {
-        if(!window.Game)return false;
-        const snapshot=window.Game.getCloudData();
-        if(!snapshot?.heroes||!Object.keys(snapshot.heroes).length)return false;
-        localStorage.setItem('black_sword_pending_google_merge',JSON.stringify(snapshot));
-        localStorage.setItem('black_sword_merge_requested','true');
-        return true;
+        try{localStorage.removeItem('black_sword_merge_requested');}catch{}
+        try{localStorage.removeItem('black_sword_pending_google_merge');}catch{}
+        try{window.Game?.archiveGuestRoster?.({reason:'sign-in'});}catch{}
+        return false;
     },
 
     clearGoogleFlow({ keepPending = false } = {}) {
@@ -563,7 +569,7 @@ const OnlineSystem = {
                 target.appendChild(btn);
             }
             if(status)status.textContent=merge
-                ?'Tap Continue with Google. A popup will ask you to pick your account, then guest heroes merge automatically.'
+                ?'Tap Continue with Google. A popup will ask you to pick your account; your account\'s own heroes come back exactly as they were.'
                 :'Tap Continue with Google. A popup will ask you to pick your account.';
             return;
         }
@@ -580,7 +586,7 @@ const OnlineSystem = {
                 target.appendChild(btn);
             }
             if(status)status.textContent=merge
-                ?'Tap Continue with Google. After you choose your account you come straight back here, and guest heroes are merged.'
+                ?'Tap Continue with Google. After you choose your account you come straight back here with your account\'s heroes restored.'
                 :'Tap Continue with Google. Secure sign-in returns you to the game automatically.';
             return;
         }
@@ -767,8 +773,8 @@ const OnlineSystem = {
             return this.onboardingFallback(cloudError);
         }
         localStorage.removeItem('black_sword_google_login_requested'); // restored inline; no reload-restore needed
-        const wasMerging=this.googleMergeRequested||localStorage.getItem('black_sword_merged_this_login')==='true';
-        this.googleMergeRequested=false;localStorage.removeItem('black_sword_merged_this_login');
+        this.googleMergeRequested=false;
+        try{localStorage.removeItem('black_sword_merged_this_login');}catch{}
         this.updateHeroEntryPoints(rosterInfo.restoredCount>0);
         this.updateIndicators();
         if(rosterInfo.restoredCount>0){
@@ -776,11 +782,10 @@ const OnlineSystem = {
             const active=rosterInfo.heroes[rosterInfo.activeHeroId]||Object.values(rosterInfo.heroes)[0];
             const heroName=active?.player?.name||this.profile?.display_name||'hero';
             this.status=`Online — Google linked; welcome back, ${heroName}`;
-            this.announceToPlayer(wasMerging
-                ?(rosterInfo.mergeSynced===false
-                    ?`Your guest heroes are merged on this device, but cloud confirmation failed. Keep the game online; progress saves itself. Welcome back, ${heroName}.`
-                    :`Your guest heroes were merged into your Google account. Welcome back, ${heroName}. Taking you into the adventure…`)
-                :`You signed in again. Thank you! Welcome back, ${heroName}. Taking you into the adventure…`);
+            const aside=Number(rosterInfo.setAside)||0;
+            this.announceToPlayer(aside
+                ?`Welcome back, ${heroName}. Your account's heroes are restored exactly as they were. ${aside===1?'A hero that was left on this device':'Heroes that were left on this device'} ${aside===1?'is':'are'} set aside — say “claim this hero” if you want ${aside===1?'it':'one of them'} added to the account.`
+                :`Welcome back, ${heroName}. Your heroes are restored exactly as they were — level, coins, items and all.`);
             const heroId=rosterInfo.activeHeroId&&rosterInfo.heroes[rosterInfo.activeHeroId]?rosterInfo.activeHeroId:Object.keys(rosterInfo.heroes)[0];
             this.updateIndicators();
             if(heroId&&window.Game){window.Game.playHero(heroId);return;}
@@ -890,63 +895,123 @@ const OnlineSystem = {
             }
             return { merged, repaired };
         }
+        const owner = String(cloudRoster?.owner || '');
         for (const [id, hero] of Object.entries(localRoster?.heroes || {})) {
             const existing = merged.heroes[id];
             if (!existing || !hero) continue;
+            // Only the same owner's copy of the same slot may be preferred by
+            // timestamp. A guest hero, or another account's hero, is not a copy
+            // of this one and must never replace it.
+            if (hero.owner && hero.owner !== owner) continue;
+            if (existing.owner && owner && existing.owner !== owner) continue;
             const localTime = Number(hero.savedAt) || 0;
             const cloudTime = Number(existing.savedAt) || 0;
-            if (localTime > cloudTime) { merged.heroes[id] = hero; repaired = true; }
+            if (localTime > cloudTime) { merged.heroes[id] = { ...hero, owner: owner || hero.owner }; repaired = true; }
         }
         if (!merged.activeHeroId || !merged.heroes[merged.activeHeroId]) merged.activeHeroId = Object.keys(merged.heroes)[0] || null;
         return { merged, repaired };
     },
 
-    // Fetch the cloud roster, apply a pending guest merge, persist locally.
-    // Throws on real network failure so callers can pick the fallback path.
+    /**
+     * Fetch the cloud roster, decide what may be used from this device, persist
+     * locally.
+     *
+     * 7.78.0 — the account's cloud roster is the truth. A device roster that
+     * belongs to a guest, or to a different account, is never merged into it:
+     *  - cloud empty  → the heroes made on this device are claimed for the
+     *    account (a brand-new player does not lose the hero they just made);
+     *  - cloud filled → the device roster is set aside in the archive and the
+     *    account's heroes are restored exactly, level, coins and all.
+     * A roster that already belongs to this account may be reconciled by
+     * timestamp, which only repairs a stale device cache of the same heroes.
+     *
+     * Throws on real network failure so callers can pick the fallback path.
+     */
     async restoreRosterFromCloud() {
         const cloud=await this.loadCloudSave();
         const payload=cloud?.save_data;
         let roster=payload?.heroes?payload:(payload?.player?{version:2,activeHeroId:'hero_cloud_legacy',heroes:{hero_cloud_legacy:payload}}:{version:2,activeHeroId:null,heroes:{}});
-        const mergeRequested=localStorage.getItem('black_sword_merge_requested')==='true';
-        let pending=null;try{pending=JSON.parse(localStorage.getItem('black_sword_pending_google_merge'));}catch{}
-        let mergeSynced=true;
-        if(mergeRequested&&pending?.heroes){
-            roster=this.mergeRosterSnapshots(roster,pending);
-            mergeSynced=await this.saveGame(roster);
-            if(mergeSynced){
-                localStorage.removeItem('black_sword_merge_requested');
-                localStorage.removeItem('black_sword_pending_google_merge');
-            }
-            localStorage.setItem('black_sword_merged_this_login','true');
+        roster={version:2,...roster,heroes:{...(roster.heroes||{})}};
+        const uid=String(this.user?.id||'');
+        const cloudCount=Object.keys(roster.heroes).length;
+        // These flags belonged to the old automatic merge. They are cleared so a
+        // stale value from an older build can never trigger it again.
+        for(const flag of ['black_sword_google_login_requested','black_sword_merge_requested','black_sword_pending_google_merge','black_sword_merged_this_login']){
+            try{localStorage.removeItem(flag);}catch{}
         }
-        localStorage.removeItem('black_sword_google_login_requested');
-        // Keep the newer of cloud and device per hero: a stale cloud row must
-        // never roll back quest, inventory or level progress made on this device.
         let repairedCloud=false;
+        let claimed=0;
+        let setAside=0;
         try{
             const localRoster=window.Game.getRoster();
-            const reconciled=this.mergeNewestRoster(roster,localRoster);
-            roster=reconciled.merged;
-            repairedCloud=reconciled.repaired;
+            const localCount=Object.keys(localRoster.heroes||{}).length;
+            const localOwner=String(localRoster.owner||'guest');
+            if(localCount&&localOwner!==uid){
+                if(!cloudCount){
+                    roster={...localRoster,owner:uid,heroes:{}};
+                    for(const [id,hero] of Object.entries(localRoster.heroes))roster.heroes[id]={...hero,owner:uid};
+                    roster.activeHeroId=localRoster.activeHeroId&&roster.heroes[localRoster.activeHeroId]?localRoster.activeHeroId:Object.keys(roster.heroes)[0]||null;
+                    claimed=localCount;
+                    repairedCloud=true;
+                }else{
+                    // This device roster belongs to nobody signed in (or to an
+                    // earlier account); put its heroes aside instead of merging.
+                    setAside=window.Game.archiveRoster?.(localRoster,'sign-in')||0;
+                    window.Game.archiveGuestRoster?.({reason:'sign-in'});
+                }
+            }else if(localCount){
+                const reconciled=this.mergeNewestRoster(roster,localRoster);
+                roster=reconciled.merged;
+                repairedCloud=reconciled.repaired;
+            }
         }catch(error){console.warn('Roster reconcile skipped:',error?.message||error);}
         const restoredCount=Object.keys(roster.heroes||{}).length;
         if(restoredCount>0){
             if(!roster.activeHeroId||!roster.heroes[roster.activeHeroId])roster.activeHeroId=Object.keys(roster.heroes)[0];
+            const active=roster.heroes[roster.activeHeroId];
             window.Game.storeRoster(roster,{touch:false});
-            localStorage.setItem(window.Game.state.saveKey,JSON.stringify(roster.heroes[roster.activeHeroId]));
+            localStorage.setItem(window.Game.state.saveKey,JSON.stringify(active));
             // The previously loaded account must be unloaded before playHero;
             // otherwise its outgoing-save protection could overwrite this cloud slot.
             window.Game.resetHeroRuntime();
             window.Game.state.activeHeroId=roster.activeHeroId;
             try{localStorage.setItem('black_sword_roster_was_linked',this.linked?'true':'false');}catch{}
-            const active=roster.heroes[roster.activeHeroId];
             if(active?.player?.name){this.profile=this.profile||{};this.profile.display_name=active.player.name;this.client.from('profiles').update({display_name:active.player.name,level:active.player.level||1,last_seen:new Date().toISOString()}).eq('id',this.user.id).then(()=>{});}
         }
         if(repairedCloud){
             // Put the reconciled (newer) snapshot back so the next reload agrees.
             await this.saveGame(roster).catch(()=>false);
         }
-        return {heroes:roster.heroes||{},activeHeroId:roster.activeHeroId||null,restoredCount,mergeSynced};
+        return {heroes:roster.heroes||{},activeHeroId:roster.activeHeroId||null,restoredCount,mergeSynced:true,claimed,setAside};
+    },
+
+    /**
+     * Move a hero that was set aside on this device into the signed-in account.
+     * Deliberate, never automatic: nothing is replaced, the hero arrives as a
+     * new slot, and the player is told where to find it.
+     */
+    async claimDeviceHero(slotId = null) {
+        if (!this.linked || !this.user) {
+            this.status = 'Sign in with Google first, then the hero waiting on this device can be moved in.';
+            this.updateIndicators();
+            window.Game?.addNarrative?.('Sign in with Google first, then say “claim this hero”.', 'system');
+            return false;
+        }
+        const slot = window.Game?.claimArchivedHero?.(slotId) || null;
+        if (!slot) {
+            window.Game?.addNarrative?.('There is no hero waiting on this device to move into the account.', 'system');
+            return false;
+        }
+        const roster = window.Game.getRoster();
+        const hero = roster.heroes[slot];
+        const name = hero?.player?.name || 'hero';
+        this.status = `Online — Google linked; ${name} was added to this account`;
+        await this.saveGame(roster).catch(() => false);
+        this.updateHeroEntryPoints(true);
+        this.updateIndicators();
+        window.Game?.addNarrative?.(`${name} now belongs to your Google account and is listed in My Heroes. Nothing that was already there was changed.`, 'treasure');
+        this.announceToPlayer?.(`${name} was added to your Google account.`);
+        return true;
     },
 
     async mergeWithGoogle() {
@@ -1022,8 +1087,11 @@ const OnlineSystem = {
         catch(error){console.warn('Sign-out cleanup warning:',error?.message||error);}
         this.authRevision++;
         this.ready=false;this.user=null;this.profile=null;this.linked=false;this.sessionWaiting=false;this.rememberLink(false);
-        // The signed-out device goes back to the guest saves; this account's heroes stay under its own key.
+        // The signed-out device goes back to the guest saves, and those saves are
+        // emptied of anything that predates the sign-out: a hero left behind is
+        // what used to reappear under the same name at a frozen level.
         window.Game?.forgetAccount?.();
+        try { window.Game?.archiveGuestRoster?.({ reason: 'sign-out' }); } catch { /* never a blocker */ }
         // Clear the signed-out account's hero from the running page before any
         // reload, so Settings can never show the previous player's name.
         window.Game?.leaveAccountSession?.();
@@ -1048,6 +1116,20 @@ const OnlineSystem = {
         let snapshot;
         try{snapshot=JSON.parse(JSON.stringify(saveData));}
         catch(error){console.warn('Cloud save could not be serialized:',error?.message||error);return Promise.resolve(false);}
+        // 7.78.0 — an account's cloud row holds that account's heroes and nothing
+        // else. A hero tagged with another owner (a guest hero, or one carried in
+        // from a previous account on this device) is dropped rather than written.
+        try{
+            snapshot.owner=userId;
+            const heroes={};
+            for(const [id,hero] of Object.entries(snapshot.heroes||{})){
+                if(!hero)continue;
+                if(hero.owner&&String(hero.owner)!==String(userId))continue;
+                heroes[id]={...hero,owner:userId};
+            }
+            snapshot.heroes=heroes;
+            if(snapshot.activeHeroId&&!heroes[snapshot.activeHeroId])snapshot.activeHeroId=Object.keys(heroes)[0]||null;
+        }catch(error){console.warn('Cloud save roster check failed:',error?.message||error);}
         // Backend requests do not necessarily finish in invocation order. A
         // per-account chain prevents an old create/switch/delete snapshot from
         // overwriting the newest roster. Account IDs are captured up front so a
@@ -1099,14 +1181,20 @@ const OnlineSystem = {
             const cloud=await this.loadCloudSave();
             const payload=cloud?.save_data;
             let roster=payload?.heroes?payload:(payload?.player?{version:2,activeHeroId:'hero_cloud_legacy',heroes:{hero_cloud_legacy:payload}}:{version:2,activeHeroId:null,heroes:{}});
-            let mergeRequested=localStorage.getItem('black_sword_merge_requested')==='true';
-            let pending=null;try{pending=JSON.parse(localStorage.getItem('black_sword_pending_google_merge'));}catch{}
-            if(mergeRequested&&!pending?.heroes){localStorage.removeItem('black_sword_merge_requested');mergeRequested=false;}
-            if(mergeRequested){
-                roster=this.mergeRosterSnapshots(roster,pending);
-                const synced=await this.saveGame(roster);
-                if(synced){localStorage.removeItem('black_sword_merge_requested');localStorage.removeItem('black_sword_pending_google_merge');}
-                this.status=synced?'Online — Google linked; guest heroes merged successfully':'Guest heroes are merged locally; cloud confirmation failed';
+            // 7.78.0 — this path used to merge the device's heroes into the
+            // account. It no longer does: the account's cloud roster is used as
+            // it is, and a device roster belonging to someone else is set aside.
+            const uid=String(this.user?.id||'');
+            const localOwner=String(localRoster.owner||'guest');
+            try{localStorage.removeItem('black_sword_merge_requested');}catch{}
+            try{localStorage.removeItem('black_sword_pending_google_merge');}catch{}
+            let foreignRoster=false;
+            if(localCount&&localOwner!==uid){
+                if(Object.keys(roster.heroes||{}).length){
+                    window.Game.archiveRoster?.(localRoster,'sign-in');
+                    window.Game.archiveGuestRoster?.({reason:'sign-in'});
+                    foreignRoster=true;
+                }
             }
             const restoredCount=Object.keys(roster.heroes||{}).length;
             if(!restoredCount){
@@ -1129,16 +1217,20 @@ const OnlineSystem = {
             const localTime=Date.parse(localRoster.updatedAt||'')||0;
             const cloudTime=Date.parse(payload?.updatedAt||cloud?.updated_at||'')||0;
             const cloudIsNewer=localTime>0&&cloudTime>localTime;
-            const shouldApply=Boolean(mergeRequested||loginRequested||!localCount||(cloudIsNewer&&!window.Game.state.player));
+            // A device roster from a guest (or from another account) is never
+            // preferred over the account's row: the cloud heroes are applied.
+            const shouldApply=Boolean(foreignRoster||loginRequested||!localCount||(cloudIsNewer&&!window.Game.state.player));
             if(!shouldApply){this.updateHeroEntryPoints(true);this.updateIndicators();return true;}
 
             // Same reconciliation as the login path: never replace newer device
             // progress (palace quests, inventory, level) with a stale cloud row.
-            try{
-                const reconciled=this.mergeNewestRoster(roster,localRoster);
-                roster=reconciled.merged;
-                if(reconciled.repaired)this.saveGame(roster).catch(()=>false);
-            }catch(error){console.warn('Roster reconcile skipped:',error?.message||error);}
+            if(!foreignRoster){
+                try{
+                    const reconciled=this.mergeNewestRoster(roster,localRoster);
+                    roster=reconciled.merged;
+                    if(reconciled.repaired)this.saveGame(roster).catch(()=>false);
+                }catch(error){console.warn('Roster reconcile skipped:',error?.message||error);}
+            }
             window.Game.storeRoster(roster,{touch:false});
             const active=roster.heroes[roster.activeHeroId];
             if(loginRequested)window.Game.resetHeroRuntime();
@@ -1151,7 +1243,7 @@ const OnlineSystem = {
                 this.client.from('profiles').update({display_name:active.player.name,level:active.player.level||1,last_seen:new Date().toISOString()}).eq('id',this.user.id).then(()=>{});
             }
             this.updateHeroEntryPoints(true);
-            if(!mergeRequested)this.status=`Online — Google linked; restored ${restoredCount} cloud hero${restoredCount===1?'':'es'}`;
+            this.status=`Online — Google linked; restored ${restoredCount} cloud hero${restoredCount===1?'':'es'}`;
             localStorage.removeItem('black_sword_google_login_requested');
             this.updateIndicators();
             if(loginRequested||forceRestore)window.Game.showHeroRoster();
@@ -1543,6 +1635,8 @@ const OnlineSystem = {
             : 'Progress and heroes are saved automatically while you play.';
         this.populateVoiceSelectors();
         this.updateHeroEntryPoints();
+        // A hero set aside on this device can be claimed, but only while signed in.
+        try { window.Game?.refreshClaimButton?.(); } catch { /* cosmetic */ }
     },
 
     showSettings() {

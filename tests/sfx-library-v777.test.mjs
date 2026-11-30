@@ -61,7 +61,7 @@ test('the catalogue is grouped by what the player is doing', async t => {
     const sections = w.SoundLibrary.sections;
     assert.deepEqual(
         [...sections].map(section => section.id),
-        ['fishing', 'cooking', 'farming', 'presents', 'christmas', 'doors']
+        ['fishing', 'cooking', 'farming', 'presents', 'christmas', 'items', 'doors']
     );
     assert.ok(sections.every(section => section.cues.length >= 1));
     assert.ok(sections.every(section => section.title && section.about));

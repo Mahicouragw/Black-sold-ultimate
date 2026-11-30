@@ -530,17 +530,30 @@
     };
   }
 
-  // Add Game.throwItem method
+  // Game.throwItem — put one item down on the ground.
+  //
+  // 7.78.0 — this used to delete the item outright ("Thrown away 1x …"). That
+  // made the drop sounds meaningless and lost things a player meant to leave for
+  // a friend or pick up again. The item now goes into the ground loot of the
+  // place the hero is standing in, where "loot" takes it back. The material cue
+  // (soft, clink, heavy) is played by the sound library, so nothing is played
+  // here.
   window.Game.throwItem = function(query) {
-    const idx = this.state.inventory.findIndex(i => i.name.toLowerCase() === query.toLowerCase());
-    if (idx === -1) return;
-    const item = this.state.inventory[idx];
-    item.quantity--;
-    if (item.quantity <= 0) this.state.inventory.splice(idx, 1);
-    this.addNarrative(`Thrown away 1x ${item.name}.`, 'item');
-    if (window.MusicSystem) window.MusicSystem.playSFX('miss');
-    this.showInventory();
-    this.updateHUD();
+    const wanted = String(query || '').toLowerCase().trim();
+    const item = this.state.inventory.find(i =>
+      i.id === query || i.name.toLowerCase().includes(wanted)
+    );
+    if (!item) { this.addNarrative?.('You are not carrying that.', 'system'); return; }
+    const sacred = this.state.sacred || (this.state.sacred = { groundLoot: [] });
+    if (!Array.isArray(sacred.groundLoot)) sacred.groundLoot = [];
+    const onGround = sacred.groundLoot.find(i => i.id === item.id);
+    if (onGround) onGround.quantity = (onGround.quantity || 1) + 1;
+    else sacred.groundLoot.push({ ...item, quantity: 1 });
+    item.quantity = (item.quantity || 1) - 1;
+    if (item.quantity <= 0) this.state.inventory.splice(this.state.inventory.indexOf(item), 1);
+    this.addNarrative(`${item.name} lies on the ground here. Type “loot” to take it back.`, 'item');
+    this.showInventory?.();
+    this.updateHUD?.();
     this.save();
   };
 

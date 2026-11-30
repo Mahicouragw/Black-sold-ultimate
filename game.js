@@ -111,6 +111,10 @@ const Game = {
     SAVE_BASE_KEY: 'black_sword_ultimate_save',
     ROSTER_BASE_KEY: 'black_sword_hero_roster_v2',
     ACCOUNT_MARK_KEY: 'black_sword_local_account',
+    // Heroes that were on this device when an account took over are kept here,
+    // out of play. They are not the account's heroes and they are not loaded,
+    // resumed or uploaded; moving one into an account is a deliberate action.
+    GUEST_ARCHIVE_KEY: 'black_sword_guest_hero_archive',
 
     accountId() {
         let remembered = null;
@@ -124,6 +128,133 @@ const Game = {
     getAccountKey(baseKey) {
         const id = this.accountId();
         return id ? `${baseKey}:${id}` : baseKey;
+    },
+
+    /** Who a hero written right now belongs to: a Google account id, or 'guest'. */
+    ownerTag() {
+        return this.accountId() || 'guest';
+    },
+
+    /** Stamp every hero in a roster with its owner, and the roster itself. */
+    stampOwner(roster, owner = this.ownerTag()) {
+        const stamped = { ...(roster || {}), owner, heroes: {} };
+        for (const [id, hero] of Object.entries(roster?.heroes || {})) {
+            if (hero && typeof hero === 'object') stamped.heroes[id] = { ...hero, owner };
+        }
+        return stamped;
+    },
+
+    /** Append heroes to the archive (out of play). Returns how many were kept. */
+    archiveRoster(roster, reason = 'sign-in') {
+        try {
+            const archive = this.archivedHeroes();
+            const heroes = { ...(archive.heroes || {}) };
+            let moved = 0;
+            for (const [id, hero] of Object.entries(roster?.heroes || {})) {
+                if (!hero || typeof hero !== 'object') continue;
+                let slot = id;
+                while (heroes[slot]) slot = `${id}_${Date.now().toString(36)}`;
+                heroes[slot] = { ...hero, owner: 'guest', archivedAt: Date.now(), archivedBecause: reason };
+                moved += 1;
+            }
+            if (!moved) return 0;
+            localStorage.setItem(this.GUEST_ARCHIVE_KEY, JSON.stringify(
+                { heroes, archivedAt: Date.now(), reason }
+            ));
+            return moved;
+        } catch (error) {
+            console.warn('Heroes could not be set aside:', error?.message || error);
+            return 0;
+        }
+    },
+
+    /** Show the claim button only when a hero is waiting and an account can take it. */
+    refreshClaimButton() {
+        const button = document.getElementById('btn-claim-device-hero');
+        if (!button) return false;
+        const online = window.OnlineSystem;
+        const signedIn = Boolean(online?.linked && online?.user?.id);
+        const waiting = this.hasArchivedHeroes();
+        const show = signedIn && waiting;
+        button.hidden = !show;
+        if (show) {
+            const count = Object.values(this.archivedHeroes().heroes || {}).filter(h => h?.player).length;
+            const name = Object.values(this.archivedHeroes().heroes || {})
+                .filter(h => h?.player)
+                .sort((a, b) => Number(b.savedAt || 0) - Number(a.savedAt || 0))[0]?.player?.name;
+            button.textContent = count === 1
+                ? `Claim the hero waiting on this device (${name})`
+                : `Claim a hero waiting on this device (${count})`;
+        }
+        return show;
+    },
+
+    archivedHeroes() {
+        try {
+            const archive = JSON.parse(localStorage.getItem(this.GUEST_ARCHIVE_KEY) || 'null');
+            return archive?.heroes && typeof archive.heroes === 'object' ? archive : { heroes: {}, archivedAt: 0 };
+        } catch { return { heroes: {}, archivedAt: 0 }; }
+    },
+
+    /**
+     * Take the heroes that are on this device but belong to nobody signed in —
+     * or to an account that has its own saves — and put them out of play.
+     *
+     * This is the fix for the owner's bug: a hero made before the first Google
+     * sign-in used to be left in the guest slot on purpose, so signing out
+     * brought it back, at the level it had been frozen at, under the same name.
+     * Archiving keeps the hero (nothing is destroyed) while making sure it is
+     * never resumed as a guest and never merged into an account.
+     */
+    archiveGuestRoster({ reason = 'sign-in' } = {}) {
+        try {
+            const rosterRaw = localStorage.getItem(this.ROSTER_BASE_KEY);
+            const saveRaw = localStorage.getItem(this.SAVE_BASE_KEY);
+            if (rosterRaw === null && saveRaw === null) return false;
+            let roster = null;
+            try { roster = JSON.parse(rosterRaw || 'null'); } catch { roster = null; }
+            const moved = this.archiveRoster(roster, reason) > 0;
+            localStorage.removeItem(this.ROSTER_BASE_KEY);
+            localStorage.removeItem(this.SAVE_BASE_KEY);
+            return moved;
+        } catch (error) {
+            console.warn('Guest heroes could not be set aside:', error?.message || error);
+            return false;
+        }
+    },
+
+    /**
+     * Deliberately move one archived hero into the signed-in account. It gets a
+     * fresh slot, so it can never overwrite a hero the account already has, and
+     * it does not become the active hero unless the account has nothing else.
+     */
+    claimArchivedHero(slotId = null) {
+        const archive = this.archivedHeroes();
+        const entries = Object.entries(archive.heroes || {}).filter(([, hero]) => hero?.player);
+        if (!entries.length) return null;
+        const picked = slotId
+            ? entries.find(([id]) => id === slotId)
+            : entries.sort((a, b) => Number(b[1].savedAt || 0) - Number(a[1].savedAt || 0))[0];
+        if (!picked) return null;
+        const [slot, hero] = picked;
+        const roster = this.getRoster();
+        const owner = this.ownerTag();
+        if (owner === 'guest') return null; // claiming is an account action
+        let target = `hero_claimed_${Date.now().toString(36)}`;
+        while (roster.heroes[target]) target = `hero_claimed_${Date.now().toString(36)}${Math.floor(Math.random() * 9)}`;
+        roster.heroes[target] = {
+            ...hero,
+            owner,
+            savedAt: Date.now(),
+            archivedAt: undefined,
+            archivedBecause: undefined
+        };
+        if (!roster.activeHeroId) roster.activeHeroId = target;
+        roster.owner = owner;
+        this.storeRoster(roster);
+        delete archive.heroes[slot];
+        try { localStorage.setItem(this.GUEST_ARCHIVE_KEY, JSON.stringify(archive)); } catch { /* private mode */ }
+        return target;
     },
 
     /**
@@ -140,17 +271,39 @@ const Game = {
         try {
             const rosterKey = `${this.ROSTER_BASE_KEY}:${id}`, saveKey = `${this.SAVE_BASE_KEY}:${id}`;
             const existing = localStorage.getItem(rosterKey) !== null || localStorage.getItem(saveKey) !== null;
-            const foreign = localStorage.getItem('black_sword_roster_was_linked') === 'true'
-                && localStorage.getItem('black_sword_google_login_requested') === 'true';
-            if (!previous && !existing && !foreign) {
-                for (const [base, mine] of [[this.ROSTER_BASE_KEY, rosterKey], [this.SAVE_BASE_KEY, saveKey]]) {
-                    const value = localStorage.getItem(base);
-                    if (value === null) continue;
-                    // Remove first so a nearly full device does not need room for two copies.
-                    localStorage.removeItem(base);
-                    try { localStorage.setItem(mine, value); }
-                    catch (error) { localStorage.setItem(base, value); throw error; }
+            const guestRoster = localStorage.getItem(this.ROSTER_BASE_KEY);
+            const guestSave = localStorage.getItem(this.SAVE_BASE_KEY);
+            const hasGuest = guestRoster !== null || guestSave !== null;
+            // A roster that an older build left under the plain key after Google
+            // had already been linked is another account's, not this device's to
+            // give away: a new login must not inherit it.
+            let fromAnotherAccount = false;
+            try {
+                fromAnotherAccount = localStorage.getItem('black_sword_roster_was_linked') === 'true'
+                    && localStorage.getItem('black_sword_google_login_requested') === 'true';
+            } catch { fromAnotherAccount = false; }
+            if (hasGuest && !existing && !fromAnotherAccount) {
+                // The first account on this device: the heroes already here go
+                // with it — but they are stamped as guest data, so the restore
+                // step can still put them aside if the account has its own.
+                if (guestRoster !== null) {
+                    let carried = null;
+                    try { carried = JSON.parse(guestRoster); } catch { carried = null; }
+                    const stamped = carried && typeof carried === 'object'
+                        ? JSON.stringify({ ...carried, owner: 'guest' })
+                        : guestRoster;
+                    localStorage.setItem(rosterKey, stamped);
+                    localStorage.removeItem(this.ROSTER_BASE_KEY);
                 }
+                if (guestSave !== null) {
+                    localStorage.setItem(saveKey, guestSave);
+                    localStorage.removeItem(this.SAVE_BASE_KEY);
+                }
+            } else if (hasGuest) {
+                // This account already has saves of its own here, so the guest
+                // copy is not it. It must leave the guest slot, or it comes back
+                // after signing out — which is exactly what happened before.
+                this.archiveGuestRoster({ reason: 'sign-in' });
             }
             localStorage.setItem(this.ACCOUNT_MARK_KEY, id);
             return true;
@@ -193,9 +346,26 @@ const Game = {
         }
     },
 
-    /** Called on sign-out: the device goes back to the guest saves. */
+    /**
+     * Called on sign-out: the device goes back to the guest saves — and the
+     * guest saves must be empty, because a hero created on this device after
+     * this point is the only hero a guest may see. Anything still sitting in the
+     * guest slot belongs to before the sign-out, so it is set aside.
+     */
     forgetAccount() {
+        let wasSignedIn = false;
+        try { wasSignedIn = Boolean(localStorage.getItem(this.ACCOUNT_MARK_KEY)); } catch { wasSignedIn = false; }
+        // Only a device that was signed in can be holding a stranger's leftovers;
+        // a plain guest's own heroes are never touched here.
+        if (wasSignedIn) {
+            try { this.archiveGuestRoster({ reason: 'sign-out' }); } catch { /* never a blocker */ }
+        }
         try { localStorage.removeItem(this.ACCOUNT_MARK_KEY); } catch { /* private mode */ }
+    },
+
+    /** True when a hero is waiting in the archive that belongs to no account. */
+    hasArchivedHeroes() {
+        return Object.values(this.archivedHeroes().heroes || {}).some(hero => hero?.player);
     },
 
     getRoster() {
@@ -234,6 +404,7 @@ const Game = {
         const stored = {
             ...roster,
             version: 2,
+            owner: this.ownerTag(),
             activeHeroId: roster?.activeHeroId && roster?.heroes?.[roster.activeHeroId] ? roster.activeHeroId : null,
             heroes: roster?.heroes && typeof roster.heroes === 'object' ? roster.heroes : {}
         };
@@ -682,6 +853,10 @@ const Game = {
         document.getElementById('btn-settings-create-hero')?.addEventListener('click', () => {
             document.getElementById('settings-panel')?.classList.add('hidden');
             this.startNewHero();
+        });
+        document.getElementById('btn-claim-device-hero')?.addEventListener('click', async () => {
+            await OnlineSystem.claimDeviceHero();
+            this.refreshClaimButton();
         });
         document.getElementById('btn-settings-manage-heroes')?.addEventListener('click', () => {
             document.getElementById('settings-panel')?.classList.add('hidden');
@@ -3544,6 +3719,10 @@ const Game = {
             // Per-hero timestamp: cloud/local merges keep the newer snapshot,
             // so a stale cloud restore can never roll a hero backwards.
             savedAt: Date.now(),
+            // Who this hero belongs to. A hero from a guest session is never
+            // merged into an account, and an account's hero is never written
+            // into another account's row.
+            owner: this.ownerTag(),
             player: this.state.player,
             inventory: this.state.inventory,
             location: this.state.location,

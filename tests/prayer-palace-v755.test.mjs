@@ -440,7 +440,10 @@ test('heroes saved on the device are kept apart for each Google account', async 
     assert.deepEqual(names(), ['Guest']);
     O.user = { id: 'account-A' }; O.linked = true;
     assert.deepEqual(names(), ['Asha'], 'A keeps its own roster');
-    assert.ok(store.getItem(ROSTER).includes('Guest'), 'the guest heroes are not deleted');
+    // 7.78.0 — the guest hero is not left in the guest slot (which would bring it
+    // back after signing out). It is kept, out of play, in the device archive.
+    assert.equal(store.getItem(ROSTER), null, 'the guest slot is empty');
+    assert.match(store.getItem('black_sword_guest_hero_archive'), /Guest/, 'the guest hero is kept, not deleted');
 
     // A guest signed in anonymously (not linked to Google) stays on the plain keys.
     G.forgetAccount(); O.user = { id: 'anonymous-1' }; O.linked = false;
@@ -458,12 +461,18 @@ test('a fresh Google login does not take heroes that were downloaded for another
     O.user = { id: 'account-Y' }; O.linked = true;
     assert.equal(G.state.rosterKey, `${ROSTER}:account-Y`);
     assert.equal(Object.keys(G.getRoster().heroes).length, 0, 'the new account starts without the other account\'s heroes');
-    assert.ok(store.getItem(ROSTER).includes('Asha'), 'and nothing was deleted');
+    assert.equal(store.getItem(ROSTER), null, 'the other account\'s roster left the guest slot');
+    assert.match(store.getItem('black_sword_guest_hero_archive'), /Asha/, 'and nothing was deleted');
 
-    // The same roster with the same account simply coming back (no new login) is kept: an update must not hide a player's heroes.
+    // The same roster with the same account simply coming back (no new login) is
+    // never merged either: since 7.78.0 an account's heroes come from its own
+    // cloud row, and a hero found on the device is claimed on purpose.
     G.forgetAccount(); store.removeItem('black_sword_google_login_requested');
     O.user = { id: 'account-X' };
     assert.equal(G.state.rosterKey, `${ROSTER}:account-X`);
+    assert.deepEqual(Object.values(G.getRoster().heroes).map(hero => hero.player.name), [], 'nothing is inherited silently');
+    assert.ok(G.hasArchivedHeroes(), 'Asha is waiting in the device archive');
+    assert.ok(G.claimArchivedHero(), 'and can be moved into the account deliberately');
     assert.deepEqual(Object.values(G.getRoster().heroes).map(hero => hero.player.name), ['Asha']);
 });
 
