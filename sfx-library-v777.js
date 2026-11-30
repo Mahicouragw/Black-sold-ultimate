@@ -182,11 +182,21 @@
         });
     }
 
-    install();
-    if (typeof document !== 'undefined') {
-        document.addEventListener('DOMContentLoaded', () => { install(); setTimeout(install, 300); setTimeout(install, 1500); });
+    /**
+     * Fishing, presents and doors are installed by other files from their own
+     * timers, so there is no single moment when they all exist. Rather than
+     * guess, this knocks on every door for the first ten seconds — cheap, and it
+     * stops — so a sound is never missing because it was wrapped too early.
+     */
+    function installUntilSettled() {
+        install();
+        const ticker = setInterval(install, 120);
+        setTimeout(() => clearInterval(ticker), 10000);
     }
-    setTimeout(install, 0);
+
+    install();
+    if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', install, { once: true });
+    setTimeout(installUntilSettled, 0);
 
     /* ───────────────────────────── for the studio ───────────────────────────── */
 
@@ -211,8 +221,6 @@
             cues: section.cues.filter(row => matches(row, text)).map(row => ({ ...row }))
         })).filter(section => section.cues.length);
     }
-
-    for (const delay of [2500, 5000]) setTimeout(install, delay);
 
     w.SoundLibrary = {
         catalogue: CATALOGUE,

@@ -1,9 +1,9 @@
 name: Test diagnostics
 
 # Temporary: the web deploy gate fails at `npm test` while the same suite passes
-# on a workstation, and job logs are not reachable from here. This runs the suite
-# and writes the result straight into the pull request as a comment, where it can
-# be read without the log archive.
+# on a workstation, and job logs are not reachable from here. This runs the three
+# files that failed and writes their full output into the pull request, where it
+# can be read without the log archive.
 
 on:
   pull_request:
@@ -23,42 +23,25 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
 
-      - name: Run the suite and keep the output
+      - name: Run the three files that failed
         run: |
           set +e
-          nproc > /tmp/env.txt
-          free -m >> /tmp/env.txt 2>&1 || true
-          node -v >> /tmp/env.txt
-          npm test > /tmp/test.log 2>&1
-          echo "exit=$?" >> /tmp/env.txt
-          grep -E "^not ok|^# (tests|pass|fail|skipped)|Killed|out of memory|ERR_" /tmp/test.log > /tmp/summary.txt 2>&1 || true
+          node --test --test-reporter=tap \
+            tests/gift-parcels-v776.test.mjs \
+            tests/screen-reader-v756.test.mjs \
+            tests/sfx-library-v777.test.mjs > /tmp/three.log 2>&1
+          echo "exit=$?" > /tmp/code.txt
           {
-            echo "### Test diagnostics"
+            echo "### The three failing files, in full"
             echo
             echo '```'
-            cat /tmp/env.txt
-            echo '```'
-            echo
-            echo "#### Failing lines"
-            echo '```'
-            head -60 /tmp/summary.txt
-            echo '```'
-            echo
-            echo "#### First failure in full"
-            echo '```'
-            awk '/^not ok/{found=1} found' /tmp/test.log | head -80
-            echo '```'
-            echo
-            echo "#### Tail"
-            echo '```'
-            tail -60 /tmp/test.log
+            cat /tmp/code.txt
+            grep -nE "^not ok|^ok |ERR_ASSERTION|AssertionError|error:|expected|actual|Error" /tmp/three.log | head -120
             echo '```'
           } > /tmp/report.md
-          wc -c /tmp/report.md
 
       - name: Post the report to the pull request
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/report.md --repo "${{ github.repository }}"
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/report.md --repo "${{ github.repository }}"
