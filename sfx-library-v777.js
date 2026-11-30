@@ -75,6 +75,20 @@
             ]
         },
         {
+            id: 'items', title: 'Picking up and putting down',
+            about: 'The bag. Five ways of taking something, three ways of letting it go — cloth, paper, metal, coin and a heavy thing.',
+            cues: [
+                { cue: 'pickup-item-1', name: 'Something soft picked up', files: [F('pickup.wav')], about: 'cloth, bread, herbs: a small soft lift and a rustle', terms: 'pick up cloth, soft rustle item, pouch lift' },
+                { cue: 'pickup-item-2', name: 'Something metal picked up', files: [F('coin-collision.wav')], about: 'a ring of metal as a blade, key or buckle leaves the ground', terms: 'metal item pickup, sword lift, keys lift jingle' },
+                { cue: 'pickup-item-3', name: 'Paper or a book picked up', files: [F('card-flip.wav')], about: 'a page turning, a scroll lifted, paper sliding', terms: 'paper pickup, scroll lift, page turn small' },
+                { cue: 'pickup-coin', name: 'Coins picked up', files: [F('coin.wav')], about: 'a few coins scooped together and dropped into a purse', terms: 'coins pickup, money scoop, purse jingle' },
+                { cue: 'pickup-quest', name: 'A quest item found', files: [F('levelup.wav')], about: 'a short bright chime: this one mattered', terms: 'quest item found, objective pickup, bright chime short' },
+                { cue: 'drop-soft', name: 'Something soft set down', files: [F('step-mud.ogg')], about: 'a cloth bundle or a loaf set on the ground, no bounce', terms: 'cloth drop, bag set down soft' },
+                { cue: 'drop-clink', name: 'Metal or glass set down', files: [F('coin-collision.wav')], about: 'keys, coins, a dagger or a bottle meeting stone with a ring', terms: 'metal drop clink, coins set down, bottle on stone, keys drop' },
+                { cue: 'drop-heavy', name: 'Something heavy dropped', files: [F('attack-heavy.wav')], about: 'a chest, a shield or a sack hitting the ground with weight', terms: 'heavy drop thud, shield drop, sack on ground' }
+            ]
+        },
+        {
             id: 'doors', title: 'Doors and locks', about: 'The world opening, and the sound of a key turning.',
             cues: [
                 { cue: 'door-unlock', name: 'A key turning', files: [F('ladder-up.ogg')], about: 'a key in a lock, a bolt drawn back', terms: 'key in lock turn, deadbolt' }
@@ -122,6 +136,48 @@
         const current = G[name];
         if (typeof current !== 'function' || current.__sfxCue) return;
         G[name] = mark(make(current), name);
+    };
+
+    /**
+     * Which of the bag's sounds an item earns. The three drop types the owner
+     * asked for are soft, clink and heavy; the pickups split soft, metal, paper,
+     * coin and quest, so the same action does not always sound the same.
+     */
+    const HEAVY = /sword|blade|dagger|mace|axe|hammer|shield|helmet|armou?r|anvil|ore|iron|stone|rock|log|barrel|chest|sack/;
+    const METAL = /key|bell|chain|buckle|nails?|coin|gold|rupee|diamond|gem|jewel|flask|bottle|potion|glass|vial/;
+    const SOFT = /cloth|rope|bread|cheese|food|herb|flower|leaf|leather|fur|bed|pillow/;
+    const PAPER = /paper|scroll|book|map|letter|note|card|parchment|tome|page/;
+    const QUEST = /quest|rune|token|relic|sigil|letter|seal|artifact|amulet/;
+    const kindsOf = item => {
+        const text = `${item?.id || ''} ${item?.name || ''}`.toLowerCase();
+        return {
+            heavy: HEAVY.test(text), metal: METAL.test(text), soft: SOFT.test(text),
+            paper: PAPER.test(text), quest: QUEST.test(text), coin: /coin|gold|rupee|money|purse/.test(text)
+        };
+    };
+    const pickupCue = item => {
+        const kind = kindsOf(item);
+        if (kind.quest) return 'pickup-quest';
+        if (kind.coin) return 'pickup-coin';
+        if (kind.paper) return 'pickup-item-3';
+        if (kind.metal || kind.heavy) return 'pickup-item-2';
+        return 'pickup-item-1';
+    };
+    const dropCue = item => {
+        const kind = kindsOf(item);
+        if (kind.metal || kind.coin) return 'drop-clink';
+        if (kind.heavy) return 'drop-heavy';
+        return 'drop-soft';
+    };
+    /** The item this action touched: the ground list and the bag are compared. */
+    const newItem = (game, before) => {
+        try {
+            const now = game.state.inventory || [];
+            const old = before || [];
+            const older = new Map(old.map(i => [i.id, i.quantity || 1]));
+            for (const item of now) if ((item.quantity || 1) > (older.get(item.id) || 0)) return item;
+            return now.find(item => !older.has(item.id)) || null;
+        } catch { return null; }
     };
 
     let lastSnow = 0;
@@ -178,6 +234,43 @@
             const result = old.apply(this, args);
             const nowOpen = Boolean(w.WorldData?.locations?.[this.state.location]?.exits?.up);
             if (!wasOpen && nowOpen) play('door-unlock');
+            return result;
+        });
+
+        /* ───────── the bag: five ways of taking, three ways of letting go ───────── */
+
+        wrap('takeItem', old => function (...args) {
+            const before = (this.state.inventory || []).map(i => ({ ...i }));
+            const result = old.apply(this, args);
+            const gained = newItem(this, before);
+            if (gained) play(pickupCue(gained));
+            return result;
+        });
+
+        wrap('takeLoot', old => function (...args) {
+            const before = (this.state.inventory || []).map(i => ({ ...i }));
+            const result = old.apply(this, args);
+            const gained = newItem(this, before);
+            if (gained) play(pickupCue(gained));
+            return result;
+        });
+
+        wrap('takeAllLoot', old => function (...args) {
+            const before = (this.state.inventory || []).map(i => ({ ...i }));
+            const result = old.apply(this, args);
+            const gained = newItem(this, before);
+            if (gained) play(pickupCue(gained));
+            return result;
+        });
+
+        // Whatever way an item leaves the bag — thrown down, dropped — it lands
+        // with the sound its material deserves.
+        wrap('throwItem', old => function (...args) {
+            const before = (this.state.inventory || []).map(i => ({ ...i }));
+            const result = old.apply(this, args);
+            // throwItem plays the coin cue itself; the material cue is added here.
+            const gone = (before || []).find(i => !(this.state.inventory || []).some(j => j.id === i.id));
+            if (gone) play(dropCue(gone));
             return result;
         });
     }

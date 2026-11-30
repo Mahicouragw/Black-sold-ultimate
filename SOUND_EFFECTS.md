@@ -74,7 +74,32 @@ spoken voice instead, not its effect.
 
 ---
 
-## 3. Fishing, the kitchen, the garden, presents, the season, doors
+## 3. The bag: picking things up and putting them down (7.78.0)
+
+The bag has its own section in the studio, **Picking up and putting down**, with
+eight rows. The cue is chosen from the material of the item that actually moved,
+so taking a loaf, a mace, a scroll, a purse of coins and a rune message each
+sound like themselves, and the same is true of the three drops — soft, clink and
+heavy.
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `pickup-item-1` | something soft is picked up: cloth, bread, herbs | `pick up cloth`, `soft rustle item`, `pouch lift` |
+| `pickup-item-2` | something metal or heavy is picked up: a blade, keys, a buckle | `metal item pickup`, `sword lift`, `keys lift jingle` |
+| `pickup-item-3` | paper or a book is picked up | `paper pickup`, `scroll lift`, `page turn small` |
+| `pickup-coin` | a few coins are scooped together and dropped into a purse | `coins pickup`, `money scoop`, `purse jingle` |
+| `pickup-quest` | a quest item is found — this one mattered | `quest item found`, `objective pickup`, `bright chime short` |
+| `drop-soft` | a cloth bundle or a loaf set on the ground, no bounce | `cloth drop`, `bag set down soft` |
+| `drop-clink` | keys, coins, a flask or a dagger meeting stone with a ring | `metal drop clink`, `coins set down`, `bottle on stone` |
+| `drop-heavy` | a chest, a shield or an iron mace hitting the ground with weight | `heavy drop thud`, `shield drop`, `sack on ground` |
+
+`drop <item>` and `throw <item>` put one item into the ground loot of the place
+the hero is standing, `loot` shows what is lying there, `take loot <item>` and
+`take all loot` pick it back up.
+
+---
+
+## 4. Fishing, the kitchen, the garden, presents, the season, doors
 
 These are the sounds added in 7.77.0. Every one of them already plays in the
 game on a borrowed recording, so nothing is silent while you shop for the real
@@ -139,7 +164,7 @@ A door that refuses to open makes no unlocking sound at all; it stays quiet.
 
 ---
 
-## 4. Other moments worth a real recording
+## 5. Other moments worth a real recording
 
 | Cue | When it plays | Search terms |
 | --- | --- | --- |
@@ -156,7 +181,7 @@ A door that refuses to open makes no unlocking sound at all; it stays quiet.
 
 ---
 
-## 5. Making a file the studio will accept
+## 6. Making a file the studio will accept
 
 - **Format:** wav, mp3, ogg, m4a, aac or flac. Mono is plenty for effects.
 - **Size:** 3 MB or smaller (about 30 s of mp3 at 128 kbps).
@@ -165,7 +190,7 @@ A door that refuses to open makes no unlocking sound at all; it stays quiet.
 - **Name** the file after the cue: `blessing.mp3`, `intro-02-sfx.mp3`.
 - The studio checks the file's real header, so a renamed `.txt` is refused.
 
-## 6. Publishing, and what to do when it refuses
+## 7. Publishing, and what to do when it refuses
 
 1. Settings → **Open the Sound Studio** (or say `studio`).
 2. Choose the sound, or type its cue name; choose what kind of recording it is.

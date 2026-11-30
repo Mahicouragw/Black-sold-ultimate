@@ -637,7 +637,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.77.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.78.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -657,7 +657,10 @@
                     <button id="btn-settings-delete-hero" class="menu-btn danger-btn" type="button">Delete hero</button>
                     <div id="settings-guest-google" class="hidden" hidden>
                     <button id="btn-link-google" class="menu-btn" type="button" hidden>Link this guest with Google</button>
-                    <button id="btn-google-merge" class="menu-btn" type="button" hidden>Existing Google account: sign in and merge heroes</button>
+                    <button id="btn-google-merge" class="menu-btn" type="button" hidden>Existing Google account: sign in and restore its heroes</button>
+                    <!-- A hero left on this device before signing in is set aside, never
+                         merged. This button is the one deliberate way to move it in. -->
+                    <button id="btn-claim-device-hero" class="menu-btn" type="button" hidden>Claim the hero waiting on this device</button>
                     </div>
                     <div id="settings-linked-google" class="hidden">
                     <p class="settings-note">Google is connected. Use Sign out or Delete account below.</p>
@@ -965,5 +968,6 @@
 <script defer src="sound-studio-v764.js"></script>
 <script defer src="story-intro-v766.js"></script>
 <script defer src="admin-tools-v766.js"></script>
+<script defer src="bag-verbs-v778.js"></script>
 </body>
 </html>
