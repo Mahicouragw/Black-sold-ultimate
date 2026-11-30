@@ -19,9 +19,11 @@ async function runtime(t) {
     const w = r.window, G = w.Game;
     const heard = [];
     w.MusicSystem.playSFX = cue => { heard.push(cue); return true; };
-    // Let the sfx library wrap the game's actions against the spy.
+    // Let the sfx library wrap the game's actions against the spy. Wait for the
+    // wrapper itself rather than for a guessed number of milliseconds, so a slow
+    // machine cannot make this look like a missing sound.
     w.dispatchEvent(new w.Event('DOMContentLoaded'));
-    await wait(250);
+    for (let attempt = 0; attempt < 60 && !G.throwItem?.__sfxCue; attempt += 1) await wait(50);
     return { w, G, heard };
 }
 
