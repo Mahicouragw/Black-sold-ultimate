@@ -126,6 +126,8 @@ test('typing in the studio narrows the list to a few sounds', async t => {
 
 test('a cast, a bite and a landing all sound different', async t => {
     const { G, heard } = await ready(t, { at: 'kaliwasch_city' });
+    // The skill system installs its fishing from a timer; the library follows it.
+    for (let i = 0; !G.goFishing?.__sfxCue && i < 100; i += 1) await wait(20);
     G.state.skills.fishing.level = 9;
     G.goFishing();
     assert.ok(heard.includes('fish-cast'), 'the line goes out');
