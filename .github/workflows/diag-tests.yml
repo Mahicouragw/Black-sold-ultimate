@@ -1,0 +1,64 @@
+name: Test diagnostics
+
+# Temporary: the web deploy gate fails at `npm test` while the same suite passes
+# on a workstation, and job logs are not reachable from here. This runs the suite
+# and writes the result straight into the pull request as a comment, where it can
+# be read without the log archive.
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+
+      - name: Run the suite and keep the output
+        run: |
+          set +e
+          nproc > /tmp/env.txt
+          free -m >> /tmp/env.txt 2>&1 || true
+          node -v >> /tmp/env.txt
+          npm test > /tmp/test.log 2>&1
+          echo "exit=$?" >> /tmp/env.txt
+          grep -E "^not ok|^# (tests|pass|fail|skipped)|Killed|out of memory|ERR_" /tmp/test.log > /tmp/summary.txt 2>&1 || true
+          {
+            echo "### Test diagnostics"
+            echo
+            echo '```'
+            cat /tmp/env.txt
+            echo '```'
+            echo
+            echo "#### Failing lines"
+            echo '```'
+            head -60 /tmp/summary.txt
+            echo '```'
+            echo
+            echo "#### First failure in full"
+            echo '```'
+            awk '/^not ok/{found=1} found' /tmp/test.log | head -80
+            echo '```'
+            echo
+            echo "#### Tail"
+            echo '```'
+            tail -60 /tmp/test.log
+            echo '```'
+          } > /tmp/report.md
+          wc -c /tmp/report.md
+
+      - name: Post the report to the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/report.md --repo "${{ github.repository }}"
