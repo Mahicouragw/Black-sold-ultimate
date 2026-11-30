@@ -8,6 +8,15 @@ import { readFileSync } from 'node:fs';
 import { createRuntime } from '../scripts/load-world.mjs';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+/** Wait for something to become true, rather than hoping a fixed wait is enough. */
+async function until(check, { ms = 4000, every = 25 } = {}) {
+    const started = Date.now();
+    while (Date.now() - started < ms) {
+        if (check()) return true;
+        await wait(every);
+    }
+    return Boolean(check());
+}
 const lines = window => [...window.document.querySelectorAll('#narrative p')].map(node => node.textContent);
 
 async function liveGame(t) {
@@ -303,17 +312,15 @@ test('panel announcements follow the chosen language', async t => {
     N.setLang('te');
     const opener = button('inventory');
     opener.focus(); opener.click();
-    await wait(150);
-    assert.match(heard(), /^సంచి\./);
+    assert.ok(await until(() => /^సంచి\./.test(heard())), 'the Telugu panel name is announced');
     assert.match(heard(), /కుడివైపు స్వైప్/);
     D.querySelector('#inventory-panel .close-btn').click();
-    await wait(500);
+    assert.ok(await until(() => said() === 'సంచి మూసుకుంది.'), 'and its closing line');
     assert.equal(said(), 'సంచి మూసుకుంది.');
 
     N.setLang('hi');
     opener.focus(); opener.click();
-    await wait(150);
-    assert.match(heard(), /^थैला।|^थैला\./);
+    assert.ok(await until(() => /^थैला।|^थैला\./.test(heard())), 'the Hindi panel name is announced');
     N.setLang('en');
 });
 

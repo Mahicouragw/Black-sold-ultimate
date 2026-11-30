@@ -118,12 +118,17 @@ test('the shop’s own paper never says what is inside a rupee parcel', async t 
 
 test('now and then there is no sweet at all, only a folded paper', async t => {
     const { w, G } = await ready(t, { gold: 4000 });
+    // Read the parcel's own answer rather than the log: after a hundred opens
+    // the message box is long enough that a sentence can slip out of the slice.
     let note = null;
     for (let i = 0; i < 120 && !note; i += 1) {
-        const text = openOne(G, w, 'paper_cone');
-        if (/folded paper/.test(text)) note = text;
+        G.buyPresent('paper_cone');
+        const mark = narrative(w);
+        const opened = G.openGift('paper_cone');
+        if (opened?.items?.includes('pressed_note')) note = since(w, mark);
     }
     assert.ok(note, 'a paper turns up within a hundred and twenty cones');
+    assert.match(note, /folded paper/, 'and it is said plainly');
     const held = G.state.inventory.find(item => item.id === 'pressed_note');
     assert.ok(held, 'and the note is kept');
     assert.ok(String(held.desc).length > 20, 'with its words written on it');
