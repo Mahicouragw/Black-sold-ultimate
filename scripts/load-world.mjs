@@ -44,6 +44,23 @@ export async function createRuntime(root = process.cwd()) {
     const scripts = [...window.document.querySelectorAll('script[src]')]
         .map(element => element.getAttribute('src'))
         .filter(source => source && !source.startsWith('http') && !source.startsWith('assets/vendor') && !['game-hall.js','game-hall-v755.js','chess-ai-v755.js','pwa.js','backend-config.js','online-backend.js','neon-game-client.js'].includes(source));
+    // Tests that describe the permanent world (not the season) ask for a fixed
+    // clock so the result does not depend on the month the suite is run in. The
+    // offset keeps time moving, so timers and cooldowns still behave.
+    const pinned = process.env.BSU_TEST_NOW;
+    if (pinned) {
+        const target = Date.parse(pinned);
+        if (Number.isFinite(target)) {
+            const RealDate = window.Date;
+            const offset = target - RealDate.now();
+            class PinnedDate extends RealDate {
+                constructor(...args) { super(...(args.length ? args : [RealDate.now() + offset])); }
+                static now() { return RealDate.now() + offset; }
+            }
+            window.Date = PinnedDate;
+        }
+    }
+
     let bundle = '';
     for (const file of scripts) bundle += `\n// ---- ${file} ----\n${await readFile(new URL(`file://${root}/${file}`), 'utf8')}\n`;
     window.eval(bundle);

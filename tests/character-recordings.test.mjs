@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRuntime} from '../scripts/load-world.mjs';
 
+// The base world is built on a fixed off-season date, so a run in December and a
+// run in July see the same permanent world. The season is switched on inside the
+// tests that are about the season.
+process.env.BSU_TEST_NOW = '2026-07-14T10:00:00Z';
+
 test('talk selects the named actor, keeps the transcript and respects mute', async t => {
     const {window:w,dom} = await createRuntime(); t.after(()=>dom.window.close());
     const g=w.Game, clips=[];

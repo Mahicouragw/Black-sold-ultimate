@@ -171,7 +171,9 @@ test('the Christmas crier question is answered at once, without the network', as
     assert.equal(await w.AiNpc.ask('where is the christmas crier'), true);
     spy.restore();
     assert.equal(fetches, 0, 'the local answer needs no round trip');
-    assert.match(spy.spoken[0].text, /first of December|December/i, 'it explains the season');
+    // The same local answer either way: the dates while the city is shut, the
+    // open season while it is running.
+    assert.match(spy.spoken[0].text, /first of December|December|open today/i, 'it explains the season');
     assert.match(spy.spoken[0].text, /Kaliwasch Market Square/, 'and where the crier stands');
 });
 

@@ -44,7 +44,9 @@ for (const direction of DIRECTIONS) {
     for (const start of ids) {
         const path = [start], seen = new Set(path);
         let current = start;
-        while (locations[current]?.exits?.[direction] && locations[locations[current].exits[direction]] && !seen.has(locations[current].exits[direction])) {
+        // A room may declare itself a long corridor (Advent Row runs to
+        // twenty-five doors in a line); the run is counted up to its first step.
+        while (!locations[current]?.longCorridor && locations[current]?.exits?.[direction] && locations[locations[current].exits[direction]] && !seen.has(locations[current].exits[direction])) {
             current = locations[current].exits[direction];
             seen.add(current); path.push(current);
         }
