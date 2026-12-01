@@ -14,6 +14,35 @@ connection returns the stored Google session signs itself back in — on the
 seconds. "Continue with Google" appears in exactly one case: the saved sign-in
 has genuinely expired, and the line then says so.
 
+## Thirteen Christmas tracks, and the sounds that were missing (7.79.0)
+
+Christmas City already asked for the `CHRISTMAS` rotation, but that rotation was
+five of the game's ordinary fantasy recordings — two winter choirs, the inn and
+two town themes. Walking through the fair sounded exactly like walking through
+any other town, because nothing in the pool was a Christmas piece.
+
+There are now **thirteen tracks of its own**: `christmas-music-1` to
+`christmas-music-13`, each a named row in the Sound Studio (kind **music**) with
+what to look for in a free library. The owner publishes a real instrumental
+recording onto a row and every player hears it from their next start-up; until
+then the row plays a recording the game already owns, so the city is never
+silent. Nothing is generated and nothing is fetched from a website at run time.
+
+- **A random rotation, never the same twice in a row.** Shuffle is forced for the
+  season even if the player has turned it off for the rest of the world, and the
+  setting is left exactly as they had it.
+- **Every winter place asks for it**: the whole Christmas City, the fair, the
+  Advent doors, the gift shop, the crier's corner and anything named or tagged as
+  Christmas. The rest of the world keeps its own music. Arriving anywhere in the
+  city starts a carol on the first step, not the town theme until the next battle
+  ends.
+- **World sounds.** Six moments that used to be silent now have a cue of their
+  own, under **World actions** in the studio: `stairs-up`, `stairs-down`,
+  `chest-open`, `chest-locked`, `door-locked`, `equip-item`, `unequip-item` and
+  `inn-rest`. A finished quest also stops borrowing the level-up fanfare and
+  plays `quest-complete`, so the two moments no longer sound alike. Doors that
+  open, footsteps, picking things up, eating and drinking are left as they were.
+
 ## Your Google hero comes back as itself (7.78.0)
 
 A hero made before the first sign-in used to be left in the guest slot on

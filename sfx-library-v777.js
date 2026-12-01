@@ -75,6 +75,29 @@
             ]
         },
         {
+            // The thirteen Christmas tracks. `music: true` means these are not
+            // sound effects: they are never registered as one, and the studio
+            // treats them as recordings that replace a track, not a cue.
+            id: 'christmas-music', music: true,
+            title: 'Christmas music (real recordings)',
+            about: 'Thirteen instrumental Christmas tracks for the season: the city, the fair, the Advent doors and every winter place. Publish a recording onto a row and the rotation plays it instead.',
+            cues: [
+                { cue: 'christmas-music-1', name: 'Sleigh bells and strings', files: [F('Fantasy-Choir-1.mp3').replace('/sfx/', '/music/')], about: 'bells in front of a warm string section, brisk', terms: 'christmas instrumental sleigh bells strings, carol instrumental' },
+                { cue: 'christmas-music-2', name: 'Silent night, strings only', files: [F('Fantasy-Choir-2.mp3').replace('/sfx/', '/music/')], about: 'slow and quiet, one line of strings', terms: 'silent night instrumental strings, calm carol' },
+                { cue: 'christmas-music-3', name: 'Hearth and harp', files: [F('inn.mp3').replace('/sfx/', '/music/')], about: 'a harp picking a carol by the fire', terms: 'christmas harp instrumental, cozy carol' },
+                { cue: 'christmas-music-4', name: 'Market square brass', files: [F('town-theme-rpg.mp3').replace('/sfx/', '/music/')], about: 'brass quartet in a cold square, cheerful', terms: 'christmas brass quartet instrumental, carol brass band' },
+                { cue: 'christmas-music-5', name: 'The long walk home', files: [F('town.mp3').replace('/sfx/', '/music/')], about: 'piano and low strings, walking pace', terms: 'christmas piano instrumental, winter piano strings' },
+                { cue: 'christmas-music-6', name: 'Snowfall waltz', files: [F('Fantasy-Choir-3.mp3').replace('/sfx/', '/music/')], about: 'three-four time, celesta and strings', terms: 'christmas waltz instrumental, snow waltz' },
+                { cue: 'christmas-music-7', name: 'Bells in the tower', files: [F('Fantasy-Choir-1.mp3').replace('/sfx/', '/music/')], about: 'church bells over a quiet orchestra', terms: 'christmas bells orchestra instrumental, midnight bells' },
+                { cue: 'christmas-music-8', name: 'Gingerbread kitchen', files: [F('town-theme-rpg.mp3').replace('/sfx/', '/music/')], about: 'pizzicato strings and woodwind, something baking', terms: 'christmas pizzicato instrumental, playful carol' },
+                { cue: 'christmas-music-9', name: 'Frozen river', files: [F('Fantasy-Choir-3.mp3').replace('/sfx/', '/music/')], about: 'sustained strings and a lonely flute', terms: 'winter instrumental flute strings, frozen river' },
+                { cue: 'christmas-music-10', name: 'The carol singers', files: [F('Fantasy-Choir-2.mp3').replace('/sfx/', '/music/')], about: 'a small choir humming a carol, no words', terms: 'christmas choir humming instrumental, carol singers ooh' },
+                { cue: 'christmas-music-11', name: 'Candlelight procession', files: [F('inn.mp3').replace('/sfx/', '/music/')], about: 'a slow march, low brass and bells', terms: 'christmas procession instrumental, advent march' },
+                { cue: 'christmas-music-12', name: 'First snow', files: [F('town.mp3').replace('/sfx/', '/music/')], about: 'music box and soft strings', terms: 'christmas music box instrumental, first snow piano' },
+                { cue: 'christmas-music-13', name: 'The last night of the year', files: [F('Fantasy-Choir-1.mp3').replace('/sfx/', '/music/')], about: 'full strings, warm and final', terms: 'new year instrumental strings, christmas finale orchestral' }
+            ]
+        },
+        {
             id: 'items', title: 'Picking up and putting down',
             about: 'The bag. Five ways of taking something, three ways of letting it go — cloth, paper, metal, coin and a heavy thing.',
             cues: [
@@ -86,6 +109,21 @@
                 { cue: 'drop-soft', name: 'Something soft set down', files: [F('step-mud.ogg')], about: 'a cloth bundle or a loaf set on the ground, no bounce', terms: 'cloth drop, bag set down soft' },
                 { cue: 'drop-clink', name: 'Metal or glass set down', files: [F('coin-collision.wav')], about: 'keys, coins, a dagger or a bottle meeting stone with a ring', terms: 'metal drop clink, coins set down, bottle on stone, keys drop' },
                 { cue: 'drop-heavy', name: 'Something heavy dropped', files: [F('attack-heavy.wav')], about: 'a chest, a shield or a sack hitting the ground with weight', terms: 'heavy drop thud, shield drop, sack on ground' }
+            ]
+        },
+        {
+            id: 'world', title: 'World actions',
+            about: 'Stairs, chests, a door that will not open, armour going on and coming off, a quest closing, a night at the inn.',
+            cues: [
+                { cue: 'stairs-up', name: 'Going up stairs', files: [F('step-stone.ogg')], about: 'a foot on a stone step, going up', terms: 'stone stairs footsteps up, stairwell step' },
+                { cue: 'stairs-down', name: 'Going down stairs', files: [F('step-wood.ogg')], about: 'a foot on a wooden tread, going down', terms: 'wooden stairs footsteps down, cellar steps' },
+                { cue: 'chest-open', name: 'A chest opening', files: [F('door.wav')], about: 'a lid lifting, the hinge taking the weight', terms: 'chest lid open creak, wooden box open' },
+                { cue: 'chest-locked', name: 'A chest that will not open', files: [F('board-error.wav')], about: 'a lock holding fast, a lid that does not move', terms: 'locked chest rattle, lock will not turn' },
+                { cue: 'door-locked', name: 'A door that will not open', files: [F('board-error.wav')], about: 'a handle tried, a door that stays shut', terms: 'locked door handle, door will not open' },
+                { cue: 'equip-item', name: 'Armour or a weapon put on', files: [F('hit-metal-1.wav')], about: 'buckle and plate settling onto the body', terms: 'put on armour, equip sword, buckle metal' },
+                { cue: 'unequip-item', name: 'Taken off again', files: [F('hit-metal-2.wav')], about: 'a strap released, metal set aside', terms: 'take off armour, unequip, strap release' },
+                { cue: 'quest-complete', name: 'A quest closing', files: [F('check.wav')], about: 'one settled note: the errand is finished', terms: 'quest complete chime, objective done' },
+                { cue: 'inn-rest', name: 'A night at the inn', files: [F('heal.wav')], about: 'a bed taken, the body mending', terms: 'inn rest, sleep heal, tavern bed' }
             ]
         },
         {
@@ -102,6 +140,8 @@
             row.section = section.id;
             row.sectionTitle = section.title;
             row.order = index;
+            // A music section holds tracks the music engine plays, never effects.
+            if (section.music) row.music = true;
             BY_CUE.set(row.cue, row);
         });
     }
@@ -110,6 +150,8 @@
     // already has keeps its own recordings; only the missing ones are added.
     const added = [];
     for (const row of BY_CUE.values()) {
+        // Music rows are tracks, not effects: the music engine owns them.
+        if (row.music) continue;
         if (!system.sfx[row.cue]) { system.sfx[row.cue] = row.files.slice(); added.push(row.cue); }
     }
 

@@ -39,13 +39,22 @@ test('the studio can reach every sound the world makes', async t => {
     assert.ok(library, 'SoundLibrary is installed');
     assert.ok(library.count >= 20, `catalogued ${library.count} cues`);
     for (const cue of library.all()) {
-        assert.ok(w.MusicSystem.sfx[cue.cue], `${cue.cue} is a real sound, not a menu entry`);
+        // A music row is reachable too: it is a track the music engine owns.
+        const real = cue.music ? w.MusicSystem.music[cue.cue]?.src : w.MusicSystem.sfx[cue.cue];
+        assert.ok(real, `${cue.cue} is a real sound, not a menu entry`);
     }
 });
 
 test('every catalogued cue has a recording that ships', async t => {
     const { w } = await ready(t);
     for (const cue of w.SoundLibrary.all()) {
+        if (cue.music) {
+            const track = w.MusicSystem.music[cue.cue];
+            assert.ok(track?.src, `${cue.cue} is a real music track`);
+            assert.ok(existsSync(String(track.src).replace(/^\.?\//, '')), `${cue.cue} points at ${track.src}, which exists`);
+            assert.ok(String(cue.about || '').length > 20, `${cue.cue} says what it is for`);
+            continue;
+        }
         const sources = [].concat(w.MusicSystem.sfx[cue.cue] || []);
         assert.ok(sources.length > 0, `${cue.cue} has a recording`);
         for (const source of sources) {
@@ -61,7 +70,7 @@ test('the catalogue is grouped by what the player is doing', async t => {
     const sections = w.SoundLibrary.sections;
     assert.deepEqual(
         [...sections].map(section => section.id),
-        ['fishing', 'cooking', 'farming', 'presents', 'christmas', 'items', 'doors']
+        ['fishing', 'cooking', 'farming', 'presents', 'christmas', 'christmas-music', 'items', 'world', 'doors']
     );
     assert.ok(sections.every(section => section.cues.length >= 1));
     assert.ok(sections.every(section => section.title && section.about));
