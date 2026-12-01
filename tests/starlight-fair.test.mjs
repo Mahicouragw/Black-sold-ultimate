@@ -12,7 +12,8 @@ test('Christmas opens and closes on India dates; quiz pays once and the pond and
  const DateBase=w.Date;let now='2026-11-30T18:29:59Z';w.Date=class extends DateBase{constructor(...args){super(...(args.length?args:[now]));}};
  assert.equal(S.sync(g),false);now='2026-11-30T18:30:00Z';assert.equal(S.sync(g),true);assert.equal(rooms.kaliwasch.exits.northeast,'starlight_square');
  for(const id of ['starlight_square','starlight_pond','starlight_kitchen']){assert.equal(rooms[id].musicContext,'CHRISTMAS');assert.ok(w.WorldData.npcs[id].length);}
- assert.equal(new Set(w.AudioManager.playlists.CHRISTMAS).size,5);g.state.location='starlight_square';g.state.player={gold:5};g.save=()=>true;g.updateHUD=()=>{};
+ // 7.79.0 — the season has its own thirteen-track rotation.
+ assert.equal(new Set(w.AudioManager.playlists.CHRISTMAS).size,13);g.state.location='starlight_square';g.state.player={gold:5};g.save=()=>true;g.updateHUD=()=>{};
  for(const word of ['wrong','east','greta','star','star'])g.processCommand('christmas answer '+word);assert.equal(g.state.player.gold,80);
  now='2026-12-25T18:30:00Z';assert.equal(S.sync(g),false);assert.notEqual(rooms.kaliwasch.exits.northeast,'starlight_square');
 });

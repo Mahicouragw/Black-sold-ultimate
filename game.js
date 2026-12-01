@@ -2934,7 +2934,9 @@ const Game = {
             this.state.quests.push(WorldData.quests[nextQuestIndex]);
         }
 
-        MusicSystem.playSFX('levelup');
+        // 7.79.0 — a finished quest has its own note; the level-up fanfare is
+        // kept for levelling up, so the two moments no longer sound the same.
+        MusicSystem.playSFX('quest-complete');
         this.updateHUD();
     },
 

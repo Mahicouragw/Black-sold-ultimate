@@ -74,7 +74,48 @@ spoken voice instead, not its effect.
 
 ---
 
-## 3. The bag: picking things up and putting them down (7.78.0)
+## 3. Christmas music, thirteen tracks (7.79.0)
+
+The season's music is its own rotation, listed in the studio under **Christmas
+music (real recordings)**. Each row starts on a recording the game already owns
+so the city is never silent; publish a real instrumental onto a row and every
+player hears it from their next start-up. The list is played at random, and the
+same track is never played twice in a row.
+
+| Cue | What it is | Search terms |
+| --- | --- | --- |
+| `christmas-music-1` | bells in front of warm strings, brisk | `christmas instrumental sleigh bells strings` |
+| `christmas-music-2` | slow, quiet, one line of strings | `silent night instrumental strings` |
+| `christmas-music-3` | a harp picking a carol by the fire | `christmas harp instrumental` |
+| `christmas-music-4` | brass quartet in a cold square | `christmas brass quartet instrumental` |
+| `christmas-music-5` | piano and low strings, walking pace | `christmas piano instrumental` |
+| `christmas-music-6` | three-four time, celesta and strings | `christmas waltz instrumental` |
+| `christmas-music-7` | church bells over a quiet orchestra | `christmas bells orchestra instrumental` |
+| `christmas-music-8` | pizzicato strings and woodwind, baking | `christmas pizzicato instrumental` |
+| `christmas-music-9` | sustained strings and a lonely flute | `winter instrumental flute strings` |
+| `christmas-music-10` | a small choir humming, no words | `christmas choir humming instrumental` |
+| `christmas-music-11` | a slow march, low brass and bells | `christmas procession instrumental` |
+| `christmas-music-12` | music box and soft strings | `christmas music box instrumental` |
+| `christmas-music-13` | full strings, warm and final | `new year instrumental strings` |
+
+## 4. World actions (7.79.0)
+
+The moments that used to be silent. They are in the studio under **World
+actions**, one row each.
+
+| Cue | When it plays | Search terms |
+| --- | --- | --- |
+| `stairs-up` | a step up a stairwell, on arrival | `stone stairs footsteps up` |
+| `stairs-down` | a step down, on arrival | `wooden stairs footsteps down` |
+| `chest-open` | a chest lid lifting | `chest lid open creak` |
+| `chest-locked` | a locked chest that will not open | `locked chest rattle` |
+| `door-locked` | a door tried with no key | `locked door handle` |
+| `equip-item` | armour or a weapon put on | `put on armour, equip sword` |
+| `unequip-item` | taken off again | `take off armour, strap release` |
+| `quest-complete` | a quest closing (the level-up fanfare is no longer used here) | `quest complete chime` |
+| `inn-rest` | a paid night at the inn, HP and MP restored | `inn rest, tavern bed` |
+
+## 5. The bag: picking things up and putting them down (7.78.0)
 
 The bag has its own section in the studio, **Picking up and putting down**, with
 eight rows. The cue is chosen from the material of the item that actually moved,
@@ -99,7 +140,7 @@ the hero is standing, `loot` shows what is lying there, `take loot <item>` and
 
 ---
 
-## 4. Fishing, the kitchen, the garden, presents, the season, doors
+## 6. Fishing, the kitchen, the garden, presents, the season, doors
 
 These are the sounds added in 7.77.0. Every one of them already plays in the
 game on a borrowed recording, so nothing is silent while you shop for the real
@@ -164,7 +205,7 @@ A door that refuses to open makes no unlocking sound at all; it stays quiet.
 
 ---
 
-## 5. Other moments worth a real recording
+## 7. Other moments worth a real recording
 
 | Cue | When it plays | Search terms |
 | --- | --- | --- |
@@ -181,7 +222,7 @@ A door that refuses to open makes no unlocking sound at all; it stays quiet.
 
 ---
 
-## 6. Making a file the studio will accept
+## 8. Making a file the studio will accept
 
 - **Format:** wav, mp3, ogg, m4a, aac or flac. Mono is plenty for effects.
 - **Size:** 3 MB or smaller (about 30 s of mp3 at 128 kbps).
@@ -190,7 +231,7 @@ A door that refuses to open makes no unlocking sound at all; it stays quiet.
 - **Name** the file after the cue: `blessing.mp3`, `intro-02-sfx.mp3`.
 - The studio checks the file's real header, so a renamed `.txt` is refused.
 
-## 7. Publishing, and what to do when it refuses
+## 9. Publishing, and what to do when it refuses
 
 1. Settings → **Open the Sound Studio** (or say `studio`).
 2. Choose the sound, or type its cue name; choose what kind of recording it is.

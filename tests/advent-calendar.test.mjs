@@ -108,7 +108,8 @@ test('Advent Row lives only inside the season and closes itself afterwards', asy
 test('Christmas locations play only real recorded, licensed instrumentals', async t => {
     const { w } = await ready(t);
     const keys = w.AudioManager.playlists.CHRISTMAS;
-    assert.equal(new Set(keys).size, 5);
+    // 7.79.0 — thirteen Christmas tracks of their own, not five borrowed tunes.
+    assert.equal(new Set(keys).size, 13);
     for (const key of keys) {
         assert.match(w.AudioManager.music[key].src, /^assets\/audio\/music\//, 'real recording from the licensed library, never generated audio');
         assert.doesNotMatch(w.AudioManager.music[key].src, /assets\/fair\//);
