@@ -14,6 +14,11 @@ connection returns the stored Google session signs itself back in — on the
 seconds. "Continue with Google" appears in exactly one case: the saved sign-in
 has genuinely expired, and the line then says so.
 
+
+## A map that holds up in December (7.79.1)
+
+Christmas City opened on the first of December and the world checks found what a November run could not see: every room of the city was missing its map fields, the Advent Row read as a chain of one-way exits, and the lane could not point at both the pond and the door at the end of the row. All 84 rooms now carry coordinates, a kind and a screen-reader line; the door rooms, the strongroom and the hidden vaults declare their exits as doors; and the lane, the pond and the gate agree with each other. The suite also builds its base world on a fixed off-season date, so a run in December and a run in July test the same world.
+
 ## Thirteen Christmas tracks, and the sounds that were missing (7.79.0)
 
 Christmas City already asked for the `CHRISTMAS` rotation, but that rotation was

@@ -166,26 +166,33 @@
         const gateRoom = {
             id: gate, name: 'Advent Gate', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS',
             description: 'Two candy-striped pillars mark the foot of Advent Row. A brass plate reads: one door each night, December the first to the twenty-fifth, and no spell opens a door before its date. North is Advent Row. East is Candy Cane Lane. West returns to Carolers’ Arch.',
-            exits: { west: 'starlight_city_0_0', north: row(1), east: lane }, items: [], enemies: [], features: []
+            exits: { west: 'starlight_city_0_0', north: row(1), east: lane }, items: [], enemies: [], features: [],
+            exitMetadata: { west: { kind: 'portal' } }
         };
         const laneRoom = {
             id: lane, name: 'Candy Cane Lane', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS',
-            description: 'A curving lane paved with red and white stone, lined with market stalls selling ribbon, oranges and hot sugar. South leads to Ribbon Ice Pond. West returns to Advent Gate.',
-            exits: { west: gate, south: 'starlight_pond' }, items: [], enemies: [], features: []
+            description: 'A curving lane paved with red and white stone, lined with market stalls selling ribbon, oranges and hot sugar. North leads to Ribbon Ice Pond, south runs down Advent Row, and west returns to Advent Gate.',
+            exits: { west: gate, north: 'starlight_pond', south: row(25) }, items: [], enemies: [], features: []
         };
         for (const room of [gateRoom, laneRoom]) if (!L[room.id]) L[room.id] = room;
 
         // The city edge opens onto the gate, and the pond has a lane entrance too.
-        if (L['starlight_city_0_0']) L['starlight_city_0_0'].exits.west = gate;
+        // The arch opens west into the gate; the gate's own way back to the arch
+        // is a threshold, so it is declared as one instead of a broken exit.
+        if (L['starlight_city_0_0']) {
+            L['starlight_city_0_0'].exits.west = gate;
+            L['starlight_city_0_0'].exitMetadata = { ...(L['starlight_city_0_0'].exitMetadata || {}), west: { kind: 'portal' } };
+        }
+        // The pond hangs off the lane's north end, and the lane's south is the row.
         if (L['starlight_pond']) L['starlight_pond'].exits.south = lane;
 
         if (!L[lane]) return false;
-        L[lane].description = 'A curving lane paved with red and white stone, lined with stalls selling ribbon, oranges, hot sugar and cooking ingredients. A brass lever juts out beside the toymaker’s shop window. South leads to Ribbon Ice Pond. West returns to Advent Gate. Say christmas buy for the stall, christmas pull lever for the lever.';
+        L[lane].description = 'A curving lane paved with red and white stone, lined with stalls selling ribbon, oranges, hot sugar and cooking ingredients. A brass lever juts out beside the toymaker’s shop window. North leads to Ribbon Ice Pond and south runs down Advent Row. West returns to Advent Gate. Say christmas buy for the stall, christmas pull lever for the lever.';
         L[lane].exits.east = stall;
         L[stall] ||= { id: stall, name: 'Candy Cane Ingredient Stall', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS', exits: { west: lane }, items: [], enemies: [], features: [], description: 'An awning of red and white stripes over baskets of apples, honey, ginger and flour. Say christmas buy for prices, then christmas buy apples, honey, ginger or flour.' };
 
-        if (!L[toyVault]) L[toyVault] = { id: toyVault, name: 'Toymaker’s Hidden Vault', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS', exits: { south: lane }, items: [], enemies: [], features: [], description: 'A dry brick room behind the toy shop, smelling of varnish and sawdust. A wooden chest waits under the bench. Say christmas open chest.' };
-        if (!L[clockVault]) L[clockVault] = { id: clockVault, name: 'Clock Lobby Strongroom', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS', exits: { down: lobby }, items: [], enemies: [], features: [], description: 'A stone strongroom behind the clock face, lit by one green lamp. Two ribbon-tied scrolls and a purse sit on the shelf. Say christmas take scrolls.' };
+        if (!L[toyVault]) L[toyVault] = { id: toyVault, name: 'Toymaker’s Hidden Vault', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS', exits: { south: lane }, exitMetadata: { south: { kind: 'conditional-door' } }, items: [], enemies: [], features: [], description: 'A dry brick room behind the toy shop, smelling of varnish and sawdust. A wooden chest waits under the bench. Say christmas open chest.' };
+        if (!L[clockVault]) L[clockVault] = { id: clockVault, name: 'Clock Lobby Strongroom', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS', exits: { down: lobby }, exitMetadata: { down: { kind: 'conditional-door' } }, items: [], enemies: [], features: [], description: 'A stone strongroom behind the clock face, lit by one green lamp. Two ribbon-tied scrolls and a purse sit on the shelf. Say christmas take scrolls.' };
 
         for (const day of DAYS) {
             const streetId = row(day.n), roomId = inside(day.n), state = doorState(day.n);
@@ -198,12 +205,13 @@
                 music: 'CHRISTMAS', musicContext: 'CHRISTMAS', exits: {
                     south: day.n === 1 ? gate : row(day.n - 1),
                     north: day.n === 25 ? lane : row(day.n + 1)
-                }, items: [], enemies: [], features: []
+                }, items: [], enemies: [], features: [], longCorridor: true
             };
             L[streetId].description = `Advent Row, in front of the door numbered ${day.n}. ${doorLine} ${day.n === 25 ? 'The lane curves away north.' : 'The row continues north and south.'} Say christmas open beside a door whose night has come.`;
             if (!L[roomId]) L[roomId] = {
                 id: roomId, name: `${day.title}`, region: 'Christmas City', safe: true, adventDay: day.n,
-                music: day.music, musicContext: 'CHRISTMAS', exits: { south: streetId }, items: [], enemies: [], features: []
+                music: day.music, musicContext: 'CHRISTMAS', exits: { south: streetId }, items: [], enemies: [], features: [],
+                exitMetadata: { south: { kind: 'conditional-door' } }
             };
             L[roomId].description = `Behind door ${day.n}: ${day.title}. ${day.keeper} waits here with a story and a quest. Say christmas story, christmas secret, or christmas present. South steps back out onto Advent Row.`;
             N[roomId] = [{ name: day.keeper, role: 'door keeper', dialog: [day.story] }];
@@ -212,6 +220,7 @@
         }
         registerTreasure();
         w.ChristmasGames?.build?.();
+        w.StarlightFair?.ensureSchema?.();
         return Boolean(L[gate]);
     }
 

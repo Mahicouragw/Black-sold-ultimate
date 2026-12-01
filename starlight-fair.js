@@ -28,6 +28,50 @@
         rooms.push([place,blocks[r][c],detail,exits]);
     }
     rooms.push([workshop,'Hidden Elf Workshop','An elf packs healing lights. Say Christmas recruit to ask for battle help.',{up:lobby}]);
+    const doorMetadata={exitMetadata:{up:{kind:'conditional-door'}}};
+    // Every room of the city carries the same map fields as the rest of the
+    // world: a place on the map, a kind, and a line a screen reader can read.
+    const SCHEMA_TYPES = [[/^starlight_(square|candy_stall)$/, 'market'], [/^starlight_pond$/, 'wilderness'],
+        [/^starlight_kitchen$/, 'tavern'], [/vault$/, 'storage']];
+    const schemaCoords = (id, index) => {
+        const block = /^starlight_city_(\d)_(\d)$/.exec(id);
+        if (block) return { x: 820 + Number(block[2]) * 10, y: 600 - Number(block[1]) * 10, z: 1 };
+        const row = /^starlight_advent_row_(\d+)$/.exec(id);
+        if (row) return { x: 780, y: 540 - Number(row[1]) * 6, z: 1 };
+        const room = /^starlight_advent_room_(\d+)$/.exec(id);
+        if (room) return { x: 786, y: 540 - Number(room[1]) * 6, z: 1 };
+        const fixed = {
+            starlight_square: { x: 800, y: 560, z: 1 }, starlight_pond: { x: 812, y: 560, z: 1 },
+            starlight_kitchen: { x: 788, y: 560, z: 1 }, starlight_advent_gate: { x: 780, y: 540, z: 1 },
+            starlight_candy_cane_lane: { x: 780, y: 532, z: 1 }, starlight_candy_stall: { x: 788, y: 532, z: 1 },
+            starlight_toy_vault: { x: 776, y: 532, z: 1 }, starlight_clock_vault: { x: 832, y: 590, z: 0 },
+            starlight_secret_workshop: { x: 832, y: 590, z: 2 }
+        };
+        if (fixed[id]) return { ...fixed[id] };
+        return { x: 760 + (index % 6) * 4, y: 500 + Math.floor(index / 6) * 4, z: 1 };
+    };
+    const schemaType = (id, name) => {
+        for (const [pattern, kind] of SCHEMA_TYPES) if (pattern.test(id)) return kind;
+        return 'city';
+    };
+    const firstSentence = text => {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        const stop = clean.search(/\.\s/);
+        return stop === -1 ? clean : clean.slice(0, stop + 1);
+    };
+    function ensureSchema() {
+        const L = window.WorldData?.locations;
+        if (!L) return false;
+        Object.keys(L).filter(id => id.startsWith('starlight_')).forEach((id, index) => {
+            const place = L[id];
+            if (!place) return;
+            if (!place.coordinates) place.coordinates = schemaCoords(id, index);
+            if (!place.locationType) place.locationType = schemaType(id, place.name);
+            if (!place.accessibleDescription) place.accessibleDescription = `Christmas City, ${place.name}. ${firstSentence(place.description)}`;
+        });
+        return true;
+    }
+
     const inside=g=>g.state.location?.startsWith('starlight_');
     function journal(g){const year=window.SeasonalEvents.parts(new Date()).y,p=g.state.player;
         if(p.starCity?.year!==year)p.starCity={year,found:[],rescued:0};return p.starCity;}
@@ -63,12 +107,13 @@
         if(!active){if(gate.northeast===square)delete gate.northeast;return false;}
         w.enemies['glass-frost prowler'] ||= {...w.enemies['root goblin'],name:'Glass-frost prowler'};
         for(const [id,name,description,exits,npc] of rooms){
-            if(!w.locations[id])w.locations[id]={id,name,description,exits,region:'Christmas City',safe:!wild.has(id),music:'CHRISTMAS',musicContext:'CHRISTMAS',features:id===pond?['fishing']:[],items:[],enemies:wild.has(id)?['glass-frost prowler']:[]};
+            if(!w.locations[id])w.locations[id]={id,name,description,exits,region:'Christmas City',safe:!wild.has(id),music:'CHRISTMAS',musicContext:'CHRISTMAS',features:id===pond?['fishing']:[],items:[],enemies:wild.has(id)?['glass-frost prowler']:[],...(id===workshop?doorMetadata:{})};
             const host=w.npcs[market]?.find(n=>n.name===npc);
             if(host)w.npcs[id]=[host];
         }
         if(game.state.player?.starCity?.year===window.SeasonalEvents.parts(date).y && game.state.player.starCity.door)w.locations[lobby].exits.down=workshop;else delete w.locations[lobby].exits.down;
         if(!gate.northeast)gate.northeast=square;
+        ensureSchema();
         return true;
     }
     function command(g,raw){
@@ -114,5 +159,5 @@
     // India uses a fixed UTC+05:30 offset. Recheck when a sleeping tab returns.
     function schedule(){const day=86400000;window.setTimeout(()=>{calendarTick();schedule();},day-((Date.now()+19800000)%day)+50);}
     schedule();document.addEventListener('visibilitychange',()=>{if(!document.hidden)calendarTick();});
-    window.StarlightFair={sync,command,victory,elf};
+    window.StarlightFair={sync,command,victory,elf,ensureSchema};
 })();

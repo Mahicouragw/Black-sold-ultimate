@@ -253,7 +253,11 @@ test('the garden has its own buttons where it is', async t => {
     assert.match(html, /Garden/);
     assert.match(html, /Harvest/);
     assert.match(html, /Seed tray/);
-    G.state.location = 'forest_path_10';
+    // A forest that really exists in this build: a made-up id would leave the
+    // previous room's buttons on screen and prove nothing.
+    const forest = Object.keys(w.WorldData.locations).find(id => /forest/.test(id) && w.WorldData.locations[id]?.exits);
+    assert.ok(forest, 'the world has a forest to walk into');
+    G.state.location = forest;
     G.updateContextActions?.();
     html = w.document.getElementById('context-actions').innerHTML;
     assert.doesNotMatch(html, />Garden</, 'no garden buttons in the forest');

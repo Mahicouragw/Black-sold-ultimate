@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadWorld } from '../scripts/load-world.mjs';
 
+// The base world is built on a fixed off-season date, so a run in December and a
+// run in July see the same permanent world. The season is switched on inside the
+// tests that are about the season.
+process.env.BSU_TEST_NOW = '2026-07-14T10:00:00Z';
+
 let fixture;
 test.before(async () => { fixture = await loadWorld(); });
 
