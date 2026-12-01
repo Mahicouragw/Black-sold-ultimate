@@ -15,7 +15,7 @@ async function runtime(t) {
     const heard = [];
     w.MusicSystem.playSFX = cue => { heard.push(cue); return true; };
     w.dispatchEvent(new w.Event('DOMContentLoaded'));
-    for (let attempt = 0; attempt < 60 && !G.move?.__worldCue; attempt += 1) await wait(50);
+    for (let attempt = 0; attempt < 60 && !w.WorldSounds; attempt += 1) await wait(50);
     G.startNewHero();
     w.document.getElementById('char-name').value = 'Sound Walker';
     w.document.querySelector('.race-btn[data-race="human"]').classList.add('selected');
@@ -55,7 +55,9 @@ test('stairs sound like stairs, up and down', async t => {
     G.state.location = locId;
     heard.length = 0;
     G.move('up');
-    await wait(600);
+    // The step arrives on the game's own movement timer; wait for the cue
+    // rather than for a guessed number of milliseconds.
+    for (let attempt = 0; attempt < 80 && !heard.includes('stairs-up'); attempt += 1) await wait(50);
     assert.ok(heard.includes('stairs-up'), `going up made its sound (${heard.join(', ')})`);
 
     const downId = Object.keys(w.WorldData.locations).find(id => w.WorldData.locations[id].exits?.down);
@@ -63,7 +65,7 @@ test('stairs sound like stairs, up and down', async t => {
         G.state.location = downId;
         heard.length = 0;
         G.move('down');
-        await wait(600);
+        for (let attempt = 0; attempt < 80 && !heard.includes('stairs-down'); attempt += 1) await wait(50);
         assert.ok(heard.includes('stairs-down'), 'and going down has its own');
     }
 });

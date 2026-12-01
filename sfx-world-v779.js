@@ -29,23 +29,27 @@
 
     function install() {
         /* ── stairs ─────────────────────────────────────────────────────────── */
-        wrap('move', old => function (...args) {
-            const direction = String(args[0] || '').toLowerCase();
-            const from = this.state?.location;
-            const result = old.apply(this, args);
-            if (direction !== 'up' && direction !== 'down') return result;
-            if (result === false) return result;
-            // Movement completes on a short timer; the sound belongs to the
-            // arrival, not to the key press, so it waits for the step to happen.
-            setTimeout(() => {
+        // A step sounds when the hero arrives, not when the key is pressed, and
+        // movement finishes on the game's own timer. The arrival is the reliable
+        // moment: `_lastMoveResult` is written just before `enterLocation`, so the
+        // direction of the step that actually happened is read from it.
+        if (typeof G.enterLocation === 'function' && !G.enterLocation.__stairCue) {
+            const originalEnter = G.enterLocation;
+            const enterForStairs = function enterLocation(locId, ...rest) {
+                const result = originalEnter.call(this, locId, ...rest);
                 try {
-                    if (this.state?.location && this.state.location !== from) {
-                        play(direction === 'up' ? 'stairs-up' : 'stairs-down');
+                    const last = this._lastMoveResult;
+                    if (last?.moved && last.to === locId && last.from !== locId) {
+                        const direction = String(last.direction || '').toLowerCase();
+                        if (direction === 'up') play('stairs-up');
+                        else if (direction === 'down') play('stairs-down');
                     }
                 } catch { /* a step is never worth an error */ }
-            }, 380);
-            return result;
-        });
+                return result;
+            };
+            enterForStairs.__stairCue = true;
+            G.enterLocation = enterForStairs;
+        }
 
         /* ── chests ─────────────────────────────────────────────────────────── */
         const chests = w.WorldChests;
