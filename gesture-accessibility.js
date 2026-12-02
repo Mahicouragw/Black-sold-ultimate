@@ -1412,6 +1412,19 @@
                 return;
             }
 
+            const isCardinal = ['up', 'down', 'left', 'right'].includes(token);
+            if (isCardinal && UI.active()) {
+                UI.handle(token);
+                this.reset();
+                return;
+            }
+            // A two-finger tap with no travel opens the inventory menu, matching
+            // the gesture pad, so menus can be opened from anywhere on screen.
+            if (count === 2 && !token && UI.active()) {
+                UI.handle('two-tap');
+                this.reset();
+                return;
+            }
             this.reset();
         },
 

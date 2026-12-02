@@ -1219,9 +1219,9 @@ class AudioManagerController {
         const now = Date.now();
         const signature = eventId ? `id:${eventId}` : text ? `event:${text}|${effects.join(',')}` : '';
         const recent = signature ? this.recentAudioEvents.get(signature) : 0;
-        if (signature && recent && now - recent < 600) return Promise.resolve(false);
+        if (signature && recent && now - recent < 100) return Promise.resolve(false);
         if (text) {
-            if (this.recentVoice.has(text) && now - this.recentVoice.get(text) < 600 && !effects.length) return Promise.resolve(false);
+            if (this.recentVoice.has(text) && now - this.recentVoice.get(text) < 100 && !effects.length) return Promise.resolve(false);
             this.recentVoice.set(text, now);
             this.lastVoiceText = text;
             if (this.recentVoice.size > 100) this.recentVoice.delete(this.recentVoice.keys().next().value);
@@ -1438,6 +1438,10 @@ class AudioManagerController {
         this.voiceProcessing = false;
         this.speaking = false;
         this.currentUtterance = null;
+        // Drop stale dedup entries so a freshly announced event is not mistaken
+        // for the one that was just cancelled.
+        this.recentVoice.clear();
+        this.recentAudioEvents.clear();
         this.stopSFX({ includeLoops: false });
         this.restoreMusic('voice');
     }
