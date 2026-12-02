@@ -30,48 +30,48 @@
         {
             id: 'fishing', title: 'Fishing', about: 'One cast, one bite, one fish — four moments and the one that got away.',
             cues: [
-                { cue: 'fish-cast', name: 'Line leaving the hand', files: [F('spell-cast.wav')], about: 'the rod coming forward and the line going out', terms: 'fishing rod cast, fishing line whoosh, reel spin out' },
-                { cue: 'fish-bite', name: 'The float goes under', files: [F('pickup.wav')], about: 'a small plop on water, then the line tightening', terms: 'water plop, bobber splash, fish bite' },
-                { cue: 'fish-reel', name: 'Reeling in', files: [F('gear-shift.ogg')], about: 'a ratchet reel winding, quick and even', terms: 'fishing reel ratchet, reel winding' },
-                { cue: 'fish-catch', name: 'A fish landed', files: [F('coin-collision.wav')], about: 'a wet slap on wood, a fish in the bottom of the boat', terms: 'fish flop, fish landed boat' },
-                { cue: 'fish-escape', name: 'The one that got away', files: [F('miss.wav')], about: 'line going slack, a splash going the other way', terms: 'small splash, line snap soft' }
+                { cue: 'fish-cast', name: 'Line leaving the hand', files: [F('fish-cast.wav')], about: 'the rod coming forward and the line going out', terms: 'fishing rod cast, fishing line whoosh, reel spin out' },
+                { cue: 'fish-bite', name: 'The float goes under', files: [F('fish-bite.wav')], about: 'a small plop on water, then the line tightening', terms: 'water plop, bobber splash, fish bite' },
+                { cue: 'fish-reel', name: 'Reeling in', files: [F('fish-reel.wav')], about: 'a ratchet reel winding, quick and even', terms: 'fishing reel ratchet, reel winding' },
+                { cue: 'fish-catch', name: 'A fish landed', files: [F('fish-catch.wav')], about: 'a wet slap on wood, a fish in the bottom of the boat', terms: 'fish flop, fish landed boat' },
+                { cue: 'fish-escape', name: 'The one that got away', files: [F('fish-escape.wav')], about: 'line going slack, a splash going the other way', terms: 'small splash, line snap soft' }
             ]
         },
         {
             id: 'cooking', title: 'Cooking', about: 'Knife, pan, pot and plate: a dish being made.',
             cues: [
-                { cue: 'cook-chop', name: 'Knife on the board', files: [F('attack-fast.wav')], about: 'three quick knife cuts on wood', terms: 'knife chop vegetables, cutting board' },
-                { cue: 'cook-sizzle', name: 'In the pan', files: [F('haunted-wind.wav')], about: 'a short, close sizzle', terms: 'pan sizzle, frying short' },
-                { cue: 'cook-pot', name: 'Stirring the pot', files: [F('step-mud.ogg')], about: 'a spoon through something thick, bubbling', terms: 'pot bubbling, stew simmer, stirring' },
-                { cue: 'cook-plate', name: 'Set down, served', files: [F('hit-metal-1.wav')], about: 'a plate or bowl put on a table, spoon beside it', terms: 'plate set down, bowl ceramic' },
-                { cue: 'cook-burn', name: 'Burned', files: [F('ghost-moan.wav')], about: 'a hiss, a puff of smoke, a small disaster', terms: 'food burning, smoke puff, pan flare' }
+                { cue: 'cook-chop', name: 'Knife on the board', files: [F('cook-chop.wav')], about: 'three quick knife cuts on wood', terms: 'knife chop vegetables, cutting board' },
+                { cue: 'cook-sizzle', name: 'In the pan', files: [F('cook-sizzle.wav')], about: 'a short, close sizzle', terms: 'pan sizzle, frying short' },
+                { cue: 'cook-pot', name: 'Stirring the pot', files: [F('cook-pot.wav')], about: 'a spoon through something thick, bubbling', terms: 'pot bubbling, stew simmer, stirring' },
+                { cue: 'cook-plate', name: 'Set down, served', files: [F('cook-plate.wav')], about: 'a plate or bowl put on a table, spoon beside it', terms: 'plate set down, bowl ceramic' },
+                { cue: 'cook-burn', name: 'Burned', files: [F('cook-burn.wav')], about: 'a hiss, a puff of smoke, a small disaster', terms: 'food burning, smoke puff, pan flare' }
             ]
         },
         {
             id: 'farming', title: 'Farming and the garden', about: 'Spade, seed, water, harvest — the soil answering back.',
             cues: [
-                { cue: 'farm-dig', name: 'Spade in the soil', files: [F('step-gravel.ogg')], about: 'a spade biting into earth and turning it', terms: 'spade digging, shovel soil' },
-                { cue: 'farm-plant', name: 'A seed pressed in', files: [F('pickup.wav')], about: 'a small soft press into earth', terms: 'seed planting, soil pat' },
-                { cue: 'farm-water', name: 'Watering', files: [F('drink.ogg')], about: 'a watering can pouring, water on leaves', terms: 'watering can pour, water leaves' },
-                { cue: 'farm-harvest', name: 'Pulling a root', files: [F('step-leaves-1.ogg')], about: 'a plant pulled free, a rustle of leaves', terms: 'pulling carrot, harvest rustle' },
-                { cue: 'farm-ripe', name: 'Ready to pick', files: [F('check.wav')], about: 'one soft chime: something in the garden is ready', terms: 'soft chime, ready bell' }
+                { cue: 'farm-dig', name: 'Spade in the soil', files: [F('farm-dig.wav')], about: 'a spade biting into earth and turning it', terms: 'spade digging, shovel soil' },
+                { cue: 'farm-plant', name: 'A seed pressed in', files: [F('farm-plant.wav')], about: 'a small soft press into earth', terms: 'seed planting, soil pat' },
+                { cue: 'farm-water', name: 'Watering', files: [F('farm-water.wav')], about: 'a watering can pouring, water on leaves', terms: 'watering can pour, water leaves' },
+                { cue: 'farm-harvest', name: 'Pulling a root', files: [F('farm-harvest.wav')], about: 'a plant pulled free, a rustle of leaves', terms: 'pulling carrot, harvest rustle' },
+                { cue: 'farm-ripe', name: 'Ready to pick', files: [F('farm-ripe.wav')], about: 'one soft chime: something in the garden is ready', terms: 'soft chime, ready bell' }
             ]
         },
         {
             id: 'presents', title: 'Presents and counters', about: 'Paper, string, coins and a shopkeeper saying no.',
             cues: [
-                { cue: 'present-open', name: 'Paper coming off', files: [F('card-shuffle.wav')], about: 'string slipping, paper tearing open', terms: 'gift wrap tearing, paper unwrap' },
-                { cue: 'present-seal', name: 'Tied and sealed', files: [F('card-flip.wav')], about: 'paper folded, string pulled tight', terms: 'paper fold, ribbon tie' },
-                { cue: 'shop-buy', name: 'Paid for', files: [F('coin-collision.wav')], about: 'coins set on a counter, one by one', terms: 'coins on counter, purchase small' },
-                { cue: 'shop-refuse', name: 'Not enough, or not for sale', files: [F('board-error.wav')], about: 'a flat, polite refusal', terms: 'error dull thud, refusal soft' }
+                { cue: 'present-open', name: 'Paper coming off', files: [F('present-open.wav')], about: 'string slipping, paper tearing open', terms: 'gift wrap tearing, paper unwrap' },
+                { cue: 'present-seal', name: 'Tied and sealed', files: [F('present-seal.wav')], about: 'paper folded, string pulled tight', terms: 'paper fold, ribbon tie' },
+                { cue: 'shop-buy', name: 'Paid for', files: [F('shop-buy.wav')], about: 'coins set on a counter, one by one', terms: 'coins on counter, purchase small' },
+                { cue: 'shop-refuse', name: 'Not enough, or not for sale', files: [F('shop-refuse.wav')], about: 'a flat, polite refusal', terms: 'error dull thud, refusal soft' }
             ]
         },
         {
             id: 'christmas', title: 'Christmas City', about: 'The season: singing, bells and boots in snow.',
             cues: [
-                { cue: 'carol-raise', name: 'The arch answers', files: [F('heal-chain.wav')], about: 'voices rising in a stone arch, short', terms: 'choir aah short, voices reverb hall' },
-                { cue: 'bell-chapel', name: 'The chapel bell', files: [F('game-win.ogg')], about: 'one deep bell, allowed to ring out', terms: 'church bell deep, cathedral bell single' },
-                { cue: 'snow-crunch', name: 'Boots in snow', files: [F('step-gravel.ogg')], about: 'two steps in dry snow', terms: 'walking snow crunch, footsteps snow' }
+                { cue: 'carol-raise', name: 'The arch answers', files: [F('carol-raise.ogg')], about: 'voices rising in a stone arch, short', terms: 'choir aah short, voices reverb hall' },
+                { cue: 'bell-chapel', name: 'The chapel bell', files: [F('bell-chapel.ogg')], about: 'one deep bell, allowed to ring out', terms: 'church bell deep, cathedral bell single' },
+                { cue: 'snow-crunch', name: 'Boots in snow', files: [F('snow-crunch.wav')], about: 'two steps in dry snow', terms: 'walking snow crunch, footsteps snow' }
             ]
         },
         {
@@ -103,35 +103,35 @@
             id: 'items', title: 'Picking up and putting down',
             about: 'The bag. Five ways of taking something, three ways of letting it go — cloth, paper, metal, coin and a heavy thing.',
             cues: [
-                { cue: 'pickup-item-1', name: 'Something soft picked up', files: [F('pickup.wav')], about: 'cloth, bread, herbs: a small soft lift and a rustle', terms: 'pick up cloth, soft rustle item, pouch lift' },
-                { cue: 'pickup-item-2', name: 'Something metal picked up', files: [F('coin-collision.wav')], about: 'a ring of metal as a blade, key or buckle leaves the ground', terms: 'metal item pickup, sword lift, keys lift jingle' },
-                { cue: 'pickup-item-3', name: 'Paper or a book picked up', files: [F('card-flip.wav')], about: 'a page turning, a scroll lifted, paper sliding', terms: 'paper pickup, scroll lift, page turn small' },
-                { cue: 'pickup-coin', name: 'Coins picked up', files: [F('coin.wav')], about: 'a few coins scooped together and dropped into a purse', terms: 'coins pickup, money scoop, purse jingle' },
-                { cue: 'pickup-quest', name: 'A quest item found', files: [F('levelup.wav')], about: 'a short bright chime: this one mattered', terms: 'quest item found, objective pickup, bright chime short' },
-                { cue: 'drop-soft', name: 'Something soft set down', files: [F('step-mud.ogg')], about: 'a cloth bundle or a loaf set on the ground, no bounce', terms: 'cloth drop, bag set down soft' },
-                { cue: 'drop-clink', name: 'Metal or glass set down', files: [F('coin-collision.wav')], about: 'keys, coins, a dagger or a bottle meeting stone with a ring', terms: 'metal drop clink, coins set down, bottle on stone, keys drop' },
-                { cue: 'drop-heavy', name: 'Something heavy dropped', files: [F('attack-heavy.wav')], about: 'a chest, a shield or a sack hitting the ground with weight', terms: 'heavy drop thud, shield drop, sack on ground' }
+                { cue: 'pickup-item-1', name: 'Something soft picked up', files: [F('pickup-item-1.wav')], about: 'cloth, bread, herbs: a small soft lift and a rustle', terms: 'pick up cloth, soft rustle item, pouch lift' },
+                { cue: 'pickup-item-2', name: 'Something metal picked up', files: [F('pickup-item-2.wav')], about: 'a ring of metal as a blade, key or buckle leaves the ground', terms: 'metal item pickup, sword lift, keys lift jingle' },
+                { cue: 'pickup-item-3', name: 'Paper or a book picked up', files: [F('pickup-item-3.wav')], about: 'a page turning, a scroll lifted, paper sliding', terms: 'paper pickup, scroll lift, page turn small' },
+                { cue: 'pickup-coin', name: 'Coins picked up', files: [F('pickup-coin.wav')], about: 'a few coins scooped together and dropped into a purse', terms: 'coins pickup, money scoop, purse jingle' },
+                { cue: 'pickup-quest', name: 'A quest item found', files: [F('pickup-quest.wav')], about: 'a short bright chime: this one mattered', terms: 'quest item found, objective pickup, bright chime short' },
+                { cue: 'drop-soft', name: 'Something soft set down', files: [F('drop-soft.wav')], about: 'a cloth bundle or a loaf set on the ground, no bounce', terms: 'cloth drop, bag set down soft' },
+                { cue: 'drop-clink', name: 'Metal or glass set down', files: [F('drop-clink.wav')], about: 'keys, coins, a dagger or a bottle meeting stone with a ring', terms: 'metal drop clink, coins set down, bottle on stone, keys drop' },
+                { cue: 'drop-heavy', name: 'Something heavy dropped', files: [F('drop-heavy.wav')], about: 'a chest, a shield or a sack hitting the ground with weight', terms: 'heavy drop thud, shield drop, sack on ground' }
             ]
         },
         {
             id: 'world', title: 'World actions',
             about: 'Stairs, chests, a door that will not open, armour going on and coming off, a quest closing, a night at the inn.',
             cues: [
-                { cue: 'stairs-up', name: 'Going up stairs', files: [F('step-stone.ogg')], about: 'a foot on a stone step, going up', terms: 'stone stairs footsteps up, stairwell step' },
-                { cue: 'stairs-down', name: 'Going down stairs', files: [F('step-wood.ogg')], about: 'a foot on a wooden tread, going down', terms: 'wooden stairs footsteps down, cellar steps' },
-                { cue: 'chest-open', name: 'A chest opening', files: [F('door.wav')], about: 'a lid lifting, the hinge taking the weight', terms: 'chest lid open creak, wooden box open' },
-                { cue: 'chest-locked', name: 'A chest that will not open', files: [F('board-error.wav')], about: 'a lock holding fast, a lid that does not move', terms: 'locked chest rattle, lock will not turn' },
-                { cue: 'door-locked', name: 'A door that will not open', files: [F('board-error.wav')], about: 'a handle tried, a door that stays shut', terms: 'locked door handle, door will not open' },
-                { cue: 'equip-item', name: 'Armour or a weapon put on', files: [F('hit-metal-1.wav')], about: 'buckle and plate settling onto the body', terms: 'put on armour, equip sword, buckle metal' },
-                { cue: 'unequip-item', name: 'Taken off again', files: [F('hit-metal-2.wav')], about: 'a strap released, metal set aside', terms: 'take off armour, unequip, strap release' },
-                { cue: 'quest-complete', name: 'A quest closing', files: [F('check.wav')], about: 'one settled note: the errand is finished', terms: 'quest complete chime, objective done' },
-                { cue: 'inn-rest', name: 'A night at the inn', files: [F('heal.wav')], about: 'a bed taken, the body mending', terms: 'inn rest, sleep heal, tavern bed' }
+                { cue: 'stairs-up', name: 'Going up stairs', files: [F('stairs-up.wav')], about: 'a foot on a stone step, going up', terms: 'stone stairs footsteps up, stairwell step' },
+                { cue: 'stairs-down', name: 'Going down stairs', files: [F('stairs-down.wav')], about: 'a foot on a wooden tread, going down', terms: 'wooden stairs footsteps down, cellar steps' },
+                { cue: 'chest-open', name: 'A chest opening', files: [F('chest-open.wav')], about: 'a lid lifting, the hinge taking the weight', terms: 'chest lid open creak, wooden box open' },
+                { cue: 'chest-locked', name: 'A chest that will not open', files: [F('chest-locked.wav')], about: 'a lock holding fast, a lid that does not move', terms: 'locked chest rattle, lock will not turn' },
+                { cue: 'door-locked', name: 'A door that will not open', files: [F('door-locked.wav')], about: 'a handle tried, a door that stays shut', terms: 'locked door handle, door will not open' },
+                { cue: 'equip-item', name: 'Armour or a weapon put on', files: [F('equip-item.wav')], about: 'buckle and plate settling onto the body', terms: 'put on armour, equip sword, buckle metal' },
+                { cue: 'unequip-item', name: 'Taken off again', files: [F('unequip-item.wav')], about: 'a strap released, metal set aside', terms: 'take off armour, unequip, strap release' },
+                { cue: 'quest-complete', name: 'A quest closing', files: [F('quest-complete.wav')], about: 'one settled note: the errand is finished', terms: 'quest complete chime, objective done' },
+                { cue: 'inn-rest', name: 'A night at the inn', files: [F('inn-rest.wav')], about: 'a bed taken, the body mending', terms: 'inn rest, sleep heal, tavern bed' }
             ]
         },
         {
             id: 'doors', title: 'Doors and locks', about: 'The world opening, and the sound of a key turning.',
             cues: [
-                { cue: 'door-unlock', name: 'A key turning', files: [F('ladder-up.ogg')], about: 'a key in a lock, a bolt drawn back', terms: 'key in lock turn, deadbolt' }
+                { cue: 'door-unlock', name: 'A key turning', files: [F('door-unlock.wav')], about: 'a key in a lock, a bolt drawn back', terms: 'key in lock turn, deadbolt' }
             ]
         }
     ];
@@ -282,6 +282,12 @@
         });
 
         /* ───────── the bag: five ways of taking, three ways of letting go ───────── */
+
+        wrap('showSpellBook', old => function (...args) {
+            const result = old.apply(this, args);
+            if (result !== false) play('read-book');
+            return result;
+        });
 
         wrap('takeItem', old => function (...args) {
             const before = (this.state.inventory || []).map(i => ({ ...i }));
