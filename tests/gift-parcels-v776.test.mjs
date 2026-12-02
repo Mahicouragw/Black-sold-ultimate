@@ -123,9 +123,11 @@ test('now and then there is no sweet at all, only a folded paper', async t => {
     let note = null;
     for (let i = 0; i < 120 && !note; i += 1) {
         G.buyPresent('paper_cone');
-        const mark = narrative(w);
         const opened = G.openGift('paper_cone');
-        if (opened?.items?.includes('pressed_note')) note = since(w, mark);
+        if (opened?.items?.includes('pressed_note')) {
+            const paragraphs = w.document.querySelectorAll('#narrative p');
+            note = paragraphs[paragraphs.length - 1]?.textContent || '';
+        }
     }
     assert.ok(note, 'a paper turns up within a hundred and twenty cones');
     assert.match(note, /folded paper/, 'and it is said plainly');
