@@ -1,7 +1,7 @@
 
 const BASE=new URL('./',self.registration.scope);
 const PREFIX=`black-sword:${BASE.href}:shell:`;
-const CACHE=PREFIX+'black-sword-v7.79.2-session1';
+const CACHE=PREFIX+'black-sword-v7.79.3-session1';
 const MUSIC_CACHE=`black-sword:${BASE.href}:music-v1`;
 const CORE=[
   '','index.html','styles.css','manifest.webmanifest','version.js','music.js','accessible-dialogs.js','gesture-accessibility.js','combat-abilities-gesture.js',
@@ -86,6 +86,49 @@ const CORE=[
   'assets/audio/sfx/magic.wav','assets/audio/sfx/miss.wav','assets/audio/sfx/monster-hit.wav','assets/audio/sfx/monster-roar.wav','assets/audio/sfx/music-transition.wav','assets/audio/sfx/pickup.wav',
   'assets/audio/sfx/race-beep.mp3','assets/audio/sfx/race-checkpoint.mp3','assets/audio/sfx/spell-arcane.wav','assets/audio/sfx/spell-cast.wav','assets/audio/sfx/step-gravel.ogg','assets/audio/sfx/step-leaves-1.ogg',
   'assets/audio/sfx/step-leaves-2.ogg','assets/audio/sfx/step-mud.ogg','assets/audio/sfx/step-stone.ogg','assets/audio/sfx/step-wood.ogg','assets/audio/sfx/ui-click.wav',
+  'assets/audio/sfx/fish-cast.wav',
+  'assets/audio/sfx/fish-bite.wav',
+  'assets/audio/sfx/fish-reel.wav',
+  'assets/audio/sfx/fish-catch.wav',
+  'assets/audio/sfx/fish-escape.wav',
+  'assets/audio/sfx/cook-chop.wav',
+  'assets/audio/sfx/cook-sizzle.wav',
+  'assets/audio/sfx/cook-pot.wav',
+  'assets/audio/sfx/cook-plate.wav',
+  'assets/audio/sfx/cook-burn.wav',
+  'assets/audio/sfx/farm-dig.wav',
+  'assets/audio/sfx/farm-plant.wav',
+  'assets/audio/sfx/farm-water.wav',
+  'assets/audio/sfx/farm-harvest.wav',
+  'assets/audio/sfx/farm-ripe.wav',
+  'assets/audio/sfx/present-open.wav',
+  'assets/audio/sfx/present-seal.wav',
+  'assets/audio/sfx/shop-buy.wav',
+  'assets/audio/sfx/shop-refuse.wav',
+  'assets/audio/sfx/carol-raise.ogg',
+  'assets/audio/sfx/bell-chapel.ogg',
+  'assets/audio/sfx/snow-crunch.wav',
+  'assets/audio/sfx/pickup-item-1.wav',
+  'assets/audio/sfx/pickup-item-2.wav',
+  'assets/audio/sfx/pickup-item-3.wav',
+  'assets/audio/sfx/pickup-coin.wav',
+  'assets/audio/sfx/pickup-quest.wav',
+  'assets/audio/sfx/drop-soft.wav',
+  'assets/audio/sfx/drop-clink.wav',
+  'assets/audio/sfx/drop-heavy.wav',
+  'assets/audio/sfx/read-book.wav',
+  'assets/audio/sfx/stairs-up.wav',
+  'assets/audio/sfx/stairs-down.wav',
+  'assets/audio/sfx/chest-open.wav',
+  'assets/audio/sfx/chest-locked.wav',
+  'assets/audio/sfx/door-locked.wav',
+  'assets/audio/sfx/equip-item.wav',
+  'assets/audio/sfx/unequip-item.wav',
+  'assets/audio/sfx/quest-complete.wav',
+  'assets/audio/sfx/inn-rest.wav',
+  'assets/audio/sfx/door-unlock.wav',
+  'assets/audio/sfx/gorilla-roar.wav',
+  'assets/audio/sfx/gorilla-grunt.wav',
   'assets/audio/audio-manifest.json','recorded-audio-checksums.json','assets/audio/licenses/Starter-Kit-Racing-MIT.txt','icons/icon-512.png','icons/icon-maskable-512.png','AUDIO_CREDITS.md'
 ];
 const SOUNDTRACK=[

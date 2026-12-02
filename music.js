@@ -205,10 +205,11 @@ class AudioManagerController {
             'attack-fast': ['assets/audio/sfx/attack-fast.wav'],
             'spell-cast': ['assets/audio/sfx/spell-cast.wav'],
             'spell-arcane': ['assets/audio/sfx/spell-arcane.wav'],
-            shark: ['assets/audio/sfx/haunted-wind.wav', 'assets/audio/sfx/monster-roar.wav'],
+            'read-book': ['assets/audio/sfx/read-book.wav'],
+            shark: ['assets/audio/sfx/fish-bite.wav', 'assets/audio/sfx/monster-roar.wav'],
             'shark-hit': ['assets/audio/sfx/hit-metal-2.wav', 'assets/audio/sfx/body-fall.wav'],
-            summon: ['assets/audio/sfx/ghost-moan.wav', 'assets/audio/sfx/spell-cast.wav'],
-            command: ['assets/audio/sfx/monster-roar.wav', 'assets/audio/sfx/goblin-cackle.wav']
+            summon: ['assets/audio/sfx/gorilla-grunt.wav', 'assets/audio/sfx/spell-cast.wav'],
+            command: ['assets/audio/sfx/gorilla-roar.wav', 'assets/audio/sfx/monster-roar.wav']
         };
 
         // ProfessionalAudioCombat passes filename-like IDs. Resolve every one
