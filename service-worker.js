@@ -1,7 +1,7 @@
 
 const BASE=new URL('./',self.registration.scope);
 const PREFIX=`black-sword:${BASE.href}:shell:`;
-const CACHE=PREFIX+'black-sword-v7.79.1-session1';
+const CACHE=PREFIX+'black-sword-v7.79.2-session1';
 const MUSIC_CACHE=`black-sword:${BASE.href}:music-v1`;
 const CORE=[
   '','index.html','styles.css','manifest.webmanifest','version.js','music.js','accessible-dialogs.js','gesture-accessibility.js','combat-abilities-gesture.js',
@@ -107,7 +107,22 @@ const SOUNDTRACK=[
   'assets/audio/music/exploration.mp3',
   'assets/audio/music/inn.mp3',
   'assets/audio/music/town.mp3',
-  'assets/audio/music/victory.mp3'
+  'assets/audio/music/victory.mp3',
+  'assets/audio/music/christmas-away-in-a-manger.mp3',
+  'assets/audio/music/christmas-hark-the-herald.mp3',
+  'assets/audio/music/christmas-i-saw-three-ships.mp3',
+  'assets/audio/music/christmas-joy-to-the-world.mp3',
+  'assets/audio/music/christmas-noel.mp3',
+  'assets/audio/music/christmas-we-wish-you-merry-christmas.mp3',
+  'assets/audio/music/christmas-angels-we-have-heard.mp3',
+  'assets/audio/music/christmas-deck-the-halls.ogg',
+  'assets/audio/music/christmas-jingle-bells.ogg',
+  'assets/audio/music/christmas-o-christmas-tree.ogg',
+  'assets/audio/music/christmas-o-holy-night.ogg',
+  'assets/audio/music/christmas-o-little-town-of-bethlehem.ogg',
+  'assets/audio/music/christmas-silent-night.ogg',
+  'assets/audio/music/christmas-sugar-plum-fairy.ogg',
+  'assets/audio/music/christmas-up-on-the-housetop.mp3'
 ];
 // Keep the soundtrack between shell updates. Bump its cache revision if track bytes change.
 self.addEventListener('message',event=>{

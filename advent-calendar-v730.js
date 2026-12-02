@@ -278,11 +278,13 @@
         say(game, `${label} You find ${gift.diamonds} diamonds, ${names}, in the wrapping. Type inventory to see them.`, 'treasure');
     }
 
-    function finishQuest(game, day, how) {
+    function finishQuest(game, day, how, { save = true } = {}) {
         const j = journal(game);
         if (!j || j.done[day.n]) return false;
         j.done[day.n] = Date.now();
-        game.save?.();
+        // A caller that is already about to save (the kitchen, after cooking a
+        // dish) asks for one save rather than two writes of the same state.
+        if (save) game.save?.();
         w.MusicSystem?.playSFX('pickup');
         say(game, `Quest finished: ${day.task.verb}. ${day.keeper} nods and points at the wrapped parcel. Say christmas present to open it.`, 'quest');
         return true;
