@@ -97,8 +97,10 @@ class AudioManagerController {
         };
 
         // Christmas City plays only real recorded, licensed instrumental music from
-        // the shipped library: two winter choir recordings and the inn/town themes.
-        // No generated audio is used for music anywhere in the game.
+        // the shipped library. The season's pool below is the pre-7.79 fallback;
+        // christmas-music-v779.js replaces it with the fifteen shipped Christmas
+        // carols before any location is entered. No generated audio is used for
+        // music anywhere in the game.
         const christmasKeys = ['temple', 'epicExplore', 'palace', 'inn', 'town'];
         this.playlists = {
             CHRISTMAS: christmasKeys,
@@ -1035,6 +1037,10 @@ class AudioManagerController {
         if (!choices?.length) return null;
         const viable = choices.filter(src => this.sfxBuffers[src] !== 'failed');
         const pool = viable.length ? viable : choices;
+        // A cue with one recording needs no roll. Rolling anyway consumed the
+        // game's random stream on actions that must be deterministic (reading the
+        // kitchen book, for example), so a single-choice cue is answered directly.
+        if (pool.length === 1) return pool[0];
         return pool[Math.floor(Math.random() * pool.length)];
     }
 

@@ -202,8 +202,11 @@
                 say(this, `The kitchen knows you now. Cooking is level ${skill.level}.`, 'system');
                 sfx('levelup');
             }
+            // The Advent quest line is spoken before the dish's own line, so the
+            // player's last word about the pan is about the food, not the door.
+            // The quest does not save here; the single save at the end covers both.
+            this.finishCookingQuest?.({ save: false });
             say(this, `${recipe.makes.name}${(recipe.makes.qty || 1) > 1 ? ` ×${recipe.makes.qty}` : ''} comes off the heat and goes into your bag.`, 'treasure');
-            this.finishCookingQuest?.();
         } else {
             sfx('cook-burn');
             say(this, `It catches, and there is nothing to save. Every ingredient of ${recipe.name} is gone.`, 'system');
@@ -217,14 +220,14 @@
     }
 
     /** The Advent calendar counts “Cooked …” dishes; tell it when one is made. */
-    function finishCookingQuest() {
+    function finishCookingQuest(options = {}) {
         try {
             const advent = w.AdventCalendar;
             if (!advent?.days || !advent.journal) return false;
             const journal = advent.journal(this);
             const day = advent.days.find(row => row.n === w.SeasonalEvents?.parts?.(new Date())?.d);
             if (!day || day.task?.type !== 'cook' || journal.done?.[day.n]) return false;
-            return advent.finishQuest(this, day, 'cook');
+            return advent.finishQuest(this, day, 'cook', options);
         } catch { return false; }
     }
 
