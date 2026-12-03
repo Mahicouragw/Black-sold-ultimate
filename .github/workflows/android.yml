@@ -64,7 +64,17 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          set -o pipefail
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee /tmp/gradle.log
+
+      - name: Report a build failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tail -c 3000 /tmp/gradle.log > /tmp/tail.txt || true
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
+            -f body="$(cat /tmp/tail.txt)" || true
 
       - name: Name it
         run: cp android/app/build/outputs/apk/release/app-release.apk BlackSwordUltimate.apk
