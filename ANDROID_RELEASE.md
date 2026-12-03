@@ -113,11 +113,12 @@ The Web client ID is filled in (`backend-config.js`), and the build carries its
 Firebase configuration in `android/app/google-services.json`, committed with the
 app so CI uses it too.
 
-The file currently lists only the Web client (`client_type: 3`). Google also
-wants an **Android** client for this package, which appears in that file as
-`client_type: 1` once the fingerprint is registered — until then the phone
-answers with `DEVELOPER_ERROR`, which the app explains as "Google sign-in is
-still being registered for this build" and keeps the guest hero safe.
+The file carries both clients: the Web client (`client_type: 3`) and the
+**Android** client for this package (`client_type: 1`), whose certificate hash is
+the signing key above. If the key is ever rotated, register the new fingerprint
+in Firebase and replace this file, or the phone answers `DEVELOPER_ERROR` — which
+the app explains as "Google sign-in is still being registered for this build" and
+keeps the guest hero safe.
 
 ## 6. Sound on the opening screen
 

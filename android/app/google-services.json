@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "672939027677-8urd315gt8ssh9mt6qtrjdkrm16lsdhu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.blacksword.ultimate",
+            "certificate_hash": "b84bcbaf589d654d4da2fb260b20a750d30a295d"
+          }
+        },
+        {
           "client_id": "672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com",
           "client_type": 3
         }
