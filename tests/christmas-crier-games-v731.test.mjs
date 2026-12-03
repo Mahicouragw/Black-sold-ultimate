@@ -161,3 +161,25 @@ test('greetings are written for the moment and never a "thinking" placeholder', 
     assert.equal(w.AiNpc.smallTalk(npc, 'where is the forest'), '', 'real questions go to the provider');
     assert.ok(w.AiNpc.voiceFor(npc.name).startsWith('system:'), 'the character keeps a device voice');
 });
+
+test('the Christmas Game Hall is in the world as soon as the festival is on, before any command', async t => {
+    const r = await createRuntime(); t.after(() => r.dom.window.close());
+    await wait(0);
+    const w = r.window, G = w.Game, Base = w.Date;
+    // The festival itself, with the game hall file loaded after the season flips.
+    w.Date = class extends Base { constructor(...args) { super(...(args.length ? args : ['2026-12-07T10:00:00Z'])); } };
+    w.ChristmasGames.remove();
+    assert.equal(Boolean(w.WorldData.locations[w.ChristmasGames.hall]), false, 'the hall starts closed off season');
+    // December, page load: the fair opens Advent Gate and the hall opens with it.
+    w.StarlightFair.sync(G);
+    w.AdventCalendar.sync(G);
+    assert.ok(w.WorldData.locations.starlight_advent_gate, 'Advent Gate exists in the festival');
+    w.ChristmasGames.sync(G);
+    const hall = w.WorldData.locations[w.ChristmasGames.hall];
+    assert.ok(hall, 'the hall exists on a festival day');
+    assert.equal(w.WorldData.locations.starlight_advent_gate.exits.south, w.ChristmasGames.hall,
+        'and Advent Gate leads into it by walking, not only by command');
+    for (const game of w.ChristmasGames.GAMES) {
+        assert.ok(w.WorldData.locations[w.ChristmasGames.roomId(game.key)], `${game.key} room is reachable`);
+    }
+});

@@ -110,4 +110,20 @@
     }
 
     w.ChristmasGames = { sync, build, remove, handle, GAMES, roomId, hall };
+
+    /**
+     * The hall is part of the world for the whole festival, not only after a
+     * command happens to mention it. Before this, walking south from Advent Gate
+     * found nothing until the player guessed to type "christmas games", which is
+     * how a tournament came to be missing for players who only walk.
+     */
+    function boot() {
+        try {
+            sync(w.Game);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(w.Game); });
+            window.setInterval(() => { try { sync(w.Game); } catch (error) { /* rebuilt on the next tick */ } }, 60000);
+        } catch (error) { /* the world still opens through the christmas commands */ }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else window.setTimeout(boot, 0);
 })();

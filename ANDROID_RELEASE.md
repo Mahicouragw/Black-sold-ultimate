@@ -94,9 +94,33 @@ treats a different package name as a different app.
 ## 5. Google sign-in inside the app
 
 Google will not run its account chooser inside a wrapped web view, so the page's
-own button cannot work there. The app asks Android for the account instead: the
-player picks from Google's account sheet and lands back in the game with a token
-that Firebase accepts.
+own button cannot work there. Two routes exist, and the first one is what the
+button uses.
+
+**Chrome, and back again (7.83.0).** Tapping **Continue with Google** opens
+`auth-bridge.html` from the published site as an ordinary Chrome tab
+(`BrowserAuthPlugin`). The player picks their account in the familiar chooser,
+and the page returns to the app by opening `blacksword://auth-callback` with the
+Google ID token. `MainActivity` declares that link, `BrowserAuthPlugin` catches it
+in `handleOnNewIntent` and hands the token to the page, and the page gives it to
+Firebase. The game is already signed in, with that account's heroes restored.
+
+What has to be true for this route:
+
+1. `backend-config.js` → `authBridgeUrl` points at the published page. It must be
+   the live site, never the app's own `https://localhost`: Chrome is asked to open
+   it, so it has to exist on the internet.
+2. In Firebase **Authentication → Settings → Authorized domains**, the site's
+   host is listed (`mahicouragw.github.io`). Without that the Chrome page answers
+   `auth/unauthorized-domain` and says so on screen.
+3. The link is registered by the build itself, so nothing has to be typed on the
+   phone. A custom scheme can be claimed by another app in principle; the token is
+   short lived and is accepted only through Firebase.
+
+**Inside the app (the fallback).** A phone with no browser, or a page in Chrome
+that never returns, still has Google's own account sheet inside the app, wired to
+`GoogleAuthPlugin`. It is offered as the second button in the same panel:
+*Use the account chooser inside the app*.
 
 To switch it on, in the owner's Firebase project
 (`black-sword-ultimate-43c4d`):

@@ -77,12 +77,12 @@
     G.addNarrative = function(text, type) {
         const result = oldNarrative.call(this, text, type);
         if (!this._audioNarrationHandled && settings.narration && !UI.suppressLocation && !(UI.walking && (type === 'location' || /^Available directions:/.test(String(text))))) {
-            // Cancel old queued speech when new movement/location events happen
-            // so TalkBack/TTS only reads the current event, not old ones.
-            if (type === 'location' || type === 'system') {
-                try { window.speechSynthesis?.cancel(); } catch {}
-            }
-            speak(text, /you have died|you awaken|health is low|^You encountered /i.test(String(text)) ? true : type === 'combat' ? 'high' : false, type === 'location' ? 'location' : '');
+            // Arriving somewhere and system notices own a channel, so the new
+            // place replaces the one before it instead of queueing behind it: the
+            // narrator reads where you are now, never the places you left. Battle
+            // lines keep queueing, because a fight reports itself in order.
+            const channel = type === 'location' ? 'location' : type === 'system' ? 'system' : '';
+            speak(text, /you have died|you awaken|health is low|^You encountered /i.test(String(text)) ? true : type === 'combat' ? 'high' : false, channel);
         }
         return result;
     };
@@ -394,10 +394,10 @@
             this.render();
             // Speak every action on opening, in bounded chunks rather than silently truncating.
             const labels = choices.map((c, i) => `${i + 1}. ${c.label}.`);
-            speak(title + `. ${choices.length} options. Swipe down for next, up for previous, double tap to choose. Left goes back.`);
+            speak(title + `. ${choices.length} options. Swipe down for next, up for previous, double tap to choose. Left goes back.`, false, 'menu');
             let line = '';
-            for (const label of labels) { if (line.length + label.length > 500) { speak(line); line = ''; } line += label + ' '; }
-            if (line) speak(line);
+            for (const label of labels) { if (line.length + label.length > 500) { speak(line, false, 'menu'); line = ''; } line += label + ' '; }
+            if (line) speak(line, false, 'menu');
         },
         render() {
             if (!$('gesture-heading')) return;
@@ -470,13 +470,13 @@
         },
         back() {
             Gestures.stop(); G.cancelPendingMovement?.();
-            if (this.stack.length) { const p = this.stack.pop(); this.menu = p.menu; this.index = p.index; this.render(); speak(this.menu.title + '. ' + this.menu.choices[this.index].label); }
+            if (this.stack.length) { const p = this.stack.pop(); this.menu = p.menu; this.index = p.index; this.render(); speak(this.menu.title + '. ' + this.menu.choices[this.index].label, false, 'menu'); }
             else this.close();
         },
         browse(delta) {
             if (!this.menu) return;
             this.index = (this.index + delta + this.menu.choices.length) % this.menu.choices.length; this.render();
-            speak(this.menu.choices[this.index].label, true);
+            speak(this.menu.choices[this.index].label, false, 'menu');
         },
         choose() { const c = this.menu?.choices[this.index]; if (c) c.run(); },
         async execute(fn) {
@@ -545,7 +545,7 @@
                 else if (token === 'down') this.browse(1);
                 else if (token === 'left') this.back();
                 else if (token === 'double') this.choose();
-                else if (token === 'tap') speak(this.menu.choices[this.index].label, true);
+                else if (token === 'tap') speak(this.menu.choices[this.index].label, false, 'menu');
                 return;
             }
             // Combat gestures only answer during a fight, and never inside menus.
@@ -654,6 +654,13 @@
                 const input = $('voice-command-input');
                 if (input) { input.value = ''; input.focus(); }
                 speak('Voice and text commands opened. Type or speak a command like chat hello, eat cheese, drink potion, or attack.');
+                // Opening the panel is the player asking to speak: the microphone
+                // starts by itself, so there is no second control to hunt for.
+                setTimeout(() => {
+                    try {
+                        if (!window.VoiceCommands?.listening) window.VoiceCommands?.toggle?.();
+                    } catch (error) { /* typed commands still work */ }
+                }, 400);
             } else {
                 speak('Voice command panel is loading.');
             }

@@ -51,9 +51,28 @@ test('the page gains a speech engine without TalkBack or any browser support', a
 test('the voices the phone reports are the voices the game is offered', async () => {
     const { w } = await boot();
     const voices = w.speechSynthesis.getVoices();
-    assert.equal(voices.length, 2);
-    assert.equal(voices[0].lang, 'en-IN');
-    assert.equal(voices[1].localService, false, 'a network voice says so');
+    assert.equal(voices.length, 2, 'both phone voices reach the game');
+    assert.deepEqual(voices.map(voice => voice.lang).sort(), ['en-IN', 'hi-IN']);
+    assert.equal(voices[0].localService, false, 'the richer network voice is picked first');
+    assert.equal(voices[0].default, true, 'and it is the default voice');
+    assert.equal(voices.some(voice => voice.localService), true, 'the installed voice stays available');
+});
+
+test('a network voice that cannot speak falls back to the phone voice instead of going silent', async () => {
+    const { w, spoken, events } = await boot();
+    const utterance = new w.SpeechSynthesisUtterance('Read this twice');
+    const errors = [];
+    utterance.onerror = event => errors.push(event);
+    w.speechSynthesis.speak(utterance);
+    await settle();
+    assert.equal(spoken.length, 1);
+    events.get('speechError')({ id: utterance.__id, error: 'network' });
+    await settle();
+    assert.equal(spoken.length, 2, 'the same line is offered again');
+    assert.equal(spoken[1].text, 'Read this twice');
+    events.get('speechEnd')({ id: utterance.__id });
+    await settle();
+    assert.equal(errors.length, 0, 'the listener is not told the line failed when it was read');
 });
 
 test('two lines are read one after the other, each with its own start and end', async () => {

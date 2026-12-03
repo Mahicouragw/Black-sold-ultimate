@@ -62,6 +62,10 @@
         const original = online.startGoogleRedirect;
         if (typeof original !== 'function') return;
         online.__nativeGoogle = true;
+        const inAppSheet = online.startGoogleRedirect;
+        // Kept visible to the sign-in panel so the in-app chooser is always one
+        // tap away, even when the browser sign-in is the one that runs.
+        online.__inAppGoogleSignIn = inAppSheet;
         online.startGoogleRedirect = async function startGoogleRedirectViaAndroid(merge) {
             const status = el('google-login-status');
             try {

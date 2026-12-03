@@ -80,6 +80,7 @@ const OnlineSystem = {
     },
 
     async init() {
+        this.installAutoSave();
         if (this.ready) return;
         // No connection at all: never open a sign-in list over the game. The
         // hero stays on this device and the start-up runs again by itself.
@@ -259,15 +260,17 @@ const OnlineSystem = {
         return window.Game?.state?.player?.name || 'Wandering Hero';
     },
 
+    /**
+     * A Player ID belongs to an account, not to a device.
+     *
+     * A guest hero is a local hero: it has a name and nothing else. Making up a
+     * code for it was how a guest ended up looking signed in, and how two devices
+     * could both claim the same identity. The ID is created by the account when
+     * the player signs in, and never before.
+     */
     ensureLocalCode() {
-        let code = localStorage.getItem('black_sword_guest_code');
-        if (!code) {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-            code = `LOCAL-${part()}-${part()}`;
-            localStorage.setItem('black_sword_guest_code', code);
-        }
-        this.profile ||= { player_code: code, display_name: this.defaultDisplayName() };
+        this.profile ||= {};
+        if (!this.profile.display_name) this.profile.display_name = this.defaultDisplayName();
     },
 
     populateVoiceSelectors() {
@@ -433,12 +436,17 @@ const OnlineSystem = {
     async releaseHeroName(slot){if(this.ready&&slot)await this.client.rpc('release_hero_name',{target_slot:slot});},
 
     getPlayerCode() {
-        if (!this.profile) this.ensureLocalCode();
-        return this.profile.player_code;
+        // Empty for a guest: there is nothing to show yet, and inventing one was
+        // the bug. The account's own code appears the moment it signs in.
+        return this.linked ? (this.profile?.player_code || '') : '';
     },
 
     async copyPlayerCode() {
         const code = this.getPlayerCode();
+        if (!code) {
+            window.Game?.addNarrative?.('A Player ID is created when you sign in with Google. Play as a guest and nothing is lost — sign in to get your ID.', 'system');
+            return;
+        }
         try { await navigator.clipboard.writeText(code); }
         catch { window.prompt('Copy your Player ID:', code); }
         window.Game?.addNarrative?.(`Player ID copied: ${code}`, 'system');
@@ -567,10 +575,22 @@ const OnlineSystem = {
                 btn.innerHTML='<span class="google-mark" aria-hidden="true">G</span> Continue with Google';
                 btn.addEventListener('click',()=>this.startGoogleRedirect(this.googleMergeRequested));
                 target.appendChild(btn);
+                // The installed app opens Chrome for the account chooser. This is
+                // the same chooser Android can show inside the app, kept for a
+                // phone with no browser or a page in Chrome that never returns.
+                if(typeof this.__inAppGoogleSignIn==='function'&&!target.querySelector('#btn-google-inside-app')){
+                    const alt=document.createElement('button');
+                    alt.className='menu-btn';alt.id='btn-google-inside-app';
+                    alt.textContent='Use the account chooser inside the app';
+                    alt.addEventListener('click',()=>this.__inAppGoogleSignIn(this.googleMergeRequested));
+                    target.appendChild(alt);
+                }
             }
             if(status)status.textContent=merge
-                ?'Tap Continue with Google. A popup will ask you to pick your account; your account\'s own heroes come back exactly as they were.'
-                :'Tap Continue with Google. A popup will ask you to pick your account.';
+                ?'Tap Continue with Google. Chrome asks you to pick your account and brings you straight back; your account\'s own heroes come back exactly as they were.'
+                :(typeof this.__inAppGoogleSignIn==='function'
+                    ?'Tap Continue with Google. Chrome asks you to pick your account and brings you straight back. If the browser does not return, use the account chooser inside the app.'
+                    :'Tap Continue with Google. A popup will ask you to pick your account.');
             return;
         }
         if(this.isAppMode()||config?.authMode==='redirect'){
@@ -1101,6 +1121,27 @@ const OnlineSystem = {
         if(reload)location.reload();
     },
 
+    /**
+     * Saving is automatic: the game already writes the cloud copy on every
+     * change. This adds the moments a change would otherwise be lost — leaving
+     * the app, locking the phone, or closing the tab — plus a slow heartbeat for
+     * a session that is played for hours without ever hiding. There is no save
+     * button anywhere, and nothing here ever asks the player to press one.
+     */
+    installAutoSave() {
+        if (this._autoSaveInstalled) return;
+        this._autoSaveInstalled = true;
+        const flush = () => {
+            try { if (window.Game?.state?.player) window.Game.save?.(); } catch (error) { /* the device copy is already written */ }
+            try { this.flushCloudSaves?.(); } catch (error) { /* the queued write finishes on its own */ }
+        };
+        try {
+            window.addEventListener('pagehide', flush);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+            window.setInterval(flush, 120000);
+        } catch (error) { /* a page without timers still saves on every change */ }
+    },
+
     requireLinked(action) {
         if (this.linked) return true;
         window.Game?.addNarrative?.(`Link Google in Settings before you can ${action}. Guests can still play and read public chat.`, 'system');
@@ -1569,7 +1610,9 @@ const OnlineSystem = {
             settingsSignIn.disabled = !show;
         }
         const code = document.getElementById('settings-player-code');
-        if (code) code.textContent = this.getPlayerCode();
+        // A player who signed in sees their account's ID; a guest is told, in one
+        // line, that signing in is what creates one.
+        if (code) code.textContent = this.linked ? (this.getPlayerCode() || 'Reading…') : 'Sign in with Google to get one';
         const heroName = document.getElementById('settings-hero-name');
         if (heroName) heroName.textContent = activeName;
         // Account status row — always says which account this device is using, so
@@ -1587,9 +1630,10 @@ const OnlineSystem = {
                 : 'Local guest — not signed in';
             account.parentElement.hidden = false;
         }
-        // Player ID row — hide after login
+        // Player ID row — always visible: a guest is told how to get one, and a
+        // signed-in player can read and copy their own.
         const codeRow = document.getElementById('settings-player-code')?.parentElement;
-        if (codeRow) codeRow.hidden = Boolean(this.linked);
+        if (codeRow) codeRow.hidden = false;
         // Account note — hide after login
         const accountNote = document.getElementById('settings-account-note');
         if (accountNote) accountNote.hidden = Boolean(this.linked);

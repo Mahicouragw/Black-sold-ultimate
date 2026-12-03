@@ -63,6 +63,18 @@
         }
     }
 
+    // The network voices are the higher-quality ones; a language falls back to
+    // the first voice that speaks it when the phone has no network voice.
+    function bestVoice(lang) {
+        if (!voices.length) return '';
+        const wanted = String(lang || 'en').toLowerCase().slice(0, 2);
+        const matches = voice => String(voice.lang || '').toLowerCase().startsWith(wanted);
+        const network = voices.find(voice => !voice.localService && matches(voice));
+        if (network) return network.name;
+        const sameLanguage = voices.find(matches);
+        return sameLanguage ? sameLanguage.name : '';
+    }
+
     function finish(utterance, success) {
         if (!utterance) return;
         if (!success) fire(utterance, 'error', { error: 'interrupted' });
@@ -79,13 +91,17 @@
         busy = true;
         fire(utterance, 'start');
         try {
+            // A line with no voice picked for it still gets the richest one the
+            // phone offers for that language — that is the voice a browser uses.
+            const requested = utterance.voice?.name || bestVoice(utterance.lang);
+            utterance.__voiceName = requested;
             await plugin.speak({
                 id: utterance.__id,
                 text: utterance.text,
                 lang: utterance.lang || 'en-US',
                 rate: Number(utterance.rate) || 1,
                 pitch: Number(utterance.pitch) || 1,
-                voiceName: utterance.voice?.name || ''
+                voiceName: requested
             });
         } catch (error) {
             busy = false;
@@ -102,14 +118,25 @@
             if (current && detail?.id === current.__id) finish(current, true);
         });
         plugin.addListener('speechError', detail => {
-            if (current && detail?.id === current.__id) {
-                const failed = current;
+            if (!current || detail?.id !== current.__id) return;
+            const failed = current;
+            if (failed.__voiceName && !failed.__retried) {
+                // The voice that was asked for could not speak (offline, or the
+                // voice was removed): read the same line in the phone's own voice.
+                failed.__retried = true;
+                failed.__voiceName = '';
+                failed.voice = null;
                 busy = false;
                 current = null;
-                fire(failed, 'error', { error: String(detail?.error || 'engine error') });
-                fire(failed, 'end');
+                queue.unshift(failed);
                 window.setTimeout(pump, 20);
+                return;
             }
+            busy = false;
+            current = null;
+            fire(failed, 'error', { error: String(detail?.error || 'engine error') });
+            fire(failed, 'end');
+            window.setTimeout(pump, 20);
         });
     } catch (error) { /* the engine reports through the promise if events are unavailable */ }
 
@@ -117,13 +144,18 @@
         Promise.resolve(plugin.voices?.())
             .then(answer => {
                 const list = answer?.voices || [];
-                voices = list.map((voice, index) => ({
+                voices = list.map(voice => ({
                     name: voice.name,
                     lang: voice.lang,
                     voiceURI: voice.name,
-                    localService: !voice.network,
-                    default: index === 0
+                    localService: !voice.network
                 }));
+                // The richer Google voices are the network ones, and they are what
+                // a browser uses when it reads aloud online. They go first so the
+                // game picks them for a language; the installed voices follow, and
+                // a line that fails with a network voice is retried without it.
+                voices.sort((a, b) => Number(a.localService) - Number(b.localService));
+                voices = voices.map((voice, index) => ({ ...voice, default: index === 0 }));
                 for (const handler of voiceListeners) {
                     try { handler.call(synth, { type: 'voiceschanged' }); } catch (error) { /* ignore */ }
                 }
