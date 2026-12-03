@@ -85,6 +85,11 @@ jobs:
         run: |
           ls -l BlackSwordUltimate.apk
           unzip -l BlackSwordUltimate.apk | tail -3
+          BUILD_TOOLS=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --print-certs BlackSwordUltimate.apk \
+            | tee /tmp/certs.txt || true
+          SHA=$(grep -m1 -i 'SHA-1 digest' /tmp/certs.txt | sed 's/.*: //' || true)
+          echo "SHA1=$SHA" >> "$GITHUB_ENV"
 
       - name: Upload the build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -99,11 +104,14 @@ jobs:
         run: |
           NOTES=$(node -e "const v=require('./version.json');process.stdout.write(v.changelog||'')")
           cp BlackSwordUltimate.apk /tmp/BlackSwordUltimate.apk
+          SIGNER="${SHA1:-unknown}"
           gh release delete android-latest --yes --cleanup-tag || true
           gh release create android-latest /tmp/BlackSwordUltimate.apk \
             --title "Black Sword Ultimate — Android" \
             --notes "Version $(node -p "require('./version.json').version_name")
 
           $NOTES
+
+          Signing certificate SHA-1 (register this in Firebase for Google sign-in): ${SIGNER}
 
           Install over the old app: your heroes stay on the device. If Android refuses to install, the build you have was signed with a different key — uninstall once, then install this one."

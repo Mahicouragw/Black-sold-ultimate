@@ -16,6 +16,10 @@ The `Android APK` workflow rebuilds it and refreshes the `android-latest` releas
 whenever `main` moves, so the link always serves the newest build. Share that
 link; nothing else is needed.
 
+The release page also prints the **signing certificate SHA-1** of the APK that
+was just built — that is the exact value to register in Firebase for Google
+sign-in, whichever key the build used.
+
 ## 2. The update path, end to end
 
 1. **On launch** the app waits two seconds, then reads
