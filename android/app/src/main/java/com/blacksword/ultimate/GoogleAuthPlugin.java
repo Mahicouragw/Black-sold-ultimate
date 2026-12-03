@@ -99,6 +99,12 @@ public class GoogleAuthPlugin extends Plugin {
                 call.reject("Google sign-in was cancelled");
             } else if (code == com.google.android.gms.common.api.CommonStatusCodes.SIGN_IN_REQUIRED) {
                 call.reject("No Google account is signed in on this device");
+            } else if (code == 10) {
+                // DEVELOPER_ERROR: the build's package and signing certificate are not
+                // registered as an Android app in the Google project yet.
+                call.reject("Google sign-in is not registered for this build yet");
+            } else if (code == 7) {
+                call.reject("Google sign-in needs a network connection");
             } else {
                 call.reject("Google sign-in failed (" + code + ")");
             }

@@ -37,5 +37,5 @@ window.BLACK_SWORD_BACKEND_CONFIG = Object.freeze({
     // (Authentication → Sign-in method → Google → Web SDK configuration), and
     // an Android client registered for this package with the build's SHA-1.
     // Empty means the app keeps the browser button instead.
-    nativeGoogleClientId: ''
+    nativeGoogleClientId: '672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com'
 });

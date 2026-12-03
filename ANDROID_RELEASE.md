@@ -109,8 +109,15 @@ To switch it on, in the owner's Firebase project
 2. **Authentication → Sign-in method → Google**: copy the **Web client ID**.
 3. Paste it into `backend-config.js` as `nativeGoogleClientId`.
 
-Until that value is filled in, the app keeps the browser button and the
-`Continue with Google` flow behaves as it does on the site.
+The Web client ID is filled in (`backend-config.js`), and the build carries its
+Firebase configuration in `android/app/google-services.json`, committed with the
+app so CI uses it too.
+
+The file currently lists only the Web client (`client_type: 3`). Google also
+wants an **Android** client for this package, which appears in that file as
+`client_type: 1` once the fingerprint is registered — until then the phone
+answers with `DEVELOPER_ERROR`, which the app explains as "Google sign-in is
+still being registered for this build" and keeps the guest hero safe.
 
 ## 6. Sound on the opening screen
 
