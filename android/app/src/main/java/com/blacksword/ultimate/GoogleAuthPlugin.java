@@ -58,9 +58,9 @@ public class GoogleAuthPlugin extends Plugin {
             try {
                 getActivity().startActivityForResult(client.getSignInIntent(), REQUEST_SIGN_IN);
             } catch (Exception error) {
-                PluginCall call = waiting;
+                PluginCall pending = waiting;
                 waiting = null;
-                if (call != null) call.reject("Google sign-in could not open on this device");
+                if (pending != null) pending.reject("Google sign-in could not open on this device");
             }
         });
     }
@@ -74,7 +74,6 @@ public class GoogleAuthPlugin extends Plugin {
         }
     }
 
-    @Override
     protected void handleOnActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode != REQUEST_SIGN_IN) return;
         PluginCall call = waiting;
