@@ -87,7 +87,11 @@
                 if (status) {
                     status.textContent = /cancel/i.test(message)
                         ? 'Google sign-in was cancelled. Your guest heroes are safe.'
-                        : 'Google sign-in could not finish on this device. Your guest heroes are safe — you can keep playing as a guest.';
+                        : /not registered/i.test(message)
+                            ? 'Google sign-in is still being registered for this build. Play as a guest for now — your heroes are safe.'
+                            : /network/i.test(message)
+                                ? 'Google sign-in needs a connection. Try again when you are online.'
+                                : 'Google sign-in could not finish on this device. Your guest heroes are safe — you can keep playing as a guest.';
                 }
                 this.clearGoogleFlow?.();
             }

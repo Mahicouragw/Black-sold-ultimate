@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "672939027677",
+    "firebase_url": "https://black-sword-ultimate-43c4d-default-rtdb.firebaseio.com",
+    "project_id": "black-sword-ultimate-43c4d",
+    "storage_bucket": "black-sword-ultimate-43c4d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:672939027677:android:4accf8429e0b3acbb3bf34",
+        "android_client_info": {
+          "package_name": "com.blacksword.ultimate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC05le1bFTYiQeZCj60-7M8EFXTZbTutZE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
