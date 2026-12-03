@@ -8,6 +8,11 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />
         </intent>
+        <!-- The narrator speaks through the phone's own text-to-speech engine;
+             without this the app cannot see that engine on Android 11 and later. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
