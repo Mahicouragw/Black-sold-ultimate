@@ -2,6 +2,23 @@
 
 An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Features real royalty-free ambient music, enhanced combat, guilds, quests, and more!
 
+
+## The installed app updates itself (7.80.0)
+
+The Android build now carries its own update path. On launch it reads
+`version.json`, and when a newer `version_code` exists it offers the build in a
+panel with the release notes, **Update** and **Later**. Update asks Android for
+permission to install if it is missing, downloads into
+`cacheDir/updates/update.apk` — one file, always the same name, never in
+Downloads — shows the percentage, and opens the system installer through a
+`FileProvider`. Whatever is left in that folder is deleted at the next start, on
+failure and on cancel, so no package ever piles up.
+
+The same build plays the opening story with its music without waiting for a tap,
+and Google sign-in goes through Android's account sheet instead of a web view
+that Google refuses, landing back in the game signed in. Admin tools remain the
+owner's alone: the server decides who sees them, not the app.
+
 ## A lost connection is not a lost account
 
 If the internet drops, the game says one sentence — **"You lost internet. Please

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
+    <!-- The one place an update package is ever written: the app's own cache,
+         in a folder of its own. Nothing is offered to the installer from public
+         storage or from Downloads. -->
+    <cache-path name="updates" path="updates/" />
     <cache-path name="my_cache_images" path="." />
+    <external-path name="my_images" path="." />
 </paths>

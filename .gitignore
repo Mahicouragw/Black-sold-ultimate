@@ -22,3 +22,7 @@ TOKEN-HERE.txt
 .env.*.local
 .neon/
 .cache/
+
+# The Android signing key is deliberately committed: every build must carry the
+# same signature or the in-app update cannot install over the previous version.
+# Replace it with a private key in Actions secrets when one is available.

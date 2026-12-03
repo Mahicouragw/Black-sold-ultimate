@@ -1,12 +1,23 @@
 name: Android APK
 
+# Builds the installable app and keeps one stable download link:
+#   https://github.com/<owner>/<repo>/releases/download/android-latest/BlackSwordUltimate.apk
+#
+# The link never changes, so the in-app updater can point at it forever and a
+# player who taps Update always receives the newest build.
+
 on:
   workflow_dispatch:
   push:
     tags: ['android-*']
+    branches: ['main']
 
 permissions:
   contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -21,6 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
       - name: Validate and build web assets
         run: |
           npm ci
@@ -28,21 +40,58 @@ jobs:
           node scripts/security-check.mjs
           npm run build
           npx cap sync android
-      - name: Build APK
+
+      - name: Check the manifest matches the build
+        run: node scripts/check-android-version.mjs
+
+      - name: Decode the signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            mkdir -p android/keystore
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/keystore/blacksword-release.p12
+            echo "Signing with the key from Actions secrets."
+          else
+            echo "Signing with the committed distribution key."
+          fi
+
+      - name: Build the release APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Normalize APK filename
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk BlackSwordUltimate.apk
-      - name: Upload APK artifact
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Name it
+        run: cp android/app/build/outputs/apk/release/app-release.apk BlackSwordUltimate.apk
+
+      - name: Show what was signed
+        run: |
+          ls -l BlackSwordUltimate.apk
+          unzip -l BlackSwordUltimate.apk | tail -3
+
+      - name: Upload the build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: BlackSwordUltimate.apk
           path: BlackSwordUltimate.apk
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/android-')
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
-        with:
-          files: BlackSwordUltimate.apk
-          generate_release_notes: true
+
+      - name: Refresh the download page
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/android-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES=$(node -e "const v=require('./version.json');process.stdout.write(v.changelog||'')")
+          cp BlackSwordUltimate.apk /tmp/BlackSwordUltimate.apk
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest /tmp/BlackSwordUltimate.apk \
+            --title "Black Sword Ultimate — Android" \
+            --notes "Version $(node -p "require('./version.json').version_name")
+
+          $NOTES
+
+          Install over the old app: your heroes stay on the device. If Android refuses to install, the build you have was signed with a different key — uninstall once, then install this one."

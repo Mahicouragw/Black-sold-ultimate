@@ -1,0 +1,119 @@
+/* 7.80.0 — the parts of the game that only exist inside the installed app.
+ *
+ * A browser cannot ask Android to install an update, cannot leave for Google's
+ * account sheet and come back, and cannot be told to play sound before the
+ * player taps something. The app shell can, so this file is the thin line
+ * between the game and that shell. Everything here does nothing at all when the
+ * game runs in an ordinary browser.
+ */
+(() => {
+    const capacitor = window.Capacitor;
+    const isNative = Boolean(capacitor?.isNativePlatform?.()) || capacitor?.platform === 'android';
+    if (!isNative) return;
+
+    const plugins = capacitor.Plugins || {};
+    const appUpdate = plugins.AppUpdate;
+    const googleAuth = plugins.GoogleAuth;
+    const config = window.BLACK_SWORD_BACKEND_CONFIG || {};
+    const googleClientId = String(config.nativeGoogleClientId || '').trim();
+    const el = id => document.getElementById(id);
+
+    window.NativeApp = {
+        isNative: true,
+        canSignInWithGoogle: () => Boolean(googleAuth && googleClientId),
+        checkForUpdates: () => appUpdate?.checkNow?.().catch(() => {}),
+        async googleSignIn() {
+            if (!googleAuth) throw new Error('Google sign-in is not part of this build');
+            if (!googleClientId) throw new Error('Google sign-in is not set up for the app yet');
+            return googleAuth.signIn({ clientId: googleClientId });
+        }
+    };
+
+    // ── Check for updates, in the one place a player would look for it ────────
+    function addUpdateButton() {
+        const versionRow = el('settings-version');
+        if (!versionRow || el('btn-check-updates')) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'btn-check-updates';
+        button.className = 'menu-btn';
+        button.textContent = 'Check for updates';
+        button.addEventListener('click', () => {
+            if (!appUpdate) return;
+            button.disabled = true;
+            button.textContent = 'Checking…';
+            Promise.resolve(appUpdate.checkNow?.())
+                .catch(() => {})
+                .then(() => {
+                    button.disabled = false;
+                    button.textContent = 'Check for updates';
+                });
+        });
+        versionRow.closest('.stat-row')?.after(button);
+    }
+
+    // ── Google sign-in without a popup ────────────────────────────────────────
+    // The page's own Google button cannot run inside a wrapped web view, so the
+    // app asks Android for the account sheet and hands the token to Firebase by
+    // the same route the popup uses.
+    function takeOverGoogleSignIn(online) {
+        if (!online || !googleAuth || !googleClientId) return;
+        if (online.__nativeGoogle) return;
+        const original = online.startGoogleRedirect;
+        if (typeof original !== 'function') return;
+        online.__nativeGoogle = true;
+        online.startGoogleRedirect = async function startGoogleRedirectViaAndroid(merge) {
+            const status = el('google-login-status');
+            try {
+                if (merge) this.prepareGoogleMerge?.();
+                try { localStorage.setItem('black_sword_google_login_requested', 'true'); } catch (error) { /* private mode */ }
+                if (status) status.textContent = 'Opening Google…';
+                const token = await window.NativeApp.googleSignIn();
+                const { data, error } = await this.client.auth.signInWithGoogleIdToken(token.idToken);
+                if (error) throw error;
+                if (!data?.session) return;
+                const switched = Boolean(this.user?.id && this.user.id !== data.session.user.id);
+                if (switched) this.authRevision++;
+                this.user = data.session.user;
+                this.linked = true;
+                this.ready = true;
+                if (switched) this.resubscribe?.();
+                if (status) status.textContent = '✅ Signed in. Preparing your adventure…';
+                el('google-login-panel')?.classList.add('hidden');
+                window.setTimeout(() => { if (status) status.textContent = ''; }, 4000);
+                await this.welcomeSignedInPlayer();
+            } catch (error) {
+                const message = String(error?.message || error || '');
+                if (status) {
+                    status.textContent = /cancel/i.test(message)
+                        ? 'Google sign-in was cancelled. Your guest heroes are safe.'
+                        : 'Google sign-in could not finish on this device. Your guest heroes are safe — you can keep playing as a guest.';
+                }
+                this.clearGoogleFlow?.();
+            }
+        };
+    }
+
+    // ── Sound on the opening screen ───────────────────────────────────────────
+    // The shell already allows audio before a tap; this only makes sure a stalled
+    // audio element is retried once the page is idle, so the opening story is
+    // never silent because of a race at start-up.
+    function nudgeOpeningAudio() {
+        if (!window.MusicSystem?.playTrack) return;
+        window.setTimeout(() => {
+            try {
+                if (window.MusicSystem.music && !window.MusicSystem.music.paused) return;
+                window.MusicSystem.play?.('title');
+            } catch (error) { /* the shell keeps the page alive without music */ }
+        }, 1200);
+    }
+
+    function boot() {
+        addUpdateButton();
+        takeOverGoogleSignIn(window.OnlineSystem);
+        nudgeOpeningAudio();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+})();
