@@ -1,8 +1,8 @@
 {
-  "version_name": "7.81.1",
-  "version_code": 52,
+  "version_name": "7.82.0",
+  "version_code": 53,
   "title": "Update to the latest version",
-  "changelog": "Continue with Google now completes inside the app: the build carries both the web and the Android client, so picking an account brings you straight back signed in.",
+  "changelog": "The narrator speaks inside the app now: the phone's own text-to-speech reads every line, one at a time, with TalkBack off. Cancelling stops the line instead of talking over the next one.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false
 }

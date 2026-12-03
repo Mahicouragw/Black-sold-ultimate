@@ -1,0 +1,215 @@
+/* 7.82.0 — the narrator's voice inside the installed app.
+ *
+ * A browser has speechSynthesis; the wrapped page does not, so in the app the
+ * narrator was silent while every other sound played. Rather than teach each
+ * screen about the phone, this file puts a speech engine where the page expects
+ * one: speechSynthesis and SpeechSynthesisUtterance are provided, backed by
+ * Android's own text-to-speech. Every existing call — the narrator, characters,
+ * chat, the voice test — speaks without being changed.
+ *
+ * Lines are read one at a time, each with its own start and end, so the game's
+ * queue still knows when a sentence has finished before it plays the matching
+ * sound. Nothing here needs TalkBack or any accessibility service switched on.
+ */
+(() => {
+    const capacitor = window.Capacitor;
+    const isNative = Boolean(capacitor?.isNativePlatform?.()) || capacitor?.platform === 'android';
+    if (!isNative) return;
+    const plugin = capacitor.Plugins?.Speech;
+    if (!plugin) return;
+    // A real engine (browser or an older shell that has one) is left alone.
+    if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) return;
+
+    const queue = [];
+    let current = null;
+    let busy = false;
+    let paused = false;
+    let voices = [];
+    let counter = 0;
+    const voiceListeners = new Set();
+
+    class NativeUtterance {
+        constructor(text = '') {
+            this.text = String(text ?? '');
+            this.lang = '';
+            this.rate = 1;
+            this.pitch = 1;
+            this.volume = 1;
+            this.voice = null;
+            this.onstart = null;
+            this.onend = null;
+            this.onerror = null;
+            this.onpause = null;
+            this.onresume = null;
+            this.onboundary = null;
+            this.__id = `u${++counter}`;
+            this.__listeners = new Map();
+        }
+        addEventListener(type, handler) {
+            if (typeof handler !== 'function') return;
+            if (!this.__listeners.has(type)) this.__listeners.set(type, new Set());
+            this.__listeners.get(type).add(handler);
+        }
+        removeEventListener(type, handler) {
+            this.__listeners.get(type)?.delete(handler);
+        }
+    }
+
+    function fire(utterance, type, detail = {}) {
+        const event = { type, utterance, ...detail };
+        try { utterance?.[`on${type}`]?.(event); } catch (error) { /* a listener's own problem */ }
+        for (const handler of utterance?.__listeners?.get(type) || []) {
+            try { handler.call(utterance, event); } catch (error) { /* same */ }
+        }
+    }
+
+    function finish(utterance, success) {
+        if (!utterance) return;
+        if (!success) fire(utterance, 'error', { error: 'interrupted' });
+        fire(utterance, 'end');
+        if (current === utterance) current = null;
+        busy = false;
+        window.setTimeout(pump, 20);
+    }
+
+    async function pump() {
+        if (busy || paused || !queue.length) return;
+        const utterance = queue.shift();
+        current = utterance;
+        busy = true;
+        fire(utterance, 'start');
+        try {
+            await plugin.speak({
+                id: utterance.__id,
+                text: utterance.text,
+                lang: utterance.lang || 'en-US',
+                rate: Number(utterance.rate) || 1,
+                pitch: Number(utterance.pitch) || 1,
+                voiceName: utterance.voice?.name || ''
+            });
+        } catch (error) {
+            busy = false;
+            current = null;
+            fire(utterance, 'error', { error: String(error?.message || 'engine error') });
+            fire(utterance, 'end');
+            window.setTimeout(pump, 20);
+        }
+    }
+
+    // The phone reports each line's start and end; the queue above follows it.
+    try {
+        plugin.addListener('speechEnd', detail => {
+            if (current && detail?.id === current.__id) finish(current, true);
+        });
+        plugin.addListener('speechError', detail => {
+            if (current && detail?.id === current.__id) {
+                const failed = current;
+                busy = false;
+                current = null;
+                fire(failed, 'error', { error: String(detail?.error || 'engine error') });
+                fire(failed, 'end');
+                window.setTimeout(pump, 20);
+            }
+        });
+    } catch (error) { /* the engine reports through the promise if events are unavailable */ }
+
+    function refreshVoices() {
+        Promise.resolve(plugin.voices?.())
+            .then(answer => {
+                const list = answer?.voices || [];
+                voices = list.map((voice, index) => ({
+                    name: voice.name,
+                    lang: voice.lang,
+                    voiceURI: voice.name,
+                    localService: !voice.network,
+                    default: index === 0
+                }));
+                for (const handler of voiceListeners) {
+                    try { handler.call(synth, { type: 'voiceschanged' }); } catch (error) { /* ignore */ }
+                }
+                try { synth.onvoiceschanged?.({ type: 'voiceschanged' }); } catch (error) { /* ignore */ }
+            })
+            .catch(() => { /* voices stay empty; the engine still speaks its default */ });
+    }
+
+    const synth = {
+        get speaking() { return busy || queue.length > 0; },
+        get paused() { return paused; },
+        get pending() { return queue.length + (current ? 1 : 0); },
+        onvoiceschanged: null,
+        getVoices() { return voices.slice(); },
+        speak(utterance) {
+            if (!utterance) return;
+            if (!(utterance instanceof NativeUtterance)) {
+                // Anything that looks like an utterance is accepted by shape.
+                const shaped = new NativeUtterance(utterance.text);
+                Object.assign(shaped, {
+                    lang: utterance.lang, rate: utterance.rate, pitch: utterance.pitch,
+                    volume: utterance.volume, voice: utterance.voice,
+                    onstart: utterance.onstart, onend: utterance.onend, onerror: utterance.onerror
+                });
+                utterance = shaped;
+            }
+            paused = false;
+            queue.push(utterance);
+            pump();
+        },
+        cancel() {
+            const pending = queue.splice(0, queue.length);
+            for (const utterance of pending) { fire(utterance, 'error', { error: 'interrupted' }); fire(utterance, 'end'); }
+            if (current) {
+                const stopped = current;
+                current = null;
+                busy = false;
+                try { plugin.stop?.(); } catch (error) { /* already silent */ }
+                fire(stopped, 'error', { error: 'interrupted' });
+                fire(stopped, 'end');
+            }
+            paused = false;
+        },
+        pause() {
+            if (!busy) { paused = true; return; }
+            paused = true;
+            // Android's engine cannot hold its place, so the sentence is restarted
+            // on resume rather than dropped — nothing the player was listening to
+            // is lost.
+            const stopped = current;
+            current = null;
+            busy = false;
+            try { plugin.stop?.(); } catch (error) { /* already silent */ }
+            if (stopped) {
+                fire(stopped, 'pause');
+                queue.unshift(stopped);
+            }
+        },
+        resume() {
+            if (!paused) return;
+            paused = false;
+            if (current) fire(current, 'resume');
+            pump();
+        },
+        addEventListener(type, handler) {
+            if (type !== 'voiceschanged' || typeof handler !== 'function') return;
+            voiceListeners.add(handler);
+        },
+        removeEventListener(type, handler) {
+            if (type === 'voiceschanged') voiceListeners.delete(handler);
+        },
+        dispatchEvent() { return true; }
+    };
+
+    window.NativeUtterance = NativeUtterance;
+    window.SpeechSynthesisUtterance = window.SpeechSynthesisUtterance || NativeUtterance;
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true, writable: true });
+
+    window.NativeSpeech = {
+        ready: false,
+        speak: text => { const u = new NativeUtterance(text); synth.speak(u); return u; },
+        stop: () => synth.cancel(),
+        voices: () => voices.slice()
+    };
+
+    refreshVoices();
+    window.setTimeout(refreshVoices, 2500);
+    window.dispatchEvent(new CustomEvent('black-sword-speech-ready', { detail: { native: true } }));
+})();

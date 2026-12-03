@@ -3,6 +3,16 @@
 An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Features real royalty-free ambient music, enhanced combat, guilds, quests, and more!
 
 
+
+## The narrator speaks inside the app (7.82.0)
+
+The installed app had no speech engine of its own, so the narrator was silent
+there while it read aloud in a browser. The app now lends the page the phone's
+own text-to-speech: every line the game already sent to `speechSynthesis` is read
+by Android, one sentence at a time, with TalkBack switched off. Each line reports
+its own start and end, so narration never talks over itself, a cancel really
+stops it, and a pause repeats the sentence rather than swallowing the rest of it.
+
 ## The installed app updates itself (7.80.0)
 
 The Android build now carries its own update path. On launch it reads

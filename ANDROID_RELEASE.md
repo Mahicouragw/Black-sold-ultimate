@@ -127,6 +127,29 @@ allows it, so `MainActivity` sets
 `settings.setMediaPlaybackRequiresUserGesture(false)`. The opening story and its
 music therefore start on their own, which is what the intro expects.
 
+## 6a. The narrator's voice in the app
+
+A wrapped web page has no speech engine, so the narrator was silent in the app
+while it spoke in a browser. Two pieces fix that:
+
+- **`SpeechPlugin`** (`android/.../SpeechPlugin.java`) hands the page Android's
+  own text-to-speech — the engine TalkBack uses, but TalkBack does not have to be
+  switched on. It reports each line's start and end, and it retries while the
+  engine is still warming up on the first line after launch.
+- **`native-tts-v782.js`** provides `speechSynthesis` and
+  `SpeechSynthesisUtterance` inside the app, backed by that engine. Every existing
+  caller — the narrator, characters, chat, Settings → Test narrator — is
+  unchanged, because the page still talks to the API it always used.
+
+Lines are read one at a time: the next sentence waits for the previous one's end,
+so narration never overlaps itself, and a cancel really stops the line instead of
+letting it talk over the next one. Pausing restarts the sentence on resume —
+Android's engine has no pause, and repeating one sentence is better than losing
+it.
+
+`AndroidManifest.xml` declares the `TTS_SERVICE` query, without which Android 11
+and later hide the speech engine from the app.
+
 ## 7. Admin tools stay with the owner
 
 Nothing in the app grants admin rights. The Owner tools panel and the Sound
