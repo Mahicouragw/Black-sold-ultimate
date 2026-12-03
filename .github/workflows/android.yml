@@ -8,6 +8,7 @@ name: Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     tags: ['android-*']
     branches: ['main']
@@ -50,7 +51,8 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             mkdir -p android/keystore
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/keystore/blacksword-release.p12
+            rm -f android/keystore/blacksword-release.p12
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/keystore/blacksword-release.jks
             echo "Signing with the key from Actions secrets."
           else
             echo "Signing with the committed distribution key."
@@ -91,7 +93,7 @@ jobs:
           path: BlackSwordUltimate.apk
 
       - name: Refresh the download page
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/android-')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/android-'))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -5,13 +5,18 @@ apply plugin: 'com.android.application'
 // Actions secrets when they are set, and falls back to the pinned distribution
 // key in android/keystore otherwise, so a build from a fresh clone still
 // upgrades the build before it.
-def keystoreFile = rootProject.file('keystore/blacksword-release.p12')
+def keystoreP12 = rootProject.file('keystore/blacksword-release.p12')
+def keystoreJks = rootProject.file('keystore/blacksword-release.jks')
+// A keystore supplied by CI arrives as .jks; the committed one is a .p12.
+def keystoreFile = keystoreP12.exists() ? keystoreP12 : keystoreJks
+def keystoreType = keystoreFile.name.endsWith('.p12') ? 'PKCS12' : 'JKS'
 // The fallback key is the project's public distribution key (see the note in
 // android/keystore/README.txt). Set the ANDROID_* secrets to sign with a private
 // key instead; from then on it must be the same key forever.
-def storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'F570QgoRaXiEcY7Vx3qMSecY'
-def keyAliasName = System.getenv('ANDROID_KEY_ALIAS') ?: 'blacksword'
-def keyPassword = System.getenv('ANDROID_KEY_PASSWORD') ?: storePassword
+// Names that do not collide with the signing DSL's own methods.
+def releaseStorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'F570QgoRaXiEcY7Vx3qMSecY'
+def releaseKeyAlias = System.getenv('ANDROID_KEY_ALIAS') ?: 'blacksword'
+def releaseKeyPassword = System.getenv('ANDROID_KEY_PASSWORD') ?: releaseStorePassword
 
 android {
     namespace "com.blacksword.ultimate"
@@ -32,10 +37,10 @@ android {
     signingConfigs {
         release {
             storeFile keystoreFile
-            storeType 'PKCS12'
-            storePassword storePassword
-            keyAlias keyAliasName
-            keyPassword keyPassword
+            storeType keystoreType
+            storePassword releaseStorePassword
+            keyAlias releaseKeyAlias
+            keyPassword releaseKeyPassword
         }
     }
     buildTypes {
