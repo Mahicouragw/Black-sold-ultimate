@@ -37,5 +37,9 @@ window.BLACK_SWORD_BACKEND_CONFIG = Object.freeze({
     // (Authentication → Sign-in method → Google → Web SDK configuration), and
     // an Android client registered for this package with the build's SHA-1.
     // Empty means the app keeps the browser button instead.
-    nativeGoogleClientId: '672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com'
+    nativeGoogleClientId: '672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com',
+    // The sign-in page the installed app opens in Chrome. It has to be the
+    // published site, never the app's own local page, because Google will not
+    // show its account chooser inside the app's web view.
+    authBridgeUrl: 'https://mahicouragw.github.io/Black-sold-ultimate/auth-bridge.html'
 });

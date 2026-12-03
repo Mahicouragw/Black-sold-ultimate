@@ -1,0 +1,203 @@
+// v7.83.0 — the sign-in, the Player ID and the narrator changes of this build.
+//
+// Three promises are checked here:
+//   1. "Continue with Google" hands the job to Chrome and finishes by itself
+//      when the browser comes back, and falls back to the in-app chooser when
+//      the phone has no browser to hand it to.
+//   2. A guest hero has no Player ID. An account has one, and it is the same
+//      account's ID on every device.
+//   3. Speech on one channel replaces the last line on that channel, so a menu
+//      reads the choice under the finger and the narrator reads the place the
+//      hero is in, never the places left behind.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+import { createRuntime } from '../scripts/load-world.mjs';
+
+const bridgeSource = await readFile('browser-auth-v783.js', 'utf8');
+const settle = (ms = 40) => new Promise(resolve => setTimeout(resolve, ms));
+
+// ── 1. Chrome hand-off ──────────────────────────────────────────────────────
+async function chromeFixture({ canOpen = true } = {}) {
+    const dom = new JSDOM('<!doctype html><html><body><p id="google-login-status"></p><div id="google-login-panel" class="hidden"></div></body></html>',
+        { runScripts: 'outside-only', url: 'https://localhost/' });
+    const w = dom.window;
+    const opened = [];
+    const listeners = new Map();
+    w.Capacitor = {
+        platform: 'android',
+        isNativePlatform: () => true,
+        Plugins: {
+            BrowserAuth: {
+                open: async ({ url }) => {
+                    if (!canOpen) throw new Error('No browser is installed on this phone');
+                    opened.push(url);
+                    return {};
+                },
+                addListener: async (name, handler) => {
+                    listeners.set(name, handler);
+                    return { remove() {} };
+                },
+                getPending: async () => ({}),
+                clearPending: async () => ({})
+            }
+        }
+    };
+    w.BLACK_SWORD_BACKEND_CONFIG = { authBridgeUrl: 'https://example.test/Black-sold-ultimate/auth-bridge.html' };
+    const used = [];
+    const online = {
+        client: {
+            auth: {
+                signInWithGoogleIdToken: async token => {
+                    used.push(token);
+                    return { data: { session: { user: { id: 'uid-mahi', displayName: 'Mahi' } } }, error: null };
+                }
+            }
+        },
+        user: null, linked: false, ready: true, authRevision: 0,
+        startGoogleRedirect: async function inAppSheet() { used.push('in-app-sheet'); },
+        clearGoogleFlow() {}, prepareGoogleMerge() {}, resubscribe() {},
+        welcomeSignedInPlayer: async () => { used.push('welcome'); }
+    };
+    w.OnlineSystem = online;
+    w.eval(bridgeSource);
+    await settle(20);
+    return { dom, w, online, opened, listeners, used };
+}
+
+test('Continue with Google opens the sign-in page in Chrome from the published site', async () => {
+    const { dom, online, opened } = await chromeFixture();
+    online.startGoogleRedirect(false).catch(() => {});
+    await settle();
+    assert.deepEqual(opened, ['https://example.test/Black-sold-ultimate/auth-bridge.html']);
+    dom.window.close();
+});
+
+test('the answer from Chrome signs the player in and restores their heroes with no second tap', async () => {
+    const { dom, w, online, listeners, used } = await chromeFixture();
+    const pending = online.startGoogleRedirect(false);
+    await settle();
+    assert.equal(typeof listeners.get('authCallback'), 'function', 'the app listens for the browser coming back');
+    listeners.get('authCallback')({ idToken: 'google-id-token' });
+    await pending;
+    assert.deepEqual(used.slice(0, 1), ['google-id-token'], 'the token goes straight to Firebase');
+    assert.equal(online.linked, true);
+    assert.equal(online.user.id, 'uid-mahi');
+    assert.ok(used.includes('welcome'), 'the welcome and restore flow runs');
+    assert.equal(w.document.getElementById('google-login-panel').classList.contains('hidden'), true);
+    dom.window.close();
+});
+
+test('a phone with no browser falls back to the account chooser inside the app', async () => {
+    const { dom, online, used } = await chromeFixture({ canOpen: false });
+    await online.startGoogleRedirect(false);
+    assert.ok(used.includes('in-app-sheet'), 'the player is never left without a way to sign in');
+    dom.window.close();
+});
+
+test('a cancelled sign-in is not reported as a failure', async () => {
+    const { dom, w, online, listeners } = await chromeFixture();
+    const pending = online.startGoogleRedirect(false);
+    await settle();
+    listeners.get('authCallback')({ error: 'cancelled' });
+    assert.equal(await pending, false);
+    assert.match(w.document.getElementById('google-login-status').textContent, /cancelled/i);
+    assert.equal(online.linked, false);
+    dom.window.close();
+});
+
+test('the game page loads the browser sign-in module', async () => {
+    const html = await readFile('index.html', 'utf8');
+    assert.match(html, /browser-auth-v783\.js/);
+    const bridge = await readFile('auth-bridge.html', 'utf8');
+    assert.match(bridge, /blacksword:\/\/auth-callback/, 'the page returns to the app by itself');
+    assert.match(bridge, /signInWithPopup/, 'the account chooser runs in Chrome, not in the app');
+    const manifest = await readFile('android/app/src/main/AndroidManifest.xml', 'utf8');
+    assert.match(manifest, /android:scheme="blacksword"/, 'Android routes the return link to the game');
+});
+
+// ── 2. A Player ID belongs to an account, never to a guest ──────────────────
+test('a guest hero is given no Player ID', async t => {
+    const { window, dom } = await createRuntime();
+    t.after(() => dom.window.close());
+    const O = window.OnlineSystem;
+    O.linked = false;
+    O.profile = {};
+    O.user = null;
+    O.ensureLocalCode();
+    assert.equal(O.getPlayerCode(), '', 'a guest has no ID to share or to be copied');
+    assert.ok(O.profile.display_name, 'the hero still has a name on screen');
+    assert.doesNotMatch(JSON.stringify(O.profile), /LOCAL-/, 'no made-up code is stored anywhere');
+});
+
+test('an account keeps its own Player ID and shares it', async t => {
+    const { window, dom } = await createRuntime();
+    t.after(() => dom.window.close());
+    const O = window.OnlineSystem;
+    O.linked = true;
+    O.profile = { player_code: 'KND-4821-9930' };
+    assert.equal(O.getPlayerCode(), 'KND-4821-9930');
+    const row = window.document.getElementById('player-id-row');
+    if (row) assert.equal(row.hidden, false);
+});
+
+// ── 3. One channel, one voice: the current line only ────────────────────────
+test('a new line on a channel replaces the line being read and drops the ones waiting', async t => {
+    const { window, dom } = await createRuntime();
+    t.after(() => dom.window.close());
+    const A = window.AudioManager;
+    A.init();
+    A.voiceEnabled = true;
+    const spoken = [];
+    const cancelled = [];
+    // A narrator that keeps reading until it is told to stop, like a phone does.
+    A.speakQueuedItem = item => new Promise(resolve => {
+        spoken.push(item.text);
+        item.cancelSpeech = () => { cancelled.push(item.text); resolve(false); };
+    });
+    const menu = ['First option', 'Second option', 'Third option'];
+    menu.forEach(text => A.playVoice(text, { channel: 'menu' }));
+    await settle(60);
+    assert.deepEqual(cancelled, ['First option', 'Second option'],
+        'each choice that was overtaken stops instead of reading to the end');
+    assert.equal(A.currentSpeechItem?.text, 'Third option', 'the newest choice is the one being read');
+    assert.equal(A.speechQueue.length, 0, 'the choices before it are not waiting behind it');
+});
+
+test('speech on another channel is left alone', async t => {
+    const { window, dom } = await createRuntime();
+    t.after(() => dom.window.close());
+    const A = window.AudioManager;
+    A.init();
+    A.voiceEnabled = true;
+    const spoken = [];
+    A.speakQueuedItem = item => new Promise(resolve => {
+        spoken.push(item.text);
+        item.cancelSpeech = () => resolve(false);
+    });
+    A.playVoice('You are in Ashen Vale.', { channel: 'location' });
+    await settle(60);
+    A.playVoice('Third option', { channel: 'menu' });
+    await settle(60);
+    assert.deepEqual(spoken, ['You are in Ashen Vale.'], 'a menu line never cuts off the narrator');
+});
+
+test('the narrator and the gesture menus speak on their own channels', async () => {
+    const gesture = await readFile('gesture-accessibility.js', 'utf8');
+    assert.match(gesture, /channel: 'menu'|, 'menu'\)/, 'menu choices have a channel');
+    assert.match(gesture, /'location'/, 'world events have a channel');
+    assert.doesNotMatch(gesture, /speechSynthesis\?\.cancel\(\)/, 'the queue owns the interruption, not a blunt cancel');
+    const music = await readFile('music.js', 'utf8');
+    assert.match(music, /interruptChannel\(channel\)/);
+});
+
+// ── 4. Saving is automatic ─────────────────────────────────────────────────
+test('progress is written when the app goes away, and no save button is offered', async () => {
+    const html = await readFile('index.html', 'utf8');
+    assert.doesNotMatch(html, /id="btn-save-cloud"/);
+    const online = await readFile('online.js', 'utf8');
+    assert.match(online, /installAutoSave\(\)/);
+    assert.match(online, /addEventListener\('pagehide', flush\)/);
+    assert.match(online, /visibilitychange/);
+});

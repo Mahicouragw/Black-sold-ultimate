@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in to Black Sword Ultimate</title>
+    <meta name="robots" content="noindex">
+    <style>
+        :root { color-scheme: dark; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: #0d0b12; color: #f6f1e7;
+            font: 1.25rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            padding: 1.5rem; box-sizing: border-box;
+        }
+        main { max-width: 34rem; width: 100%; }
+        h1 { font-size: 1.6rem; margin: 0 0 .75rem; }
+        p { margin: 0 0 1.25rem; }
+        button, a.back {
+            display: block; width: 100%; box-sizing: border-box; text-align: center;
+            font: inherit; font-weight: 700; padding: 1rem 1.25rem; border-radius: .75rem;
+            border: 2px solid #d9b45b; cursor: pointer;
+        }
+        button { background: #d9b45b; color: #14100a; }
+        button:focus-visible, a.back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        button[disabled] { opacity: .55; cursor: progress; }
+        a.back { margin-top: 1rem; color: #f6f1e7; text-decoration: none; }
+        #status { font-weight: 700; min-height: 3rem; }
+        .note { font-size: 1rem; color: #c9c1b4; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Continue with Google</h1>
+    <p>Pick the Google account you play Black Sword Ultimate with. When you are done, this page sends you straight back into the game, already signed in.</p>
+    <p id="status" role="status" aria-live="polite">Ready. Tap the button below to choose your account.</p>
+    <button id="continue" type="button">Continue with Google</button>
+    <a class="back" id="back" href="blacksword://auth-callback?error=cancelled">Back to the game without signing in</a>
+    <p class="note">Nothing is shared with the game except the account you choose. The sign-in itself is handled by Google.</p>
+</main>
+<script src="backend-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+/* The sign-in page the installed app opens in Chrome.
+ *
+ * Google will not draw its account chooser inside a wrapped web view, so the app
+ * hands this page to Chrome instead. Chrome holds the player's Google session, so
+ * the chooser that appears is the familiar one. The answer comes back to the app
+ * through the blacksword://auth-callback link, which Android routes to the game.
+ */
+(function () {
+    const config = window.BLACK_SWORD_BACKEND_CONFIG || {};
+    const status = document.getElementById('status');
+    const button = document.getElementById('continue');
+    const back = document.getElementById('back');
+    const firebaseConfig = config.firebase || {};
+
+    const say = text => { if (status) status.textContent = text; };
+    const backToApp = query => {
+        const link = `blacksword://auth-callback?${query}`;
+        // The app is already waiting; leaving the page is the whole message.
+        window.location.replace(link);
+    };
+
+    function fail(error) {
+        const code = String(error?.code || '');
+        const message = String(error?.message || error || '');
+        if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(code)) {
+            say('Sign-in was cancelled. Tap the button to try again, or go back to the game.');
+            button.disabled = false;
+            button.textContent = 'Continue with Google';
+            return;
+        }
+        if (/unauthorized-domain/i.test(code)) {
+            say('This page is not allowed to sign in yet. Please tell the developer, then go back to the game and play as a guest.');
+        } else if (/network|offline/i.test(code + message)) {
+            say('Sign-in needs a connection. Check your internet and tap the button again.');
+        } else {
+            say('Google sign-in could not finish here. Go back to the game and try again.');
+        }
+        button.disabled = false;
+        button.textContent = 'Continue with Google';
+    }
+
+    let auth = null;
+    try {
+        if (!window.firebase?.initializeApp) throw new Error('The Google sign-in library did not load');
+        const app = window.firebase.apps?.length ? window.firebase.app() : window.firebase.initializeApp(firebaseConfig);
+        auth = window.firebase.auth(app);
+    } catch (error) {
+        say('The sign-in library could not load. Check your internet, then go back to the game.');
+        button.disabled = true;
+        return;
+    }
+
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        button.textContent = 'Waiting for Google…';
+        say('Choose your account in the Google window.');
+        try {
+            const provider = new window.firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            const result = await auth.signInWithPopup(provider);
+            const user = result?.user || auth.currentUser;
+            if (!user) throw new Error('No account was returned');
+            say(`Signed in as ${user.displayName || user.email || 'your account'}. Returning to the game…`);
+            const token = await user.getIdToken();
+            back.removeAttribute('href');
+            backToApp(`id_token=${encodeURIComponent(token)}`);
+        } catch (error) {
+            fail(error);
+        }
+    });
+
+    // The chooser always appears, even when this browser already holds a Google
+    // session, because the player asked to choose the account themselves. That
+    // is what prompt=select_account above does.
+
+    window.setTimeout(() => { try { button.focus(); } catch (error) { /* the player can still tap */ } }, 300);
+})();
+</script>
+</body>
+</html>

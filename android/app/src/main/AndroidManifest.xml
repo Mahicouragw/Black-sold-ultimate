@@ -36,6 +36,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Google sign-in happens in Chrome. When the player has chosen
+                 their account, the page in Chrome opens blacksword://auth-callback
+                 and Android brings this app back to the front with the answer. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="blacksword" android:host="auth-callback" />
+            </intent-filter>
+
         </activity>
 
         <provider

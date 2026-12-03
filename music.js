@@ -1238,14 +1238,11 @@ class AudioManagerController {
         const critical = priority === 'critical';
         if (critical) this.interruptVoiceForCritical();
         return new Promise(resolve => {
-            if (channel) {
-                this.speechQueue = this.speechQueue.filter(queued => {
-                    if (queued.channel !== channel) return true;
-                    queued.cancelled = true;
-                    queued.resolve(false);
-                    return false;
-                });
-            }
+            // A line on a named channel replaces the last line on that channel,
+            // whether it is waiting or already being read. That is what makes a
+            // menu read the choice under the finger and not every choice before
+            // it, and what makes the narrator read the current place only.
+            if (channel) this.interruptChannel(channel);
             const item = {
                 id: ++this.audioEventSequence, channel, eventId, text: text.slice(0, 600), effects,
                 voiceId, language, character: Boolean(character),
@@ -1288,6 +1285,38 @@ class AudioManagerController {
 
     interruptVoiceForCritical() {
         this.stopVoice();
+    }
+
+    /**
+     * Stop the speech on one channel only. Queued lines on the channel are
+     * dropped, and if the line being read belongs to the channel it stops so
+     * the replacement starts at once. Other channels keep talking.
+     */
+    interruptChannel(channel) {
+        if (!channel) return false;
+        let interrupted = false;
+        this.speechQueue = this.speechQueue.filter(queued => {
+            if (queued.channel !== channel) return true;
+            queued.cancelled = true;
+            queued.resolve(false);
+            interrupted = true;
+            return false;
+        });
+        const active = this.currentSpeechItem;
+        if (!active || active.channel !== channel || active.cancelled) return interrupted;
+        ++this.audioQueueGeneration;
+        clearTimeout(this.voiceWatchdog);
+        active.cancelled = true;
+        active.cancelSpeech?.();
+        this.activeSpeechCancel = null;
+        this.currentSpeechItem = null;
+        this.currentUtterance = null;
+        this.speaking = false;
+        this.voiceProcessing = false;
+        try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* engine already stopped */ }
+        active.resolve(false);
+        this.restoreMusic('voice');
+        return true;
     }
 
     async processVoiceQueue() {

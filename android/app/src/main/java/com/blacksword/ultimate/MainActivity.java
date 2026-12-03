@@ -13,7 +13,8 @@ import com.getcapacitor.BridgeActivity;
  * given the chance to clean up and to look for a newer build, the page is told
  * it may play sound without a tap first (the opening story asks for music
  * immediately, and a wrapped page is otherwise silent until the player touches
- * something), and the two native plugins are registered.
+ * something), and the native plugins are registered. The browser sign-in plugin
+ * is what lets Google run in Chrome and come back to the app by itself.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -21,6 +22,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(GoogleAuthPlugin.class);
+        registerPlugin(BrowserAuthPlugin.class);
         registerPlugin(SpeechPlugin.class);
         super.onCreate(savedInstanceState);
 

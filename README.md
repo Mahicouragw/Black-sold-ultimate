@@ -4,6 +4,33 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## Sign in with Google in Chrome, and a Player ID that belongs to an account (7.83.0)
+
+The installed app hands Google sign-in to the phone's browser. Chrome opens
+`auth-bridge.html` from the published site, the player picks their account there,
+and the page returns through `blacksword://auth-callback`; Android brings the game
+back to the front and the token goes straight to Firebase, so the account's own
+heroes are restored with nothing left to tap. The sign-in page is named in
+`backend-config.js` as `authBridgeUrl` and the return link is declared on
+`MainActivity`. A phone without a browser still has the in-app account chooser,
+offered as a second button, so sign-in is never a dead end.
+
+A Player ID now exists only for an account. A guest hero has a name and no code,
+so two devices can no longer claim the same identity, and a signed-in player sees
+the same code everywhere they sign in. Saving stays automatic: every change is
+written to the cloud, and leaving the app, locking the phone or closing the tab
+flushes whatever is still queued. There is no save button.
+
+Speech is one line at a time, on channels. A menu choice replaces the choice
+before it, so the narrator reads what is under the finger instead of every option
+you passed, and the place you walk into replaces the place you left. Opening the
+voice-command panel starts listening by itself, and a heard command closes it.
+The narrator also prefers the phone's higher-quality network voices, falling back
+to the installed voice when a line cannot be read online.
+
+The Christmas Game Hall is now built as soon as the festival is on, so Advent
+Gate opens into it by walking, not only by typing `christmas games`.
+
 ## The narrator speaks inside the app (7.82.0)
 
 The installed app had no speech engine of its own, so the narrator was silent
