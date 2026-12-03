@@ -10,6 +10,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
@@ -94,7 +95,7 @@ public class GoogleAuthPlugin extends Plugin {
             call.resolve(answer);
         } catch (ApiException error) {
             int code = error.getStatusCode();
-            if (code == com.google.android.gms.common.api.CommonStatusCodes.SIGN_IN_CANCELLED) {
+            if (code == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
                 call.reject("Google sign-in was cancelled");
             } else if (code == com.google.android.gms.common.api.CommonStatusCodes.SIGN_IN_REQUIRED) {
                 call.reject("No Google account is signed in on this device");
