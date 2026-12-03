@@ -1,5 +1,53 @@
 package com.blacksword.ultimate;
 
+import android.os.Bundle;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+
 import com.getcapacitor.BridgeActivity;
 
-public class MainActivity extends BridgeActivity {}
+/**
+ * The shell around the game.
+ *
+ * <p>Three things happen here that a browser cannot do: the update system is
+ * given the chance to clean up and to look for a newer build, the page is told
+ * it may play sound without a tap first (the opening story asks for music
+ * immediately, and a wrapped page is otherwise silent until the player touches
+ * something), and the two native plugins are registered.
+ */
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AppUpdatePlugin.class);
+        registerPlugin(GoogleAuthPlugin.class);
+        super.onCreate(savedInstanceState);
+
+        UpdateManager.AppActivityHolder.set(this);
+
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView != null) {
+            WebSettings settings = webView.getSettings();
+            // The opening story plays its music as soon as the page loads.
+            settings.setMediaPlaybackRequiresUserGesture(false);
+            settings.setDomStorageEnabled(true);
+            settings.setJavaScriptEnabled(true);
+        }
+
+        UpdateManager.get(this).onAppStarted();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        UpdateManager.AppActivityHolder.set(this);
+        // Returning from the "install unknown apps" screen resumes the download.
+        UpdateManager.get(this).onAppResumed();
+    }
+
+    @Override
+    public void onDestroy() {
+        UpdateManager.AppActivityHolder.set(null);
+        super.onDestroy();
+    }
+}

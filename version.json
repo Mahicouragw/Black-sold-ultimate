@@ -1,0 +1,8 @@
+{
+  "version_name": "7.80.0",
+  "version_code": 50,
+  "title": "Update to the latest version",
+  "changelog": "Updates now install themselves: the app checks on launch, downloads the new build into its own cache and opens the installer, then clears the file away. The opening story plays with its music. Google sign-in brings you straight back to the game.",
+  "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
+  "force_update": false
+}

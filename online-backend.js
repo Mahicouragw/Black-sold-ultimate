@@ -405,6 +405,29 @@
                     return { data: { session: null, user: null }, error };
                 }
             },
+            /**
+             * The same hand-off as signInWithOAuth, for a token that came from the
+             * phone itself: the installed app asks Android for a Google account and
+             * passes the ID token back here, so nothing opens a popup.
+             */
+            async signInWithGoogleIdToken(idToken) {
+                if (!auth || !sdk || !idToken) return noGoogle();
+                try {
+                    const credential = sdk.auth.GoogleAuthProvider.credential(idToken);
+                    const result = await auth.signInWithCredential(credential);
+                    const user = auth.currentUser || result.user;
+                    let upgraded = false;
+                    const guestKey = readGuestKey();
+                    if (guestKey && user && !user.isAnonymous) {
+                        const moved = await data.send({ kind: 'rpc', name: 'adopt_guest', args: {} }, { guestKey });
+                        if (moved.data?.moved === true) { upgraded = true; identity.forgetGuest(); }
+                    }
+                    identity.leaveGuest();
+                    return { data: { session: session(user), user: wrapUser(user), upgraded }, error: null };
+                } catch (error) {
+                    return { data: { session: null, user: null }, error };
+                }
+            },
             async signOut() {
                 try { if (auth?.currentUser) await auth.signOut(); identity.leaveGuest(); return { error: null }; }
                 catch (error) { return { error }; }
