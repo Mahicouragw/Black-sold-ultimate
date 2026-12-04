@@ -1,9 +1,9 @@
 {
-  "version_name": "7.85.0",
-  "version_code": 58,
+  "version_name": "7.86.0",
+  "version_code": 59,
   "title": "Update to the latest version",
-  "changelog": "Continue with Google now opens Chrome and comes back signed in. Two code faults had made the button fail on every phone: the main button was running the popup Google refuses inside an app's web view, and the answer from Chrome was read from the wrong object, so a game that had been closed waited twenty seconds and then lost the sign-in. Both are fixed. The answer from Chrome is now kept on disk, so a killed game process cannot lose it, and a repeated link is never exchanged twice. When Android's account chooser cannot work, the game says which build certificate Google does not know and falls back to Chrome by itself. Settings now shows this build's signing certificate.",
+  "changelog": "The game no longer talks about its own machinery. Every screen, button, tooltip and message now speaks in the world's own voice: the word database is gone, and so are server, fallback and every other piece of building work that had leaked onto the screen — in English, Telugu and Hindi alike. A failure now reads as one plain sentence that says what happened and what to do next, while the technical detail stays in the app's own log. Fourteen feature files each carried their own retry timer, waking ten times a second to ask whether the game existed yet; one shared helper replaced them, and the sign-in wait no longer polls at all.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
-  "released_at": "2026-12-04"
+  "released_at": "2026-12-05"
 }

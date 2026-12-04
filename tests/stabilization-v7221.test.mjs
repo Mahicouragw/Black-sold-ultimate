@@ -1337,7 +1337,7 @@ test('(90) trade errors are explained without leaking database internals', async
     assert.equal(await T.send(), false);
     const shown = narrative(window);
     assert.doesNotMatch(shown, /PGRST|row-level security|relation "/i, 'no database internals shown');
-    assert.match(shown, /could not be completed|not available/i);
+    assert.match(shown, /could not be completed|not available|not allowed to do that/i);
 });
 
 test('(91) the trade migration re-verifies ownership at settlement', async () => {

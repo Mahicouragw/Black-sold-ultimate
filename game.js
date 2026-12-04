@@ -1214,7 +1214,7 @@ const Game = {
             if(!created)await OnlineSystem.releaseHeroName(slot).catch(()=>{});
             return created;
         }catch(error){
-            if(status){status.textContent=`Hero creation could not finish: ${error?.message||'unknown error'}. Your other heroes are safe.`;status.className='name-status unavailable';}
+            if(status){status.textContent=`${PlayerMessage.error(error,'Hero creation could not finish just now.')} Your other heroes are safe.`;status.className='name-status unavailable';}
             return false;
         }finally{
             if(request===this.state.creationRequest){

@@ -103,11 +103,13 @@
                 if (/cancel/i.test(message)) {
                     if (status) status.textContent = 'Google sign-in was cancelled. Your guest heroes are safe.';
                 } else if (/not registered/i.test(message)) {
-                    // Say exactly which build Google does not know, so the answer
-                    // "it is being registered" can be acted on instead of guessed.
-                    const identity = await online.nativeIdentity?.();
-                    const fingerprint = identity?.sha1 ? ` (${identity.packageName}, SHA-1 ${identity.sha1})` : '';
-                    if (status) status.textContent = `This build is not registered with Google yet${fingerprint}. Sign in with Chrome instead, or play as a guest — your heroes are safe.`;
+                    // The reason is a signing registration, which is not something a
+                    // player can act on: it goes to the log, and the screen says
+                    // what the player can do.
+                    Promise.resolve(online.nativeIdentity?.())
+                        .then(identity => { if (identity?.sha1) console.warn('Google account sheet is not registered for this build:', identity.packageName, identity.sha1); })
+                        .catch(() => {});
+                    if (status) status.textContent = 'Google sign-in is not ready on this phone yet. Tap Continue with Google to sign in through your browser, or keep playing as a guest — your heroes are safe.';
                 } else if (/network/i.test(message)) {
                     if (status) status.textContent = 'Google sign-in needs a connection. Try again when you are online.';
                 } else if (status) {
@@ -145,35 +147,23 @@
     }
 
     /**
-     * Show which build this is, by signing certificate, in Settings.
+     * Keep this build's identity in the app's own log, never on the screen.
      *
-     * <p>Google identifies a build by its package name and the SHA-1 of the
-     * certificate that signed it. When a player is signed out by a registration
-     * problem, that number is the whole conversation — and reading it off the
-     * phone beats guessing which keystore CI used.
+     * <p>Google identifies a build by its package name and the signing
+     * certificate. That is useful in a support conversation and meaningless — or
+     * worse, worrying — to a player, so it goes to the log and not into Settings.
      */
-    function addBuildIdentity() {
-        const versionRow = el('settings-version');
-        if (!versionRow || el('build-identity') || !googleAuth?.info) return;
+    function logBuildIdentity() {
+        if (!googleAuth?.info) return;
         Promise.resolve(googleAuth.info()).then(identity => {
             if (!identity?.sha1) return;
-            const row = document.createElement('div');
-            row.className = 'stat-row';
-            row.id = 'build-identity';
-            const label = document.createElement('span');
-            label.textContent = 'Build certificate';
-            const value = document.createElement('span');
-            value.textContent = `SHA-1 ${identity.sha1}`;
-            value.style.fontSize = '0.75em';
-            value.style.wordBreak = 'break-all';
-            row.append(label, value);
-            versionRow.closest('.stat-row')?.after(row);
-        }).catch(() => { /* the row is a convenience, never a blocker */ });
+            console.info('This build:', identity.packageName, 'signed with', identity.sha1);
+        }).catch(() => { /* the log is a convenience, never a blocker */ });
     }
 
     function boot() {
         addUpdateButton();
-        addBuildIdentity();
+        logBuildIdentity();
         takeOverGoogleSignIn(window.OnlineSystem);
         nudgeOpeningAudio();
     }

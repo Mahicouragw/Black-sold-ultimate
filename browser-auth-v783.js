@@ -211,12 +211,11 @@
             let pending = null;
             try { pending = await plugin.getPending?.(); } catch (error) { pending = null; }
             if (!pending || (!pending.idToken && !pending.error && !pending.code)) return false;
-            // Wait for the online client the answer has to be given to.
-            const start = Date.now();
-            while (!online.client && Date.now() - start < 30000) {
-                await new Promise(done => window.setTimeout(done, 400));
-            }
-            if (!online.client) return false;
+            // Wait for the online client the answer has to be given to. The
+            // account layer signals once, when it is ready; nothing here wakes up
+            // in a loop of its own.
+            const ready = await (typeof online.whenReady === 'function' ? online.whenReady(30000) : online.client);
+            if (!ready) return false;
             try {
                 await finish(pending, online);
             } catch (error) {

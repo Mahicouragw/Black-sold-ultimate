@@ -520,7 +520,6 @@
 
     if (!bind()) {
         document.addEventListener('DOMContentLoaded', bind);
-        let tries = 0;
-        const timer = setInterval(() => { if (bind() || ++tries > 50) clearInterval(timer); }, 100);
+        GameBoot.whenReady(bind);
     }
 })();

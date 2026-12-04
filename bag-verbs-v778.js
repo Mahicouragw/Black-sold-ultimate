@@ -46,9 +46,8 @@
     install();
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', install, { once: true });
-        // A few later files rebuild the router from their own timers.
-        let tries = 0;
-        const ticker = setInterval(() => { install(); if (++tries > 80) clearInterval(ticker); }, 120);
+        // Later files replace the command router; install again once the page is complete.
+        GameBoot.whenReady(install);
     }
     window.BagVerbs = { install };
 })();

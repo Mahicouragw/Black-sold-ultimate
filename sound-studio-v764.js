@@ -382,7 +382,7 @@
     async function remove(cue) {
         if (!state.admin) return;
         const answer = await call({ action: 'delete', cue });
-        if (answer?.error) { speak(answer.error.message || 'That sound could not be removed.', true); return; }
+        if (answer?.error) { speak(PlayerMessage.error(answer.error, 'That sound could not be removed.'), true); return; }
         status(`Removed ${cue}. The built-in recording is used again.`);
         speak(`Removed ${cue}. The built-in recording is used again.`, true);
         await window.CustomAudio?.load?.();
@@ -423,7 +423,7 @@
                     speak('The studio is reachable, but this device is not signed in with Google. Sign in above, then check again.', true);
                     return false;
                 }
-                speak(`The studio is reachable, but the owner check failed: ${answer.error.message}`, true);
+                speak(PlayerMessage.error(answer.error, 'Only the studio\'s owner can change it.'), true);
                 return false;
             }
             const uid = String(answer?.data?.uid || currentUid() || 'unknown');

@@ -132,7 +132,6 @@
 
     if (!apply()) {
         document.addEventListener('DOMContentLoaded', apply);
-        let tries = 0;
-        const timer = setInterval(() => { if (apply() || ++tries > 50) clearInterval(timer); }, 100);
+        GameBoot.whenReady(apply);
     }
 })();

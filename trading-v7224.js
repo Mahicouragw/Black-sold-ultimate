@@ -115,7 +115,7 @@
                     gold_offered: this.draft.gold,
                     gold_requested: 0
                 });
-                if (error) { this.say(this.friendlyError(error.message)); return false; }
+                if (error) { this.say(PlayerMessage.error(error, 'The trade could not finish just now. Please try again.')); return false; }
                 this.say(`Trade offer sent to ${this.draft.heroName}. They have ten minutes to accept.`, 'treasure', ['coin']);
                 this.draft = null;
                 return Boolean(data);
@@ -125,7 +125,7 @@
         async list() {
             if (!this.requireOnline()) return [];
             const { data, error } = await window.OnlineSystem.client.rpc('list_trade_offers');
-            if (error) { this.say(this.friendlyError(error.message)); return []; }
+            if (error) { this.say(PlayerMessage.error(error, 'The trade could not finish just now. Please try again.')); return []; }
             this.offers = data || [];
             if (!this.offers.length) { this.say('You have no pending trades.'); return []; }
 
@@ -161,7 +161,7 @@
             this.busy = true;
             try {
                 const { error } = await window.OnlineSystem.client.rpc('accept_trade_offer', { offer_id: offer.id });
-                if (error) { this.say(this.friendlyError(error.message)); return false; }
+                if (error) { this.say(PlayerMessage.error(error, 'The trade could not finish just now. Please try again.')); return false; }
                 this.say(`Trade complete. You and ${offer.other_hero} have exchanged your goods.`, 'treasure', ['coin']);
                 // The server is authoritative, so pull the updated hero back down.
                 await window.OnlineSystem.loadGame?.();
@@ -177,7 +177,7 @@
             const { error } = await window.OnlineSystem.client.rpc('respond_trade_offer', {
                 offer_id: offer.id, decision
             });
-            if (error) { this.say(this.friendlyError(error.message)); return false; }
+            if (error) { this.say(PlayerMessage.error(error, 'The trade could not finish just now. Please try again.')); return false; }
             this.say(decision === 'decline'
                 ? `You declined the trade from ${offer.other_hero}.`
                 : `You cancelled your trade with ${offer.other_hero}.`);
@@ -247,7 +247,6 @@
 
     if (!bind()) {
         document.addEventListener('DOMContentLoaded', bind);
-        let tries = 0;
-        const timer = setInterval(() => { if (bind() || ++tries > 50) clearInterval(timer); }, 100);
+        GameBoot.whenReady(bind);
     }
 })();
