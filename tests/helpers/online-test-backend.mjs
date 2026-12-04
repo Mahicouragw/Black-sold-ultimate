@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync } from 'node:fs';
 
-const FILES = ['bsu_003_social_tables', 'bsu_004_social_rules', 'bsu_005_social_functions'];
+const FILES = ['bsu_003_social_tables', 'bsu_004_social_rules', 'bsu_005_social_functions', 'bsu_007_roster_integrity'];
 
 export async function createDatabase({ selftest = false } = {}) {
     const db = new PGlite({ extensions: { pgcrypto } });

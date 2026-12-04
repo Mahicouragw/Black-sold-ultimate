@@ -1,9 +1,10 @@
 // v7.83.0 — the sign-in, the Player ID and the narrator changes of this build.
 //
 // Three promises are checked here:
-//   1. "Continue with Google" hands the job to Chrome and finishes by itself
-//      when the browser comes back, and falls back to the in-app chooser when
-//      the phone has no browser to hand it to.
+//   1. "Continue with Google" uses the account chooser Android draws inside the
+//      app, so nobody is left waiting on a browser; Chrome is a second button,
+//      it finishes by itself when the browser comes back, and it falls back to
+//      the in-app chooser when the phone has no browser to hand it to.
 //   2. A guest hero has no Player ID. An account has one, and it is the same
 //      account's ID on every device.
 //   3. Speech on one channel replaces the last line on that channel, so a menu
@@ -66,17 +67,19 @@ async function chromeFixture({ canOpen = true } = {}) {
     return { dom, w, online, opened, listeners, used };
 }
 
-test('Continue with Google opens the sign-in page in Chrome from the published site', async () => {
-    const { dom, online, opened } = await chromeFixture();
-    online.startGoogleRedirect(false).catch(() => {});
-    await settle();
-    assert.deepEqual(opened, ['https://example.test/Black-sold-ultimate/auth-bridge.html']);
+test('Continue with Google uses the account chooser inside the app, and Chrome is the second button', async () => {
+    const { dom, online, opened, used } = await chromeFixture();
+    await online.startGoogleRedirect(false);
+    assert.ok(used.includes('in-app-sheet'), 'the first button never makes the player wait for a browser');
+    assert.deepEqual(opened, [], 'no browser is opened by the first button');
+    await online.__chromeGoogleSignIn(false);
+    assert.deepEqual(opened, ['https://example.test/Black-sold-ultimate/auth-bridge.html'], 'Chrome is offered beside it');
     dom.window.close();
 });
 
 test('the answer from Chrome signs the player in and restores their heroes with no second tap', async () => {
     const { dom, w, online, listeners, used } = await chromeFixture();
-    const pending = online.startGoogleRedirect(false);
+    const pending = online.__chromeGoogleSignIn(false);
     await settle();
     assert.equal(typeof listeners.get('authCallback'), 'function', 'the app listens for the browser coming back');
     listeners.get('authCallback')({ idToken: 'google-id-token' });
@@ -91,14 +94,14 @@ test('the answer from Chrome signs the player in and restores their heroes with 
 
 test('a phone with no browser falls back to the account chooser inside the app', async () => {
     const { dom, online, used } = await chromeFixture({ canOpen: false });
-    await online.startGoogleRedirect(false);
+    await online.__chromeGoogleSignIn(false);
     assert.ok(used.includes('in-app-sheet'), 'the player is never left without a way to sign in');
     dom.window.close();
 });
 
 test('a cancelled sign-in is not reported as a failure', async () => {
     const { dom, w, online, listeners } = await chromeFixture();
-    const pending = online.startGoogleRedirect(false);
+    const pending = online.__chromeGoogleSignIn(false);
     await settle();
     listeners.get('authCallback')({ error: 'cancelled' });
     assert.equal(await pending, false);

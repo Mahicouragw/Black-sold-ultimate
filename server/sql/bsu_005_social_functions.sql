@@ -63,7 +63,10 @@ begin
     update accounts set google = is_google(), email = mail, last_seen = now()
       where user_id = me and (google is distinct from is_google() or email is distinct from mail or last_seen < now() - interval '1 hour');
   end if;
-  return to_jsonb(p) || jsonb_build_object('player_code', code, 'is_moderator', is_moderator());
+  -- A Google account has no password until the player chooses one; the game
+  -- offers that once and then never nags again.
+  return to_jsonb(p) || jsonb_build_object('player_code', code, 'is_moderator', is_moderator(),
+                                           'has_pin', exists (select 1 from player_recovery where owner_id = me));
 end $$;
 
 -- -------------------------------------------------------------- hero names

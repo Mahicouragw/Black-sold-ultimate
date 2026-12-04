@@ -120,15 +120,20 @@
         return finish(payload, online);
     }
 
-    // ── Take over the game's Google button inside the app ────────────────────
+    // ── The browser route, offered beside the account chooser in the app ────
+    //
+    // Signing in with Android's own account sheet is the quickest and most
+    // reliable way in, so that stays the button the player taps first. Chrome is
+    // the second button, for a player who wants the browser's account list, and
+    // it is what the in-app route falls back to when Android cannot offer one.
     function wire(online) {
         if (!online || online.__chromeGoogle) return;
         online.__chromeGoogle = true;
-        // The in-app account sheet, kept as the fallback below.
-        const sheet = online.startGoogleRedirect;
+        const sheet = online.__inAppGoogleSignIn || online.startGoogleRedirect;
         online.__inAppGoogleSignIn = online.__inAppGoogleSignIn || sheet;
 
-        online.startGoogleRedirect = async function startGoogleRedirectInChrome(merge) {
+        /** Open the sign-in page in Chrome. Returns true when the player is in. */
+        online.__chromeGoogleSignIn = async function chromeGoogleSignIn(merge) {
             if (!this.client) await this.init().catch(() => {});
             if (!this.client) {
                 const status = statusLine();
@@ -154,6 +159,11 @@
                 return false;
             }
         };
+
+        // The game's main button keeps the route that always works here: the
+        // account chooser Android draws inside the app. Nothing waits on a
+        // browser, so the player is never left on "waiting for Google".
+        if (typeof sheet === 'function') online.startGoogleRedirect = sheet;
 
         // A link that arrived before this page was ready (the app was closed, the
         // player tapped the link in Chrome, Android started the game): the plugin

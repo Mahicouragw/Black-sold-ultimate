@@ -52,7 +52,9 @@ test('while Google is linked the settings card stays visible and the PIN box hid
     const card = d.querySelector('#settings-panel .settings-card');
     assert.ok(card, 'the account card exists');
     assert.equal(card.hidden, false, 'the settings card is not hidden while signed in');
-    assert.equal(d.getElementById('settings-pin-box').hidden, true, 'a Google account needs no PIN box');
+    // A password belongs to an account. It is offered there, once, and it is
+    // never offered to a guest, who has no Player ID to sign back in with.
+    assert.equal(d.getElementById('settings-pin-box').hidden, false, 'a signed-in account can create or change its password');
     assert.equal(d.getElementById('btn-account-signout').hidden, false, 'Sign Out is offered while signed in');
     assert.deepEqual(d.getElementById('settings-version').textContent.match(/^\d+\.\d+\.\d+$/)?.[0] !== undefined, true, 'the version row is still readable');
 });
@@ -72,7 +74,7 @@ test('signing out hides Sign Out, brings back Google sign-in and never shows the
     assert.doesNotMatch(account, /Mahi Couragwn/, 'the Google display name is gone');
     assert.doesNotMatch(account, /Signed in with Google/, 'the page never claims to be signed in');
     assert.match(account, /guest|not signed in/i);
-    assert.equal(d.getElementById('settings-pin-box').hidden, false, 'a guest may set or update a recovery PIN');
+    assert.equal(d.getElementById('settings-pin-box').hidden, true, 'a guest is never offered a password box');
     assert.match(d.getElementById('btn-set-pin').textContent, /Create or update recovery PIN/);
 });
 

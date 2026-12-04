@@ -508,7 +508,18 @@ const Game = {
 
     // Auto-create a hero without the creation screen (used after Google login).
     // Uses the given name, defaults to human warrior, and starts the adventure.
-    autoCreateHero(heroName) {
+    //
+    // This is the only place a hero appears without the player filling the
+    // creation screen, so it is also the only place that could fill an account
+    // with copies of the same hero. It refuses to run when the account already
+    // has any hero: signing in restores, it never creates.
+    autoCreateHero(heroName, { allowWithHeroes = false } = {}) {
+        const existing = this.getRoster();
+        if (!allowWithHeroes && Object.keys(existing.heroes || {}).length) {
+            this.addNarrative?.('This account already has a hero. Choosing it now instead of making another.', 'system');
+            window.Game?.showHeroRoster?.();
+            return null;
+        }
         const name = (heroName || 'Hero').trim().slice(0, 30);
         const race = 'human';
         const cls = 'warrior';
@@ -572,9 +583,9 @@ const Game = {
         this.state.companions = [];
         this.state.combatGroup = [];
 
-        // Save to roster
-        const roster = this.getRoster();
-        roster.heroes[this.state.activeHeroId] = { player: this.state.player, inventory: this.state.inventory, location: this.state.location, visited: this.state.visited, kills: 0, companions: [], combatGroup: [] };
+        // Save to roster, stamped with the account that owns it.
+        const roster = this.stampOwner(this.getRoster());
+        roster.heroes[this.state.activeHeroId] = { player: this.state.player, inventory: this.state.inventory, location: this.state.location, visited: this.state.visited, kills: 0, companions: [], combatGroup: [], savedAt: Date.now(), owner: this.ownerTag() };
         roster.activeHeroId = this.state.activeHeroId;
         this.storeRoster(roster);
         localStorage.setItem(this.state.saveKey, JSON.stringify(roster.heroes[this.state.activeHeroId]));

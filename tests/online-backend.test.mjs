@@ -446,7 +446,10 @@ test('Player ID and PIN: the save can be restored on another device, a wrong PIN
     assert.ok((await other.client.rpc('recover_progress_with_pin', { code: asha.profile.player_code, supplied_pin: '482913' })).error);
     assert.deepEqual(good(await other.client.rpc('recover_progress_with_pin', { code: asha.profile.player_code, supplied_pin: '777777' })), roster);
     // The restored save is the newest cloud save, not an old copy.
-    good(await asha.client.from('game_saves').upsert({ user_id: 'asha', save_data: { ...roster, activeHeroId: 'h2' }, updated_at: new Date().toISOString() }));
+    // A second real hero, so activeHeroId points at something that exists. A
+    // save naming a hero it does not contain is repaired by the roster trigger.
+    const twoHeroes = { ...roster, activeHeroId: 'h2', heroes: { ...roster.heroes, h2: { player: { name: 'Asha Two', level: 4 } } } };
+    good(await asha.client.from('game_saves').upsert({ user_id: 'asha', save_data: twoHeroes, updated_at: new Date().toISOString() }));
     assert.equal(good(await asha.client.rpc('update_recovery_save', { current_save: roster })), true);
     assert.equal(good(await other.client.rpc('recover_progress_with_pin', { code: asha.profile.player_code, supplied_pin: '777777' })).activeHeroId, 'h2');
     // Guessing is limited: after ten wrong tries the Player ID is locked for an hour, even for the right PIN.
