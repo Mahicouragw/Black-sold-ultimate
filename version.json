@@ -1,8 +1,8 @@
 {
-  "version_name": "7.84.0",
-  "version_code": 56,
+  "version_name": "7.84.1",
+  "version_code": 57,
   "title": "Update to the latest version",
-  "changelog": "Sign-in restores your hero instead of making another one: a hero is only created for an account that has none, the name it takes is a name no other player holds, and duplicates already saved are removed permanently, keeping the copy furthest along. The account chooser Android shows inside the app is the first button again, so signing in no longer waits on a browser. Settings now let a signed-in account create a password, with Later beside it, and guests are never asked for one. In a panel, swipe down to hear each button and double tap to press it. The social hub opens your inventory and the game's actions. Turning at 45 degrees now turns 45 degrees.",
+  "changelog": "Sign-in restores your hero instead of making another one, and duplicates are removed on the device as well as in the cloud, so Manage Heroes lists each name once and keeps the copy furthest along. The account chooser Android shows inside the app is the first button again, with Sign in with Chrome instead below it. A signed-in account can create a password, with Later beside it, and a guest is never asked. In a panel, swipe down to hear each button and double tap to press it. The social hub opens your inventory and the game's actions.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-12-04"
