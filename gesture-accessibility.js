@@ -354,14 +354,75 @@
             speak(`Acting on ${object.label}.`, false, 'location');
             object.run();
         },
-        clearFocus() { this.focusList = null; this.focusIndex = -1; },
+        clearFocus() { this.focusList = null; this.focusIndex = -1; this.panelFocus = null; },
+
+        /** The controls of a panel, in reading order, skipping what cannot be used. */
+        panelControls(panel) {
+            const list = [];
+            for (const el of panel?.querySelectorAll('button,input,select,textarea,a[href]') || []) {
+                if (!visible(el) || el.disabled || el.closest('#gesture-interface') || el.getAttribute('aria-hidden') === 'true') continue;
+                const label = (el.getAttribute('aria-label') || el.labels?.[0]?.textContent || el.textContent || el.placeholder || el.id || '').trim();
+                if (!label) continue;
+                list.push({ el, label });
+            }
+            return list;
+        },
+        /** What a control is and what it will do, including its current value. */
+        describePanelControl(item) {
+            const el = item.el;
+            if (el.tagName === 'SELECT') {
+                const chosen = el.options?.[el.selectedIndex]?.textContent?.trim();
+                return `${item.label}. Currently ${chosen || 'nothing chosen'}. Double tap to change it.`;
+            }
+            if (el.type === 'range') return `${item.label}. Currently ${el.value}. Double tap to adjust.`;
+            if (el.type === 'checkbox') return `${item.label}. ${el.checked ? 'On' : 'Off'}. Double tap to switch it.`;
+            if (['INPUT', 'TEXTAREA'].includes(el.tagName) && !['checkbox', 'button', 'submit'].includes(el.type)) {
+                return `${item.label}. A text box${el.value ? `, holding ${el.value}` : ', empty'}. Double tap to type in it.`;
+            }
+            return `${item.label}. Double tap to use it.`;
+        },
+        speakPanelControl(item, withPosition = true) {
+            const index = this.panelFocus?.list?.indexOf(item) ?? 0;
+            const total = this.panelFocus?.list?.length || 1;
+            const where = withPosition ? `${index + 1} of ${total}. ` : '';
+            speak(where + this.describePanelControl(item), false, 'menu');
+        },
+        focusPanelControl(panel, step) {
+            const list = this.panelControls(panel);
+            if (!list.length) { speak('This panel has no controls to use. Swipe left to close it.', false, 'menu'); return; }
+            if (!this.panelFocus || this.panelFocus.panel !== panel || this.panelFocus.list.length !== list.length) {
+                this.panelFocus = { panel, list, index: step > 0 ? -1 : 0 };
+            } else {
+                this.panelFocus.list = list;
+            }
+            const size = list.length;
+            this.panelFocus.index = ((this.panelFocus.index + step) % size + size) % size;
+            this.speakPanelControl(this.panelFocus.list[this.panelFocus.index]);
+        },
+        activatePanelControl(panel) {
+            if (!this.panelFocus || this.panelFocus.panel !== panel || !this.panelFocus.list.length) {
+                this.focusPanelControl(panel, 1);
+                return;
+            }
+            const item = this.panelFocus.list[this.panelFocus.index];
+            if (!item) { this.focusPanelControl(panel, 1); return; }
+            // activateControl already knows how to drive selects, sliders, text
+            // boxes, destructive buttons and ordinary buttons.
+            this.activateControl(item.el);
+            this.panelFocus = null;
+        },
 
         /** The four one-finger swipes, translated for the walk-and-turn scheme. */
         walkToken(token) {
             if (token === 'up') return this.walkStep(false);
             if (token === 'down') return this.walkStep(true);
-            if (token === 'left') return this.turn(-Math.round(180 / settings.turnStep));
-            if (token === 'right') return this.turn(Math.round(180 / settings.turnStep));
+            // One swipe is one turn step: a quarter turn by default, an eighth
+            // when the player asked for 45 degrees. The old formula counted in
+            // degrees and gave four steps at 45 degrees, so asking for the finer
+            // step actually turned the hero halfway round.
+            const quarter = settings.turnStep === 45 ? 1 : 2;
+            if (token === 'left') return this.turn(-quarter);
+            if (token === 'right') return this.turn(quarter);
             if (token === 'circle') return this.turn(4);
         },
         enable() {
@@ -511,15 +572,21 @@
                     return;
                 }
                 if (token === 'up' || token === 'down') {
-                    // Read the panel's available actions/options
-                    this.readPanelContent(visiblePanel);
+                    // Every control in the panel is reachable: swipe to hear it,
+                    // double tap to use it. Reading the whole panel out loud on
+                    // every swipe left a blind player able to hear the buttons
+                    // and unable to press any of them.
+                    this.focusPanelControl(visiblePanel, token === 'down' ? 1 : -1);
                     return;
                 }
-                if (token === 'double' || token === 'tap') {
-                    // Read current panel content
-                    this.readPanelContent(visiblePanel);
+                if (token === 'double') { this.activatePanelControl(visiblePanel); return; }
+                if (token === 'tap') {
+                    const item = this.panelFocus?.index >= 0 ? this.panelFocus.list[this.panelFocus.index] : null;
+                    if (item) this.speakPanelControl(item, false);
+                    else this.readPanelContent(visiblePanel);
                     return;
                 }
+                if (token === 'two-left' || token === 'two-right') { this.readPanelContent(visiblePanel); return; }
                 // Never swallow a token in silence. A combat swipe is the one
                 // case where the player expects to be fighting right now.
                 if (G.state.inCombat) {
@@ -668,6 +735,8 @@
         hub() {
             // Open social hub as a navigable menu (like inventory)
             const choices = [
+                option('Inventory', () => this.inventory()),
+                option('Game actions', () => this.gameActions()),
                 option('Send trade request', () => {
                     const players = G.getOnlinePlayers?.() || [];
                     if (players.length === 0) {
@@ -707,7 +776,66 @@
                 option('Join combat group', command('join group')),
                 option('Open chat room', command('chat'))
             ];
+            // The hub is the one menu a player already knows how to reach from
+            // anywhere, so the bag and the game's own actions stay in it, first
+            // in the list, instead of only behind a corner swipe.
             this.open('Social hub', choices);
+        },
+
+        /**
+         * Everything the game itself can do, in one reachable list: settings,
+         * narrator settings, spells and healing, the quests, the map, whatever
+         * festival is running, and the rest of the actions a hero has.
+         */
+        gameActions() {
+            const choices = [
+                option('Settings, sound and account', () => this.execute(() => {
+                    if (window.OnlineSystem?.showSettings) window.OnlineSystem.showSettings();
+                    else $('settings-panel')?.classList.remove('hidden');
+                    speak('Settings open. Swipe down through the settings, double tap to use one, swipe left to close.', false, 'menu');
+                })),
+                option('Narrator settings', () => this.preferences()),
+                option('Magic and healing', () => this.magic()),
+                option('Inventory', () => this.inventory()),
+                option('Combat actions', () => this.context()),
+                option('Directions and routes', () => this.navigation()),
+                option('Quests and hints', () => this.open('Quests', [
+                    option('Read quests', command('quests')),
+                    option('Next objective hint', command('hint'))
+                ])),
+                option('Look around, and what is here', command('look')),
+                option('Game actions: sit, lie, stand and rest', () => this.open('Posture and rest', [
+                    option('Stand up or wake up', () => this.posture('stand')),
+                    option('Sit down', () => this.posture('sit')),
+                    option('Lie down', () => this.posture('lie')),
+                    option('Rest at the tavern', command('rest'))
+                ])),
+                option('Trading, gifts and services', () => this.open('Trading and services', [
+                    option('Browse the shop here', () => this.shop()),
+                    option('Sell carried items', () => this.sell()),
+                    option('Trade with a player', () => this.hub())
+                ])),
+                option('Spells I know, and healing', () => this.magic()),
+                option('Players here, friends and groups', () => this.hub()),
+                option('Voice and text commands', () => this.voiceCommands()),
+                option('Notifications', () => this.notifications()),
+                option('All visible controls', () => this.controls()),
+                option('What is the season?', command('events'))
+            ];
+            // A festival adds its own actions only while it is really running.
+            try {
+                const now = new Date();
+                const live = window.SeasonalEvents?.activeEvents?.(now) || [];
+                if (live.some(event => event.id === 'christmas')) {
+                    choices.splice(11, 0,
+                        option('Christmas: doors, story and presents', command('christmas doors')),
+                        option('Christmas map', command('christmas map')),
+                        option('Christmas games', command('christmas games'))
+                    );
+                }
+                if (live.some(event => event.id === 'halloween')) choices.splice(11, 0, option('Halloween: the lanterns tonight', command('events')));
+            } catch (error) { /* no calendar, no seasonal line */ }
+            this.open('Game actions', choices);
         },
         context() {
             if (!G.state.player || G.state.screen !== 'game-screen') return this.controls();
@@ -911,9 +1039,14 @@
                 $('gesture-interface').hidden = true; this.menu = null; this.stack = []; el.focus();
                 speak('Text entry. Use your device keyboard, then the Start spoken gesture controls button to return. Hero names can also be generated.'); return;
             }
-            if (/throw|drop|sell|delete|confirm restart/i.test(el.textContent)) return this.confirm('Confirm: ' + el.textContent.trim() + '?', () => { el.click(); if (this.active()) this.controls(); });
+            const inPanel = Boolean(el.closest('.panel,[role="dialog"]'));
+            const after = () => { if (!this.active()) return; if (inPanel) this.panelFocus = null; else this.controls(); };
+            if (/throw|drop|sell|delete|confirm restart/i.test(el.textContent)) return this.confirm('Confirm: ' + el.textContent.trim() + '?', () => { el.click(); after(); });
             el.click();
-            if (this.active()) this.controls();
+            // A panel keeps the focus. Rebuilding the game controls list over an
+            // open panel used to swallow whatever the button had just opened,
+            // which is why a pressed button seemed to do nothing at all.
+            after();
             if (el.id === 'btn-generate-name') speak('Generated hero name: ' + $('char-name').value + '. Refresh available controls after the name availability check.');
             if (el.matches('.race-btn,.class-btn')) speak('Selected: ' + el.textContent.trim() + '. ' + $('class-summary').textContent);
         },

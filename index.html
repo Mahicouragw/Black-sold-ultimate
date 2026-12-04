@@ -89,6 +89,19 @@
             <button id="btn-close-google-login" class="menu-btn">Cancel</button>
         </div>
 
+        <!-- Offered once to a Google account that has no password yet. A guest
+             never sees a password box at all; a Google player is asked politely
+             and can answer Later. -->
+        <div id="password-offer" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="password-offer-title">
+            <h3 id="password-offer-title">Create a password for your account</h3>
+            <p class="settings-note">A six-digit password lets you sign in with your Player ID on another phone, even if you ever lose access to Google. You can create or change it later in Settings.</p>
+            <label for="password-offer-input">Six-digit password</label>
+            <input id="password-offer-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="e.g. 493815">
+            <p id="password-offer-status" class="settings-note" aria-live="polite"></p>
+            <button id="password-offer-save" class="menu-btn primary">Create password</button>
+            <button id="password-offer-later" class="menu-btn">Later</button>
+        </div>
+
         <!-- Character Creation -->
         <div id="char-screen" class="screen">
             <h2>🛡️ Create Your Hero</h2>
@@ -637,7 +650,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.83.1</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.84.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>

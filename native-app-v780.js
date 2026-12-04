@@ -88,6 +88,14 @@
                 await this.welcomeSignedInPlayer();
             } catch (error) {
                 const message = String(error?.message || error || '');
+                // Android cannot ask for the account on this build (it is not
+                // registered yet) or the chooser did not open: Chrome can still
+                // do it, so the player is not sent away with nothing.
+                if (/not registered|not set up|could not open|no google account/i.test(message)
+                    && typeof this.__chromeGoogleSignIn === 'function') {
+                    if (status) status.textContent = 'Using Chrome for the account list instead…';
+                    return this.__chromeGoogleSignIn(merge);
+                }
                 if (status) {
                     status.textContent = /cancel/i.test(message)
                         ? 'Google sign-in was cancelled. Your guest heroes are safe.'

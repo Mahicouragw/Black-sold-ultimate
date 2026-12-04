@@ -593,21 +593,22 @@ const OnlineSystem = {
                 btn.innerHTML='<span class="google-mark" aria-hidden="true">G</span> Continue with Google';
                 btn.addEventListener('click',()=>this.startGoogleRedirect(this.googleMergeRequested));
                 target.appendChild(btn);
-                // The installed app opens Chrome for the account chooser. This is
-                // the same chooser Android can show inside the app, kept for a
-                // phone with no browser or a page in Chrome that never returns.
-                if(typeof this.__inAppGoogleSignIn==='function'&&!target.querySelector('#btn-google-inside-app')){
-                    const alt=document.createElement('button');
-                    alt.className='menu-btn';alt.id='btn-google-inside-app';
-                    alt.textContent='Use the account chooser inside the app';
-                    alt.addEventListener('click',()=>this.__inAppGoogleSignIn(this.googleMergeRequested));
-                    target.appendChild(alt);
+                // In the installed app the main button is Android's own account
+                // sheet: it is quick and it cannot get stuck waiting for a
+                // browser. Chrome is offered beside it for a player who wants the
+                // browser's account list instead.
+                if(typeof this.__chromeGoogleSignIn==='function'&&!target.querySelector('#btn-google-in-chrome')){
+                    const chrome=document.createElement('button');
+                    chrome.className='menu-btn';chrome.id='btn-google-in-chrome';
+                    chrome.textContent='Sign in with Chrome instead';
+                    chrome.addEventListener('click',()=>this.__chromeGoogleSignIn(this.googleMergeRequested));
+                    target.appendChild(chrome);
                 }
             }
             if(status)status.textContent=merge
-                ?'Tap Continue with Google. Chrome asks you to pick your account and brings you straight back; your account\'s own heroes come back exactly as they were.'
-                :(typeof this.__inAppGoogleSignIn==='function'
-                    ?'Tap Continue with Google. Chrome asks you to pick your account and brings you straight back. If the browser does not return, use the account chooser inside the app.'
+                ?'Tap Continue with Google, choose the account you play with, and your account\'s own heroes come back exactly as they were.'
+                :(typeof this.__chromeGoogleSignIn==='function'
+                    ?'Tap Continue with Google and choose your account from the list Android shows. Sign in with Chrome instead opens the account list in Chrome, if you prefer that.'
                     :'Tap Continue with Google. A popup will ask you to pick your account.');
             return;
         }
@@ -826,26 +827,66 @@ const OnlineSystem = {
                 :`Welcome back, ${heroName}. Your heroes are restored exactly as they were — level, coins, items and all.`);
             const heroId=rosterInfo.activeHeroId&&rosterInfo.heroes[rosterInfo.activeHeroId]?rosterInfo.activeHeroId:Object.keys(rosterInfo.heroes)[0];
             this.updateIndicators();
+            this.maybeOfferPassword();
             if(heroId&&window.Game){window.Game.playHero(heroId);return;}
             window.Game?.showHeroRoster?.();
             return;
         }
         // ---- Brand-new Google account ----
-        // Auto-create hero using Google display name. No creation screen needed.
+        // One hero is made for the account, never a second one. Its name is a
+        // name no other player holds: the Google name when it is free, and a
+        // numbered version of it when somebody already has it. The name is
+        // reserved before the hero exists, so two players can never end up
+        // sharing one name in a multiplayer world.
         const googleName = this.user?.displayName || this.profile?.display_name || 'Hero';
         const safeName = googleName.replace(/[^\w\s'-]/g, '').trim().slice(0, 30) || 'Hero';
         this.status='Online — Google linked; creating your hero…';
         this.updateIndicators();
-        this.announceToPlayer(`Welcome to Black Sword! Creating your hero ${safeName}. Your adventure begins now.`);
         if(window.Game){
-            try{window.MusicSystem?.playTrack?.('intro');}catch{}
-            const heroId = window.Game.autoCreateHero(safeName);
-            if(heroId){
-                // Save to cloud immediately
-                const roster = window.Game.getRoster();
+            const roster=window.Game.getRoster();
+            if(Object.keys(roster.heroes||{}).length){
+                // The cloud said empty but the device still holds this account's
+                // hero: play it rather than making a copy of it.
+                const id=roster.activeHeroId&&roster.heroes[roster.activeHeroId]?roster.activeHeroId:Object.keys(roster.heroes)[0];
                 this.saveGame(roster).catch(()=>{});
+                this.announceToPlayer('Welcome back. Your hero is on this device and is now saved to your account.');
+                window.Game.playHero(id);
+                return;
+            }
+            const name=await this.freeHeroName(safeName);
+            this.announceToPlayer(`Welcome to Black Sword! Creating your hero ${name}. Your adventure begins now.`);
+            try{window.MusicSystem?.playTrack?.('intro');}catch{}
+            const heroId = window.Game.autoCreateHero(name);
+            if(heroId){
+                await this.reserveHeroName(name, heroId).catch(()=>false);
+                const saved = window.Game.getRoster();
+                this.saveGame(saved).catch(()=>{});
+                this.updateHeroEntryPoints?.(true);
             }
         }
+    },
+
+    /**
+     * The first free name for a new hero: the Google name, then "Name 2",
+     * "Name 3"… A name belongs to one account in this world, so an automatic
+     * hero can never take a name that is already taken.
+     */
+    async freeHeroName(base) {
+        const clean = String(base || 'Hero').trim().slice(0, 26) || 'Hero';
+        const taken = async name => {
+            if (!this.ready || !this.client) return false;
+            try {
+                const { data, error } = await this.client.rpc('hero_name_available', { desired_name: name });
+                if (error) return false;
+                return data === false;
+            } catch (error) { return false; }
+        };
+        if (!(await taken(clean))) return clean;
+        for (let n = 2; n < 60; n++) {
+            const candidate = `${clean} ${n}`;
+            if (!(await taken(candidate))) return candidate;
+        }
+        return `${clean} ${Date.now().toString(36).slice(-4)}`;
     },
 
     // Last-resort path when the cloud cannot be reached after Google sign-in:
@@ -1146,6 +1187,51 @@ const OnlineSystem = {
      * a session that is played for hours without ever hiding. There is no save
      * button anywhere, and nothing here ever asks the player to press one.
      */
+    /**
+     * Offer a password once to an account that has none.
+     *
+     * A Google account does not need one to play, so this is an offer, never a
+     * wall: Create password and Later are equal choices, and Later is remembered
+     * for this account so the question is asked once and not on every sign-in.
+     */
+    maybeOfferPassword() {
+        if (!this.linked || !this.user) return false;
+        const panel = document.getElementById('password-offer');
+        if (!panel) return false;
+        const seenKey = `black_sword_password_offered_${this.user.id}`;
+        let seen = false;
+        try { seen = localStorage.getItem(seenKey) === 'true'; } catch { /* private mode */ }
+        if (seen || this.profile?.has_pin) return false;
+        const status = document.getElementById('password-offer-status');
+        const close = () => { panel.classList.add('hidden'); };
+        const remember = () => { try { localStorage.setItem(seenKey, 'true'); } catch { /* fine */ } };
+        if (status) status.textContent = 'Choose Create password to set one now, or Later to be asked another day.';
+        panel.classList.remove('hidden');
+        const input = document.getElementById('password-offer-input');
+        try { input?.focus(); } catch { /* the panel is still usable */ }
+        const save = document.getElementById('password-offer-save');
+        const later = document.getElementById('password-offer-later');
+        if (save) save.onclick = async () => {
+            const pin = String(input?.value || '').trim();
+            if (!/^\d{6}$/.test(pin)) { if (status) status.textContent = 'A password is exactly six digits. Type six digits, or choose Later.'; try { input?.focus(); } catch { /* keyboard unavailable */ } return; }
+            save.disabled = true;
+            try {
+                const { error } = await this.client.rpc('set_player_recovery_pin', { new_pin: pin, current_save: window.Game?.getCloudData?.() || {} });
+                if (error) { if (status) status.textContent = `The password could not be saved: ${error.message}. Try again, or choose Later.`; save.disabled = false; return; }
+                this.profile = { ...(this.profile || {}), has_pin: true };
+                remember();
+                if (input) input.value = '';
+                close();
+                window.Game?.addNarrative?.('Password created. You can sign in with your Player ID and this password on any phone.', 'treasure');
+            } catch (error) {
+                if (status) status.textContent = 'The password could not be saved on this connection. Try again, or choose Later.';
+                save.disabled = false;
+            }
+        };
+        if (later) later.onclick = () => { remember(); close(); window.Game?.addNarrative?.('No password needed. You can create one any time in Settings.', 'system'); };
+        return true;
+    },
+
     installAutoSave() {
         if (this._autoSaveInstalled) return;
         this._autoSaveInstalled = true;
@@ -1675,10 +1761,12 @@ const OnlineSystem = {
         // Copy Player ID button — hide after login
         const copyIdBtn = document.getElementById('btn-copy-player-id');
         if (copyIdBtn) copyIdBtn.hidden = Boolean(this.linked);
-        // The PIN belongs to guests only. Hide the dedicated PIN box, never its
-        // parent card: hiding the card used to hide the whole settings page.
+        // A password belongs to an account, never to a guest: a guest hero has
+        // no Player ID to sign back in with, so offering a password there only
+        // promised something the game could not keep. Never hide the parent
+        // card, only this box.
         const pinBoxAfter = document.getElementById('settings-pin-box');
-        if (pinBoxAfter) { pinBoxAfter.hidden = Boolean(this.linked); pinBoxAfter.classList.toggle('hidden', Boolean(this.linked)); }
+        if (pinBoxAfter) { pinBoxAfter.hidden = !this.linked; pinBoxAfter.classList.toggle('hidden', !this.linked); }
         // A guest has nothing to sign out of, so the button only exists while a
         // Google account is really linked.
         const signOut = document.getElementById('btn-account-signout');
@@ -1688,8 +1776,8 @@ const OnlineSystem = {
         }
         const pinBox = document.getElementById('settings-pin-box');
         if (pinBox) {
-            pinBox.hidden = Boolean(this.linked);
-            pinBox.classList.toggle('hidden', Boolean(this.linked));
+            pinBox.hidden = !this.linked;
+            pinBox.classList.toggle('hidden', !this.linked);
         }
         const autosave = document.getElementById('settings-autosave-note');
         if (autosave) autosave.textContent = this.linked

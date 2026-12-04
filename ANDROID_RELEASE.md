@@ -97,6 +97,14 @@ Google will not run its account chooser inside a wrapped web view, so the page's
 own button cannot work there. Two routes exist, and the first one is what the
 button uses.
 
+**The account chooser inside the app comes first (7.84.0).** The button the
+player taps is Android's own account sheet, drawn by the app: it needs no
+browser, it cannot leave anyone on "waiting for Google", and it signs the player
+in in a couple of seconds. **Sign in with Chrome instead** sits below it for the
+browser's account list, and if Android cannot offer an account (the build is not
+registered for it yet) that button is chosen automatically. The route below is
+what that second button does.
+
 **Chrome, and back again (7.83.0).** Tapping **Continue with Google** opens
 `auth-bridge.html` from the published site as an ordinary Chrome tab
 (`BrowserAuthPlugin`). The player picks their account in the familiar chooser,

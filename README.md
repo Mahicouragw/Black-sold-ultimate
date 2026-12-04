@@ -4,6 +4,40 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## One account, one hero, and gestures that reach the buttons (7.84.0)
+
+Signing in with Google used to make a hero even when the account already had
+one, and each device made its own copy, so one account ended up holding the same
+hero at several locations. Three separate faults caused it, and all three are
+fixed:
+
+1. The welcome flow created a hero without checking the account's roster. A hero
+   is now made only for an account that has none; when the device still holds
+   the account's hero, that hero is restored and saved instead of copied.
+2. The name for a new hero was taken as it came from Google. It is now checked
+   first, and a name another player holds becomes "Name 2", "Name 3" and so on,
+   so two players can never share a name in this world.
+3. Nothing at the database stopped duplicates. A trigger on `game_saves`
+   (`server/sql/bsu_007_roster_integrity.sql`) keeps one hero per name, choosing
+   the copy at the highest level, then the most experience, then the most
+   recently saved one, and registers the surviving name so no other account can
+   take it. It also points `activeHeroId` back at a hero that really exists. The
+   file ships `bsu_social.tidy_all_rosters()` for a one-off repair pass over
+   every save, and the repair was run on the live project with a full backup.
+
+Gestures in a panel were read-only: a swipe read the panel out loud and there was
+no way to press any of its buttons. In a panel, swiping down or up now moves
+through the controls one at a time, double tap presses the one being read, and
+swipe left closes the panel. Pressing a panel button no longer replaces the panel
+with the game controls list. Turning at 45 degrees turns 45 degrees again
+(it turned halfway round before). The social hub now opens the inventory and a
+Game actions list with settings, narrator settings, spells and healing, posture,
+quests, trade, notifications, voice commands and the running festival.
+
+A password belongs to an account: a guest is never shown a password box, and a
+Google account that has none is offered one once, with **Later** beside it, which
+is remembered. `get_my_profile` reports `has_pin` so the offer is made once.
+
 ## Sign-in that actually reaches Chrome (7.83.1)
 
 7.83.0 handed Google sign-in to Chrome, but inside the app the panel still
