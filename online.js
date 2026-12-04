@@ -862,6 +862,7 @@ const OnlineSystem = {
                 const saved = window.Game.getRoster();
                 this.saveGame(saved).catch(()=>{});
                 this.updateHeroEntryPoints?.(true);
+                this.maybeOfferPassword();
             }
         }
     },

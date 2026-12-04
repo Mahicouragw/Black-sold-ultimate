@@ -180,3 +180,27 @@ test('game actions reaches settings, narrator settings, spells and the season', 
     UI.menu.choices.find(c => c.label === 'Narrator settings').run();
     assert.match(UI.menu.title, /Narrator|settings/i, 'the narrator panel really opens');
 });
+
+// ── 5. The device holds one hero per name too ──────────────────────────────
+test('Manage Heroes never lists the same name twice', async t => {
+    const { G } = await ready(t);
+    const roster = G.getRoster();
+    const id = roster.activeHeroId;
+    roster.heroes.guest_abc_x_copy = { ...roster.heroes[id], player: { ...roster.heroes[id].player, level: 1, xp: 0 }, savedAt: 1 };
+    roster.heroes.guest_abc_y_copy = { ...roster.heroes[id], player: { ...roster.heroes[id].player, name: ' walker ', level: 2, xp: 0 }, savedAt: 2 };
+    const tidied = G.storeRoster(roster);
+    const names = Object.values(tidied.heroes).map(hero => String(hero.player.name).trim().toLowerCase());
+    assert.equal(names.length, new Set(names).size, 'one slot per name');
+    assert.equal(names.length, 1, 'the two copies were the same hero');
+    assert.equal(Object.values(tidied.heroes)[0].player.level, 2, 'the furthest copy is kept, whatever the name is typed like');
+    assert.equal(tidied.activeHeroId, Object.keys(tidied.heroes)[0], 'and it stays the active hero');
+});
+
+test('heroes with different names are all kept', async t => {
+    const { G } = await ready(t);
+    const roster = G.getRoster();
+    const id = roster.activeHeroId;
+    roster.heroes.second = { ...roster.heroes[id], player: { ...roster.heroes[id].player, name: 'Rowan' } };
+    const tidied = G.storeRoster(roster);
+    assert.equal(Object.keys(tidied.heroes).length, 2, 'two different heroes stay two heroes');
+});

@@ -400,7 +400,47 @@ const Game = {
         return roster;
     },
 
+    /**
+     * One hero per name, also on this device.
+     *
+     * The server does the same thing for the cloud save (bsu_007), but a device
+     * that was signed in on several phones can hold the same name in several
+     * slots itself, and Manage Heroes lists whatever is here. The copy furthest
+     * along wins: highest level, then most experience, then most recently saved.
+     * Unnamed heroes are never merged, and nothing else is touched.
+     */
+    tidyRoster(roster) {
+        const source = roster?.heroes;
+        if (!source || typeof source !== 'object') return roster;
+        const key = hero => String(hero?.player?.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const rank = hero => [
+            Number(hero?.player?.level) || 0,
+            Number(hero?.player?.xp) || 0,
+            Number(hero?.savedAt) || 0
+        ].join(':');
+        const best = new Map();
+        const heroes = {};
+        for (const [id, hero] of Object.entries(source)) {
+            if (!hero || typeof hero !== 'object') continue;
+            const name = key(hero);
+            if (!name) { heroes[id] = hero; continue; }
+            const held = best.get(name);
+            if (!held) { best.set(name, id); heroes[id] = hero; continue; }
+            // Compare the two copies field by field, so a higher level always
+            // wins even when the other copy was saved later.
+            const a = rank(hero).split(':').map(Number);
+            const b = rank(heroes[held]).split(':').map(Number);
+            const better = a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])));
+            if (better) { delete heroes[held]; best.set(name, id); heroes[id] = hero; }
+        }
+        const activeHeroId = heroes[roster.activeHeroId]
+            ? roster.activeHeroId
+            : (roster.activeHeroId ? Object.keys(heroes)[0] || null : null);
+        return { ...roster, heroes, activeHeroId };
+    },
+
     storeRoster(roster, { touch = true } = {}) {
+        roster = this.tidyRoster(roster);
         const stored = {
             ...roster,
             version: 2,

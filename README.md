@@ -4,6 +4,16 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## Duplicates also leave the device (7.84.1)
+
+The cloud roster is repaired by the trigger, but a phone that had signed in on
+several devices still held the copies in its own roster, and Manage Heroes lists
+what is on the phone. `Game.tidyRoster` now applies the same rule before every
+write: one slot per name, keeping the copy with the highest level, then the most
+experience, then the most recent save, and pointing `activeHeroId` at a hero
+that exists. A new account is offered its password straight after its first hero
+is made, not only on the next sign-in.
+
 ## One account, one hero, and gestures that reach the buttons (7.84.0)
 
 Signing in with Google used to make a hero even when the account already had
