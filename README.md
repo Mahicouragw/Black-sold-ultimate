@@ -4,6 +4,44 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## The Google round trip, hop by hop (7.85.0)
+
+The owner's report was always the same: the account chooser opens, an account is
+chosen, and the game does not come back or comes back signed out. Two faults in
+the shipped code produced exactly that, and both were found by running the real
+scripts in order rather than by guessing:
+
+1. **The main button ran the popup Google refuses.** `native-app-v780.js` saved
+   the page's popup function under `__inAppGoogleSignIn`, the name meant for
+   Android's account sheet, and `browser-auth-v783.js` then took that saved
+   function and made it the main button. So in the installed app the first
+   button was a Google popup inside a wrapped web view, which Google blocks
+   outright. The routes are now separate names, and a test asserts which
+   function each button reaches.
+2. **The cold-start answer was read from the window and then dropped.** The code
+   that collects an answer that arrived while the game was closed waited on
+   `this.client`; in a classic script `this` is `window`, `window.client` is
+   `undefined`, so the wait always ran its full twenty seconds and threw the
+   answer away. It now reads the account object, keeps the answer until it has
+   really been used, and retries when the app comes back to the front.
+
+Around those two, the whole trip is now explicit: the answer is read from the
+link whether it arrives as a query or a fragment, an authorization code is
+reported instead of being treated as nothing, a repeated link is never exchanged
+twice, a return without signing in does not end the wait with a failure, and the
+app shell writes the answer to disk so a killed game process cannot lose it. The
+sign-in page in Chrome always shows **Open the game** and hands over a freshly
+minted token.
+
+Android's own account chooser is still offered as the second button, and it now
+says what is wrong when it cannot be used: this repository's release key is
+signed with SHA-1 `8E:BA:…:1E:72`, while the committed
+`android/app/google-services.json` carries `b84bcbaf…`, so Google answers
+`DEVELOPER_ERROR` for every release build until that fingerprint is registered
+in the owner's Firebase project. Settings shows the build's own certificate, the
+message names the package and SHA-1, and the app falls through to Chrome by
+itself. `ANDROID_RELEASE.md` lists the exact steps and what each symptom means.
+
 ## Duplicates also leave the device (7.84.1)
 
 The cloud roster is repaired by the trigger, but a phone that had signed in on

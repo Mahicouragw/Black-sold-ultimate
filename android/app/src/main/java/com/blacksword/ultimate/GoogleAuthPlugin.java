@@ -1,6 +1,10 @@
 package com.blacksword.ultimate;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
+import android.os.Build;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -64,6 +68,55 @@ public class GoogleAuthPlugin extends Plugin {
                 if (pending != null) pending.reject("Google sign-in could not open on this device");
             }
         });
+    }
+
+    /**
+     * This build's own identity: package name and the fingerprints of the
+     * certificate that signed the installed APK.
+     *
+     * <p>Google decides whether a build may use the account sheet by comparing
+     * exactly these values with the Android app registered in the owner's Firebase
+     * project. When they differ the answer is DEVELOPER_ERROR (10) and the player
+     * only ever sees "not registered". Handing the values to the page turns a
+     * wordless failure into something the owner can check against the console, and
+     * it is the number a support message needs.
+     */
+    @PluginMethod
+    public void info(PluginCall call) {
+        JSObject answer = new JSObject();
+        answer.put("packageName", getContext().getPackageName());
+        String sha1 = signingFingerprint("SHA-1");
+        String sha256 = signingFingerprint("SHA-256");
+        if (sha1 != null) answer.put("sha1", sha1);
+        if (sha256 != null) answer.put("sha256", sha256);
+        call.resolve(answer);
+    }
+
+    /** The certificate digest of the APK this code is running inside. */
+    private String signingFingerprint(String algorithm) {
+        try {
+            PackageManager manager = getContext().getPackageManager();
+            String pkg = getContext().getPackageName();
+            Signature[] signatures;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                SigningInfo info = manager.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                if (info == null) return null;
+                signatures = info.hasMultipleSigners() ? info.getApkContentsSigners() : info.getSigningCertificateHistory();
+            } else {
+                signatures = manager.getPackageInfo(pkg, PackageManager.GET_SIGNATURES).signatures;
+            }
+            if (signatures == null || signatures.length == 0) return null;
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance(algorithm);
+            byte[] hash = digest.digest(signatures[0].toByteArray());
+            StringBuilder text = new StringBuilder();
+            for (byte value : hash) {
+                if (text.length() > 0) text.append(':');
+                text.append(String.format("%02X", value & 0xFF));
+            }
+            return text.toString();
+        } catch (Exception error) {
+            return null;
+        }
     }
 
     @PluginMethod

@@ -97,13 +97,67 @@ Google will not run its account chooser inside a wrapped web view, so the page's
 own button cannot work there. Two routes exist, and the first one is what the
 button uses.
 
-**The account chooser inside the app comes first (7.84.0).** The button the
-player taps is Android's own account sheet, drawn by the app: it needs no
-browser, it cannot leave anyone on "waiting for Google", and it signs the player
-in in a couple of seconds. **Sign in with Chrome instead** sits below it for the
-browser's account list, and if Android cannot offer an account (the build is not
-registered for it yet) that button is chosen automatically. The route below is
-what that second button does.
+**Chrome is the button, and it is the only route that depends on nothing
+(7.85.0).** Tapping **Continue with Google** opens the sign-in page in the
+phone's browser; the player chooses an account there and comes back signed in.
+No signing certificate has to be registered for this to work, so it works on
+every build. *Use the account chooser inside the app* is offered underneath, for
+a player who would rather not leave the game, and it is only ever the
+alternative — see the registration note below for why.
+
+Two faults made the button fail before this release, both found by reading the
+code against the phone's behaviour rather than by guessing:
+
+1. **The main button ran the browser popup inside the app's web view.** The app
+   shell saved the page's popup function under the name meant for Android's
+   account sheet, and the Chrome module then promoted that saved function to the
+   main button. Google refuses to draw its chooser inside a wrapped web view, so
+   the first button could only fail — on every build, signed or not. The two
+   routes are now separate names, and `tests/google-roundtrip-v785.test.mjs`
+   asserts which function each button reaches.
+2. **The answer from Chrome was read from the wrong object.** The cold-start
+   path waited on `this.client`, which in a classic script is `window.client` and
+   therefore always empty, so it waited its full twenty seconds and then threw
+   the answer away. That is "the game does not come back". The answer is now read
+   from the account object, kept until it has really been used, and written to
+   disk by the app shell so a killed game process cannot lose it.
+
+**The account sheet needs a fingerprint that this repository does not have.** An
+installed build may only use Android's account sheet if Google knows the exact
+package name and the SHA-1 of the certificate that signed it. The committed
+`android/app/google-services.json` carries
+
+```
+certificate_hash (in the file) : b84bcbaf589d654d4da2fb260b20a750d30a295d
+this repository's release key   : 8ebad51a4ddbd5172518e97339d636580c5c1e72
+```
+
+They are different. That is a registration which has not been made yet in the
+owner's Firebase project, not a bug in the app: with it unregistered, every
+release build answers `DEVELOPER_ERROR` (10) the moment the sheet is asked for.
+The app now says exactly that, with the package name and SHA-1 of the build in
+the message and in **Settings → Build certificate**, and falls through to Chrome
+by itself.
+
+To switch the sheet on (owner, in the browser, once):
+
+1. Firebase console → **Project settings → General → Your apps → Android**
+   (`com.blacksword.ultimate`) → **Add fingerprint**:
+   - SHA-1 `8E:BA:D5:1A:4D:DB:D5:17:25:18:E9:73:39:D6:36:58:0C:5C:1E:72`
+   - SHA-256 `A5:D5:11:2A:E7:C6:C5:78:46:F7:4C:34:FC:E2:F8:99:3A:3E:1C:BB:0F:7C:CC:C5:5F:8D:A2:31:BE:33:03:B6`
+2. Download `google-services.json` again and replace
+   `android/app/google-services.json`.
+3. Check Google Cloud console → **APIs & Services → Credentials** for an
+   **Android** OAuth client with that package name and SHA-1. Firebase normally
+   creates it; if the list lags, create it by hand there.
+4. **Authentication → Sign-in method → Google** must be enabled (disable and
+   enable it again if it already looks enabled — Firebase's own troubleshooting
+   advice).
+5. Clear **Google Play services** cache on the phone if the error survives a
+   fresh install; Play services caches the old client configuration.
+
+Until step 2 is done, the released APK's primary route stays Chrome, which needs
+none of this.
 
 **Chrome, and back again (7.83.0).** Tapping **Continue with Google** opens
 `auth-bridge.html` from the published site as an ordinary Chrome tab
@@ -128,25 +182,20 @@ What has to be true for this route:
    phone. A custom scheme can be claimed by another app in principle; the token is
    short lived and is accepted only through Firebase.
 
-**Inside the app (the fallback).** A phone with no browser, or a page in Chrome
-that never returns, still has Google's own account sheet inside the app, wired to
-`GoogleAuthPlugin`. It is offered as the second button in the same panel:
-*Use the account chooser inside the app*.
+**The Web client ID** is already filled in (`backend-config.js` →
+`nativeGoogleClientId`, the `client_type: 3` entry of `google-services.json`), so
+step 1–3 of the list above is only about the Android client and its fingerprint.
 
-To switch it on, in the owner's Firebase project
-(`black-sword-ultimate-43c4d`):
+## 5a. What each symptom means
 
-1. **Project settings → Your apps → Add app → Android**
-   - package name: `com.blacksword.ultimate`
-   - SHA-1: `8E:BA:D5:1A:4D:DB:D5:17:25:18:E9:73:39:D6:36:58:0C:5C:1E:72`
-     (this is the committed key; if the key is rotated, register the new SHA-1
-     as well and keep the old one until everyone has updated)
-2. **Authentication → Sign-in method → Google**: copy the **Web client ID**.
-3. Paste it into `backend-config.js` as `nativeGoogleClientId`.
-
-The Web client ID is filled in (`backend-config.js`), and the build carries its
-Firebase configuration in `android/app/google-services.json`, committed with the
-app so CI uses it too.
+| What the player sees | What it is |
+| --- | --- |
+| The Google button does nothing at all | Chrome is hidden from the app: the manifest's `queries` block is missing (it is present in this build). |
+| Chrome opens, the account is chosen, the game comes back signed out | The answer was lost. Fixed in 7.85.0: it is now read from the account object, kept until used, and written to disk. |
+| Chrome stays on a page that does not move | Chrome refused a jump to an app link that no tap started. The page now always shows **Open the game**, and the sign-in is completed by that tap. |
+| "This build is not registered with Google yet (… SHA-1 …)" | The account sheet was asked for and Google does not know this certificate. The message carries the exact package and SHA-1; register them as above, or use Chrome. |
+| `auth/unauthorized-domain` on the page in Chrome | `mahicouragw.github.io` is not in Firebase **Authentication → Settings → Authorized domains**. |
+| The game returns, then says the browser brought the wrong kind of answer | The link carried an authorization code instead of a token. Chrome route again, or the account chooser. |
 
 The file carries both clients: the Web client (`client_type: 3`) and the
 **Android** client for this package (`client_type: 1`), whose certificate hash is

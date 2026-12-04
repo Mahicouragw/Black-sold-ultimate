@@ -1,6 +1,8 @@
 package com.blacksword.ultimate;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 
 import com.getcapacitor.JSObject;
@@ -28,10 +30,54 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class BrowserAuthPlugin extends Plugin {
 
     private static final String SCHEME = "blacksword";
+    /** Where the answer is kept so a killed game process does not lose it. */
+    private static final String STORE = "blacksword_browser_auth";
     /** The last answer, kept until the page has taken it. */
     private JSObject pending;
     /** The last link handed to the page, so a resume does not repeat it. */
     private String lastDelivered;
+
+    private SharedPreferences store() {
+        return getContext().getSharedPreferences(STORE, Context.MODE_PRIVATE);
+    }
+
+    /**
+     * Remember the answer on disk as well as in memory.
+     *
+     * <p>Android may kill the game while Chrome is in front — a long account
+     * chooser, a low-memory phone, a player who answers a call. The link then
+     * arrives at a freshly started app that has no memory of the request, and the
+     * answer used to be lost with it: the player came back to a game that was
+     * still signed out and said nothing. Written down here, the answer is found
+     * again by {@link #getPending} on the next start.
+     */
+    private void remember(JSObject payload, String link) {
+        pending = payload;
+        lastDelivered = link;
+        try {
+            store().edit()
+                .putString("payload", payload == null ? null : payload.toString())
+                .putString("link", link)
+                .apply();
+        } catch (Exception error) {
+            // Storage refused: the answer is still in memory for this run.
+        }
+    }
+
+    /** The answer kept on disk, if the page has not taken it yet. */
+    private void loadRemembered() {
+        if (pending != null) return;
+        try {
+            SharedPreferences prefs = store();
+            String link = prefs.getString("link", null);
+            String saved = prefs.getString("payload", null);
+            if (link == null || saved == null) return;
+            lastDelivered = link;
+            pending = new JSObject(saved);
+        } catch (Exception error) {
+            pending = null;
+        }
+    }
     /** Browsers to try, in the order a player expects to find their Google account. */
     private static final String[] BROWSERS = {"com.android.chrome", "com.chrome.beta", "org.chromium.chrome"};
 
@@ -105,22 +151,53 @@ public class BrowserAuthPlugin extends Plugin {
         if (data == null || !SCHEME.equalsIgnoreCase(String.valueOf(data.getScheme()))) return;
         if (!"auth-callback".equalsIgnoreCase(String.valueOf(data.getHost()))) return;
         // Android offers the launch intent again on every resume. One answer is
-        // handed over once, not once per resume.
+        // handed over once, not once per resume — and that is remembered across
+        // a restart too, so a relaunch cannot exchange the same answer twice.
         if (data.toString().equals(lastDelivered)) return;
-        lastDelivered = data.toString();
         JSObject payload = new JSObject();
         payload.put("url", data.toString());
-        String token = data.getQueryParameter("id_token");
+        // The answer may arrive as a query (?id_token=…) or a fragment
+        // (#id_token=…). A fragment is not a query parameter to Android, and
+        // reading only the query silently produced an answer with no token in it,
+        // which the page could only treat as "still waiting for Google".
+        String token = firstNonNull(data.getQueryParameter("id_token"), fragmentParameter(data, "id_token"));
         if (token != null && !token.isEmpty()) payload.put("idToken", token);
-        String error = data.getQueryParameter("error");
+        String error = firstNonNull(data.getQueryParameter("error"), fragmentParameter(data, "error"));
         if (error != null && !error.isEmpty()) payload.put("error", error);
-        pending = payload;
+        // A provider that answers with an authorization code is a different flow;
+        // say so instead of pretending nothing arrived.
+        String code = firstNonNull(data.getQueryParameter("code"), fragmentParameter(data, "code"));
+        if (code != null && !code.isEmpty() && token == null) payload.put("code", code);
+        remember(payload, data.toString());
         notifyListeners("authCallback", payload);
+    }
+
+    private static String firstNonNull(String first, String second) {
+        return first != null && !first.isEmpty() ? first : second;
+    }
+
+    /** Read a value that came after the # in the link, as browsers send tokens. */
+    private static String fragmentParameter(Uri data, String name) {
+        String fragment = data.getFragment();
+        if (fragment == null || fragment.isEmpty()) return null;
+        for (String pair : fragment.split("&")) {
+            int split = pair.indexOf('=');
+            String key = split < 0 ? pair : pair.substring(0, split);
+            if (!name.equals(key)) continue;
+            String value = split < 0 ? "" : pair.substring(split + 1);
+            try {
+                return Uri.decode(value);
+            } catch (Exception error) {
+                return value;
+            }
+        }
+        return null;
     }
 
     /** The answer to a sign-in that arrived before the game page was listening. */
     @PluginMethod
     public void getPending(PluginCall call) {
+        loadRemembered();
         JSObject answer = pending == null ? new JSObject() : pending;
         call.resolve(answer);
     }
@@ -128,6 +205,11 @@ public class BrowserAuthPlugin extends Plugin {
     @PluginMethod
     public void clearPending(PluginCall call) {
         pending = null;
+        try {
+            store().edit().remove("payload").apply();
+        } catch (Exception error) {
+            // Nothing stored: nothing to clear.
+        }
         call.resolve();
     }
 }

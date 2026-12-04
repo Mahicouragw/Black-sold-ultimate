@@ -34,13 +34,27 @@
     // ── The answer from Chrome ────────────────────────────────────────────────
     let deliver = null;
     Promise.resolve(plugin.addListener?.('authCallback', payload => {
-        if (deliver) deliver(payload || {});
+        const answer = payload || {};
+        // The page in Chrome always shows a "Open the game" link, so a player can
+        // come back without signing in. That arrival carries nothing but its own
+        // address: it is not an answer, and it must not end the wait with a
+        // failure the player did not cause.
+        const carriesAnswer = Boolean(answer.idToken || answer.error || answer.code);
+        if (!carriesAnswer) return;
+        if (deliver) deliver(answer);
     })).catch(() => { /* no listener channel: getPending below still works */ });
 
     function nextCallback(timeoutMs = 180000) {
         return new Promise((resolve, reject) => {
             const timer = window.setTimeout(() => {
                 deliver = null;
+                // Nothing came back. Offer the route that stays inside the game,
+                // rather than a sentence and a dead end.
+                if (typeof window.OnlineSystem?.__inAppGoogleSignIn === 'function') {
+                    const status = statusLine();
+                    if (status) status.textContent = 'The browser did not come back. Opening the account chooser inside the app…';
+                    try { window.OnlineSystem.__inAppGoogleSignIn(false); } catch (error) { /* the message stays */ }
+                }
                 reject(new Error('Sign-in did not return from the browser. Try again, or use the account chooser inside the app.'));
             }, timeoutMs);
             deliver = payload => {
@@ -52,12 +66,26 @@
     }
 
     /** Hand a token to Firebase and finish the welcome flow exactly as the popup does. */
+    /** Answers already handed to Firebase, so a repeated link cannot sign in twice. */
+    const exchanged = new Set();
+
     async function finish(payload, online) {
         if (payload?.error) {
             throw new Error(payload.error === 'cancelled' ? 'Google sign-in was cancelled' : String(payload.error));
         }
         const token = String(payload?.idToken || '').trim();
-        if (!token) throw new Error('Google did not return a sign-in token');
+        if (!token) {
+            // An authorization code is a different kind of answer: this page has no
+            // verifier to exchange it with, and pretending nothing arrived leaves
+            // the player on a screen that says "waiting for Google" for ever.
+            throw new Error(payload?.code
+                ? 'The browser returned an authorization code instead of a sign-in token. Use Sign in with Chrome again, or the account chooser inside the app.'
+                : 'Google did not return a sign-in token');
+        }
+        // One answer, one sign-in. Android can hand the same link over again after
+        // a restart; exchanging it twice would be a second, needless call.
+        if (exchanged.has(token)) return true;
+        exchanged.add(token);
         const { data, error } = await online.client.auth.signInWithGoogleIdToken(token);
         if (error) throw error;
         if (!data?.session) throw new Error('Google did not return a session');
@@ -81,9 +109,11 @@
         if (status) {
             status.textContent = /cancel/i.test(message)
                 ? 'Google sign-in was cancelled. Your guest heroes are safe.'
-                : /did not return|did not come back/i.test(message)
-                    ? 'The browser did not come back to the game. Tap Continue with Google again, or use the account chooser inside the app.'
-                    : 'Google sign-in could not finish. Your guest heroes are safe — try again, or play as a guest.';
+                : /authorization code/i.test(message)
+                    ? 'The browser brought back the wrong kind of answer, so the game could not sign you in. Tap Continue with Google again; if it repeats, use the account chooser inside the app.'
+                    : /did not return|did not come back/i.test(message)
+                        ? 'The browser did not come back to the game. Tap Continue with Google again, or use the account chooser inside the app.'
+                        : 'Google sign-in could not finish. Your guest heroes are safe — try again, or play as a guest.';
         }
         online.clearGoogleFlow?.();
         console.warn('Google sign-in through Chrome did not finish:', message);
@@ -129,8 +159,11 @@
     function wire(online) {
         if (!online || online.__chromeGoogle) return;
         online.__chromeGoogle = true;
-        const sheet = online.__inAppGoogleSignIn || online.startGoogleRedirect;
-        online.__inAppGoogleSignIn = online.__inAppGoogleSignIn || sheet;
+        // The account sheet Android draws inside the app, if this build has one.
+        // It is only ever the alternative: it needs this build's signing
+        // certificate registered with the owner's Google project, while the
+        // browser route needs nothing from the phone at all.
+        const sheet = online.__inAppGoogleSignIn || null;
 
         /** Open the sign-in page in Chrome. Returns true when the player is in. */
         online.__chromeGoogleSignIn = async function chromeGoogleSignIn(merge) {
@@ -160,24 +193,45 @@
             }
         };
 
-        // The game's main button keeps the route that always works here: the
-        // account chooser Android draws inside the app. Nothing waits on a
-        // browser, so the player is never left on "waiting for Google".
-        if (typeof sheet === 'function') online.startGoogleRedirect = sheet;
+        // The main button reaches the game the one way that depends on nothing
+        // the phone has to be told about this build.
+        online.startGoogleRedirect = online.__chromeGoogleSignIn;
+
 
         // A link that arrived before this page was ready (the app was closed, the
         // player tapped the link in Chrome, Android started the game): the plugin
-        // keeps it until the game asks for it.
-        Promise.resolve(plugin.getPending?.()).then(async pending => {
-            if (!pending?.idToken && !pending?.error) return;
-            await plugin.clearPending?.().catch?.(() => {});
+        // keeps it, on disk if the game process was killed, until the game asks.
+        //
+        // This used to look at `this.client` instead of the account object that was
+        // handed in. In a classic script `this` is the window, `window.client` is
+        // undefined, so the wait always ran its full twenty seconds and then threw
+        // the answer away: the player came back from Chrome to a game that was
+        // still signed out. The answer is now kept until it has really been used.
+        const collectPending = async () => {
+            let pending = null;
+            try { pending = await plugin.getPending?.(); } catch (error) { pending = null; }
+            if (!pending || (!pending.idToken && !pending.error && !pending.code)) return false;
+            // Wait for the online client the answer has to be given to.
             const start = Date.now();
-            while (!this.client && Date.now() - start < 20000) {
+            while (!online.client && Date.now() - start < 30000) {
                 await new Promise(done => window.setTimeout(done, 400));
             }
-            if (!this.client) return;
-            try { await finish(pending, this); } catch (error) { explain(error, this); }
-        }).catch(() => { /* nothing waiting */ });
+            if (!online.client) return false;
+            try {
+                await finish(pending, online);
+            } catch (error) {
+                explain(error, online);
+            }
+            // Cleared only after the attempt, so a failure can be retried with the
+            // same link instead of losing it.
+            try { await plugin.clearPending?.(); } catch (error) { /* kept for next start */ }
+            return true;
+        };
+        collectPending().catch(() => { /* nothing waiting */ });
+        // Coming back to the game is the moment the answer, if any, is there.
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !deliver) collectPending().catch(() => {});
+        });
     }
 
     function boot() {
