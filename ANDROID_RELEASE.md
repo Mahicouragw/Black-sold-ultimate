@@ -133,11 +133,17 @@ this repository's release key   : 8ebad51a4ddbd5172518e97339d636580c5c1e72
 ```
 
 They are different. That is a registration which has not been made yet in the
-owner's Firebase project, not a bug in the app: with it unregistered, every
-release build answers `DEVELOPER_ERROR` (10) the moment the sheet is asked for.
-The app now says exactly that, with the package name and SHA-1 of the build in
-the message and in **Settings → Build certificate**, and falls through to Chrome
-by itself.
+owner's Firebase project, not a bug in the app: while this build's certificate is
+not registered with Google, every release build answers `DEVELOPER_ERROR` (10)
+the moment the sheet is asked for.
+The app now says exactly that in a sentence a player can act on — *"Google
+sign-in is not ready on this phone yet. Tap Continue with Google to sign in
+through your browser…"* — and falls through to Chrome by itself. The package name
+and SHA-1 of the build are written to the app's own log (`chrome://inspect` or
+`adb logcat`, tag `Capacitor/Console`, line *"This build: … signed with …"`)
+for the support conversation; since 7.86.0 they are no longer printed in
+Settings, because a certificate fingerprint is not something a player should
+meet.
 
 To switch the sheet on (owner, in the browser, once):
 
@@ -193,7 +199,7 @@ step 1–3 of the list above is only about the Android client and its fingerprin
 | The Google button does nothing at all | Chrome is hidden from the app: the manifest's `queries` block is missing (it is present in this build). |
 | Chrome opens, the account is chosen, the game comes back signed out | The answer was lost. Fixed in 7.85.0: it is now read from the account object, kept until used, and written to disk. |
 | Chrome stays on a page that does not move | Chrome refused a jump to an app link that no tap started. The page now always shows **Open the game**, and the sign-in is completed by that tap. |
-| "This build is not registered with Google yet (… SHA-1 …)" | The account sheet was asked for and Google does not know this certificate. The message carries the exact package and SHA-1; register them as above, or use Chrome. |
+| "Google sign-in is not ready on this phone yet" | The account sheet was asked for and Google does not know this certificate. The exact package and SHA-1 are in the app log (see above); register them as above, or use Chrome. |
 | `auth/unauthorized-domain` on the page in Chrome | `mahicouragw.github.io` is not in Firebase **Authentication → Settings → Authorized domains**. |
 | The game returns, then says the browser brought the wrong kind of answer | The link carried an authorization code instead of a token. Chrome route again, or the account chooser. |
 

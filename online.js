@@ -157,22 +157,24 @@ const OnlineSystem = {
             let slowTimer;
             try {
                 // Never wait forever on "Connecting…": after 15 seconds play from the device.
-                await Promise.race([this.loadProfile(), new Promise((_, reject) => { slowTimer = setTimeout(() => reject(new Error('The online database did not answer in time.')), 15000); })]);
+                await Promise.race([this.loadProfile(), new Promise((_, reject) => { slowTimer = setTimeout(() => reject(new Error('The game\'s records did not answer in time.')), 15000); })]);
                 clearTimeout(slowTimer);
             }
             catch (profileError) {
                 clearTimeout(slowTimer);
-                console.error('Online database is not reachable:', profileError);
+                console.error('Online records are not reachable:', profileError);
                 this.ensureLocalCode();
                 this.status = this.linked ? this.pick(
-                    'Signed in with Google. The online database cannot be reached right now, so you are playing on this device.',
-                    'Google తో సైన్ ఇన్ అయ్యారు. ఆన్‌లైన్ డేటాబేస్ ఇప్పుడు అందుబాటులో లేదు, కాబట్టి మీరు ఈ పరికరంలో ఆడుతున్నారు.',
-                    'Google से साइन इन हो गया। ऑनलाइन डेटाबेस अभी नहीं मिल रहा, इसलिए आप इसी डिवाइस पर खेल रहे हैं।') : 'Guest mode';
+                    'Signed in with Google. The game\'s records cannot be reached right now, so you are playing on this device.',
+                    'Google తో సైన్ ఇన్ అయ్యారు. ఆట రికార్డులు ఇప్పుడు అందుబాటులో లేవు, కాబట్టి మీరు ఈ పరికరంలో ఆడుతున్నారు.',
+                    'Google से साइन इन हो गया। खेल के रिकॉर्ड अभी नहीं मिल रहे, इसलिए आप इसी डिवाइस पर खेल रहे हैं।') : 'Guest mode';
                 this.updateIndicators();
                 this.registerAuthListener();
                 return;
             }
             this.ready = true;
+            // Anyone waiting on whenReady() can go now.
+            this._readySignal?.();
             this.status = this.linked ? 'Online — Google linked' : 'Online guest — link Google for social actions';
             const oauthParams = new URLSearchParams(`${location.search || ''}&${(location.hash || '').replace(/^#/, '')}`);
             const oauthError = oauthParams.get('error_description') || oauthParams.get('error_code');
@@ -240,6 +242,28 @@ const OnlineSystem = {
                 if(window.Game?.state?.player)this.saveGame(window.Game.getCloudData());
             }catch(authListenerError){console.warn('Auth listener issue:',authListenerError?.message||authListenerError);}
         });
+    },
+
+    /**
+     * A promise for the online client, resolved the moment it exists.
+     *
+     * Callers used to poll `OnlineSystem.client` in a loop with a sleep in it.
+     * That kind of loop wakes up for nobody and can outlive the caller. This waits
+     * on one signal instead, and gives up once at a deadline.
+     */
+    whenReady(timeoutMs = 30000) {
+        if (this.client) return Promise.resolve(this.client);
+        if (!this._readyWait) {
+            this._readyWait = new Promise(resolve => {
+                this._readySignal = () => {
+                    this._readySignal = null;
+                    this._readyWait = null;
+                    resolve(this.client || null);
+                };
+                window.setTimeout(() => { if (this._readySignal) this._readySignal(); }, timeoutMs);
+            });
+        }
+        return this._readyWait;
     },
 
     /** One line in the player's narration language (English, Telugu or Hindi). */
@@ -339,7 +363,7 @@ const OnlineSystem = {
         if (error && /get_my_profile|schema cache|function/i.test(error.message||'')) ({data,error}=await this.client.from('profiles').select('id,player_code,display_name,level,current_location,last_seen').eq('id',this.user.id).maybeSingle());
         if (error) throw error;
         if (!data && retry) { await new Promise(resolve=>setTimeout(resolve,500)); return this.loadProfile(false); }
-        if (!data) throw new Error('Database schema is not installed yet');
+        if (!data) throw new Error('The shared records are not set up yet');
         this.profile=data;
         if (uid && uid === this.user?.id && revision === this.networkRevision && navigator.onLine !== false) {
             this.confirmedServiceUser = uid;
@@ -577,7 +601,7 @@ const OnlineSystem = {
         // and no second app for the player to open by hand. The warning is kept
         // only for a web view that has no app behind it.
         if(this.isEmbeddedWebView()&&!this.nativeSignInAvailable()){
-            if(status)status.textContent='This page is inside another app\'s web view, and Google will not sign in there. Open https://mahicouragw.github.io/Black-sold-ultimate/ in Chrome and tap Continue with Google once — your heroes then come back here by themselves. Guest mode keeps working meanwhile.';
+            if(status)status.textContent='Google will not sign in from inside this screen. Open the game in Chrome and tap Continue with Google once — your heroes come back here by themselves. Guest mode keeps working meanwhile.';
             this.status='To link Google: open the game in Chrome once';this.updateIndicators();return;
         }
         if(isFirebase){
@@ -642,7 +666,7 @@ const OnlineSystem = {
             const target=document.getElementById('google-signin-render');if(target){target.innerHTML='';google.accounts.id.renderButton(target,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:300});}
             if(status)status.textContent=merge?'Sign in to the existing Google account; guest heroes will be merged.':'Sign in to restore the heroes linked to this Google account.';
         }catch(err){
-            if(status)status.textContent=`Google sign-in could not start in this browser (${err.message}). Open https://black-sold-ultimate.vercel.app in Chrome and try there — guest heroes are kept.`;
+            if(status)status.textContent=PlayerMessage.error(err, 'Google sign-in could not start in this browser. Open the game in Chrome and try again — guest heroes are kept.');
         }
         // Google reports origin problems asynchronously to the console, not to
         // this catch block, so surface a readable explanation for the player.
@@ -672,6 +696,8 @@ const OnlineSystem = {
                     this.user = data.session.user;
                     this.linked = true;
                     this.ready = true;
+                    // Anyone waiting on whenReady() can go now.
+                    this._readySignal?.();
                     if (switched) this.resubscribe();
                     if (status) status.textContent = '✅ Successfully logged in! Preparing your adventure…';
                     document.getElementById('google-login-panel')?.classList.add('hidden');
@@ -775,7 +801,7 @@ const OnlineSystem = {
             catch(e){data=null;error=e;}
             if(error||!data?.user){
                 this.clearGoogleFlow();
-                say(`Google sign-in could not finish: ${error?.message||'network error — check your connection'}. Tap the Google button to try again; your guest progress is safe.`);
+                say(`${PlayerMessage.error(error, 'Google sign-in could not finish just now.')} Tap the Google button to try again; your guest progress is safe.`);
                 return;
             }
             if(this.user?.id!==data.user.id)this.authRevision++;
@@ -1121,7 +1147,7 @@ const OnlineSystem = {
             try{localStorage.setItem('black_sword_pin_configured','true');}catch{}
             say('PIN saved! You can now sign in from any device using your Player ID + this PIN.');
             return true;
-        }catch(e){say(`Could not save PIN: ${e.message||'network error'}`);return false;}
+        }catch(e){say(`${PlayerMessage.error(e, 'The PIN could not be saved.')} Try again when you are ready.`);return false;}
     },
 
     async loginWithPlayerPin(code,pin) {
@@ -1218,7 +1244,7 @@ const OnlineSystem = {
             save.disabled = true;
             try {
                 const { error } = await this.client.rpc('set_player_recovery_pin', { new_pin: pin, current_save: window.Game?.getCloudData?.() || {} });
-                if (error) { if (status) status.textContent = `The password could not be saved: ${error.message}. Try again, or choose Later.`; save.disabled = false; return; }
+                if (error) { if (status) status.textContent = `${PlayerMessage.error(error, 'The password could not be saved just now.')} Try again, or choose Later.`; save.disabled = false; return; }
                 this.profile = { ...(this.profile || {}), has_pin: true };
                 remember();
                 if (input) input.value = '';
@@ -1437,7 +1463,7 @@ const OnlineSystem = {
             if (error) throw error;
             window.Game.addNarrative(`Friend request sent to ${target.display_name}.`, 'npc');
             return true;
-        } catch (error) { window.Game.addNarrative(error.message, 'system'); return false; }
+        } catch (error) { window.Game.addNarrative(PlayerMessage.error(error), 'system'); return false; }
     },
 
     async listFriendRequests() {
@@ -1452,7 +1478,7 @@ const OnlineSystem = {
     async respondToRequest(id, status) {
         if (!['accepted','rejected'].includes(status)) return;
         const { error } = await this.client.from('friend_requests').update({ status, updated_at: new Date().toISOString() }).eq('id', id).eq('receiver_id', this.user.id);
-        if (error) window.Game.addNarrative(error.message, 'system');
+        if (error) window.Game.addNarrative(PlayerMessage.error(error), 'system');
         else window.Game.addNarrative(`Friend request ${status}.`, status === 'accepted' ? 'npc' : 'system');
         window.Game.showSocial();
     },
@@ -1485,7 +1511,7 @@ const OnlineSystem = {
             if (error && /voice_id|source_language|schema cache/i.test(error.message || '')) ({ error } = await this.client.from('messages').insert({ sender_id:this.user.id, receiver_id:receiverId, body:`[[lang:${window.TranslationService?.sourceLanguage?.()||'en'}]]${text}` }));
             if (error) throw error;
             this.lastMessageAt=Date.now(); return true;
-        } catch (error) { window.Game.addNarrative(error.message, 'system'); return false; }
+        } catch (error) { window.Game.addNarrative(PlayerMessage.error(error), 'system'); return false; }
     },
 
     // Public hero projection. Only these fields may ever leave the server for
@@ -1503,7 +1529,7 @@ const OnlineSystem = {
         if (!this.ready) return [];
         const since=new Date(Date.now()-10*60*1000).toISOString();
         const {data,error}=await this.client.from('profiles').select('display_name,level,current_location,last_seen').gte('last_seen',since).order('last_seen',{ascending:false}).limit(30);
-        if(error){window.Game?.addNarrative?.(error.message,'system');return [];}
+        if(error){window.Game?.addNarrative?.(PlayerMessage.error(error),'system');return [];}
         return (data||[]).map(row=>this.toPublicHero(row));
     },
 
@@ -1512,20 +1538,20 @@ const OnlineSystem = {
         if(!this.ready||!this.user){window.Game?.addNarrative?.('Feedback is still connecting. Try again shortly.','system');return false;}
         const allowed=['gameplay','bug','accessibility','moderation','suggestion','praise'],kind=allowed.includes(category)?category:'gameplay';
         const {data,error}=await this.client.rpc('submit_game_feedback',{feedback_category:kind,feedback_message:clean});
-        if(error){window.Game.addNarrative(`Feedback could not be stored: ${error.message}`,'system');return false;}
+        if(error){window.Game.addNarrative(PlayerMessage.error(error,'The note could not be sent just now. Please try again.'),'system');return false;}
         window.Game.addNarrative('Thank you. Your words have been carried to the keepers of the realm, who will read them.' ,'treasure');return true;
     },
 
     async showModeratorInbox() {
         if(!this.ready){window.Game?.addNarrative?.('Moderator inbox is still connecting.','system');return false;}
         const {data,error}=await this.client.rpc('list_moderator_feedback',{row_limit:50});
-        if(error){window.Game?.addNarrative?.(/not authorized/i.test(error.message||'')?'This account is not assigned an active moderator or developer role.':error.message,'system');return false;}
+        if(error){window.Game?.addNarrative?.(/not authorized|permission|denied/i.test(error.message||'')?'This account does not hold a moderator or keeper role.':PlayerMessage.error(error, 'The notes cannot be read just now. Try again shortly.'),'system');return false;}
         const panel=document.getElementById('moderator-inbox-panel'),list=document.getElementById('moderator-inbox-list');if(!panel||!list)return false;list.replaceChildren();
         for(const item of data||[]){const card=document.createElement('article');card.className='moderator-feedback-card';card.setAttribute('role','listitem');const heading=document.createElement('h4');heading.textContent=`${item.category} — ${item.status}`;const meta=document.createElement('p');meta.textContent=`Feedback ID ${item.feedback_id}; sender ${item.sender_id}; created ${new Date(item.created_at).toLocaleString()}; assigned ${item.assigned_to||'unassigned'}; expires ${item.expires_at||'not applicable'}.`;const body=document.createElement('p');body.textContent=item.message;const note=document.createElement('p');note.textContent=`Private resolution note: ${item.resolution_note||'none'}`;card.append(heading,meta,body,note);list.appendChild(card);}if(!data?.length)list.textContent='No feedback is waiting.';panel.classList.remove('hidden');window.Game?.addNarrative?.(`Moderator inbox opened with ${data?.length||0} item${data?.length===1?'':'s'}.`,'system');return true;
     },
 
     async moderateFeedback(id,status,note='') {
-        if(!this.ready)return false;const {error}=await this.client.rpc('moderate_game_feedback',{feedback_id:id,new_status:status,private_note:String(note||'').slice(0,1000)});if(error){window.Game?.addNarrative?.(error.message,'system');return false;}window.Game?.addNarrative?.(`Feedback ${id} updated to ${status}.`,'treasure');await this.showModeratorInbox();return true;
+        if(!this.ready)return false;const {error}=await this.client.rpc('moderate_game_feedback',{feedback_id:id,new_status:status,private_note:String(note||'').slice(0,1000)});if(error){window.Game?.addNarrative?.(PlayerMessage.error(error),'system');return false;}window.Game?.addNarrative?.(`Feedback ${id} updated to ${status}.`,'treasure');await this.showModeratorInbox();return true;
     },
 
     async myBrotherhood() {
@@ -1537,7 +1563,7 @@ const OnlineSystem = {
         const [membership,target]=await Promise.all([this.myBrotherhood(),this.findProfile(query)]);
         if(!membership?.guild||!target){window.Game.addNarrative('Brotherhood membership or target hero not found.','system');return;}
         const {error}=await this.client.from('guild_invites').insert({guild_id:membership.guild.id,sender_id:this.user.id,receiver_id:target.id});
-        window.Game.addNarrative(error?error.message:`Brotherhood invitation sent to ${target.display_name}.`,error?'system':'npc');
+        window.Game.addNarrative(error?PlayerMessage.error(error, 'That invitation could not be sent just now.'):`Brotherhood invitation sent to ${target.display_name}.`,error?'system':'npc');
     },
     async listBrotherhoodInvites() {
         const {data,error}=await this.client.from('guild_invites').select('id,status,guild:guilds(id,name),sender:profiles!guild_invites_sender_id_fkey(display_name)').eq('receiver_id',this.user.id).eq('status','pending');
@@ -1552,13 +1578,13 @@ const OnlineSystem = {
 
     async createCombatGroup(name='Hero Combat Group') {
         if(!this.requireLinked('create an online combat group'))return null;
-        const {data:g,error}=await this.client.from('combat_groups').insert({name:name.slice(0,40),owner_id:this.user.id}).select('*').single();if(error){window.Game.addNarrative(error.message,'system');return null;}
+        const {data:g,error}=await this.client.from('combat_groups').insert({name:name.slice(0,40),owner_id:this.user.id}).select('*').single();if(error){window.Game.addNarrative(PlayerMessage.error(error),'system');return null;}
         await this.client.from('combat_group_members').insert({group_id:g.id,user_id:this.user.id,role:'leader'});this.activeCombatGroup=g.id;window.Game.addNarrative(`Online combat group created: ${g.name}.`,'treasure');return g;
     },
     async inviteCombatGroup(query) {
         if(!this.activeCombatGroup){const {data}=await this.client.from('combat_group_members').select('group_id').eq('user_id',this.user.id).eq('role','leader').limit(1).maybeSingle();this.activeCombatGroup=data?.group_id;}
         const target=await this.findProfile(query);if(!this.activeCombatGroup||!target){window.Game.addNarrative('Create a combat group and provide an exact hero name.','system');return;}
-        const {error}=await this.client.from('combat_group_invites').insert({group_id:this.activeCombatGroup,sender_id:this.user.id,receiver_id:target.id});window.Game.addNarrative(error?error.message:`Combat-group invitation sent to ${target.display_name}.`,error?'system':'npc');
+        const {error}=await this.client.from('combat_group_invites').insert({group_id:this.activeCombatGroup,sender_id:this.user.id,receiver_id:target.id});window.Game.addNarrative(error?PlayerMessage.error(error, 'That invitation could not be sent just now.'):`Combat-group invitation sent to ${target.display_name}.`,error?'system':'npc');
     },
     async listCombatGroupInvites(){const {data,error}=await this.client.from('combat_group_invites').select('id,status,group:combat_groups(id,name),sender:profiles!combat_group_invites_sender_id_fkey(display_name)').eq('receiver_id',this.user.id).eq('status','pending');return error?[]:(data||[]);},
     async respondCombatGroupInvite(id,accept=true){const {data:i,error}=await this.client.from('combat_group_invites').select('id,group_id').eq('id',id).eq('receiver_id',this.user.id).single();if(error)return;await this.client.from('combat_group_invites').update({status:accept?'accepted':'rejected',updated_at:new Date().toISOString()}).eq('id',id);if(accept){await this.client.from('combat_group_members').insert({group_id:i.group_id,user_id:this.user.id,role:'member'});this.activeCombatGroup=i.group_id;}window.Game.addNarrative(`Combat-group invitation ${accept?'accepted':'rejected'}.`,'npc');},
@@ -1574,7 +1600,7 @@ const OnlineSystem = {
             if (memberError) throw memberError;
             window.Game.addNarrative(`Online guild created: ${guild.name}.`, 'treasure');
             return guild;
-        } catch (error) { window.Game.addNarrative(error.message, 'system'); return null; }
+        } catch (error) { window.Game.addNarrative(PlayerMessage.error(error), 'system'); return null; }
     },
 
     async listMyGuilds() {
@@ -1588,13 +1614,13 @@ const OnlineSystem = {
     async dropWorldItem(locationId,item) {
         if(!this.ready)return false;const snapshot={...item};delete snapshot.quantity;
         const {error}=await this.client.from('world_drops').insert({location_id:locationId,dropped_by:this.user.id,item_id:item.id,item_snapshot:snapshot,quantity:1});
-        if(error){window.Game?.addNarrative?.(`Public drop unavailable: ${error.message}`,'system');return false;}return true;
+        if(error){window.Game?.addNarrative?.(PlayerMessage.error(error,'That drop is no longer there.'),'system');return false;}return true;
     },
     async listWorldDrops(locationId) {
         if(!this.ready)return[];const {data,error}=await this.client.from('world_drops').select('id,item_id,item_snapshot,quantity,created_at').eq('location_id',locationId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);return error?[]:(data||[]);
     },
     async takeWorldDrop(id) {
-        if(!this.ready)return null;const {data,error}=await this.client.rpc('take_world_drop',{drop_uuid:id});if(error){window.Game?.addNarrative?.(error.message,'system');return null;}return data;
+        if(!this.ready)return null;const {data,error}=await this.client.rpc('take_world_drop',{drop_uuid:id});if(error){window.Game?.addNarrative?.(PlayerMessage.error(error),'system');return null;}return data;
     },
 
     normalizeLanguageMessage(message) { const match=String(message.body||'').match(/^\[\[lang:([a-z-]{2,12})\]\](.*)$/s);if(match){message.source_language=match[1];message.body=match[2];}message.source_language||='en';return message; },
@@ -1658,6 +1684,8 @@ const OnlineSystem = {
             this.profile = profile;
             this.confirmedServiceUser = uid;
             this.ready = true;
+            // Anyone waiting on whenReady() can go now.
+            this._readySignal?.();
             result.textContent = this.pick('Connection confirmed for this player.', 'ఈ ఆటగాడి కనెక్షన్ నిర్ధారించబడింది.', 'इस खिलाड़ी का कनेक्शन पुष्ट हो गया है।');
         } catch {
             if (current()) this.confirmedServiceUser = null;

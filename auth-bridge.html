@@ -91,7 +91,7 @@
             return;
         }
         if (/unauthorized-domain/i.test(code)) {
-            say('This page is not allowed to sign in yet. Please tell the developer, then go back to the game and play as a guest.');
+            say('This page is not allowed to sign in yet. Go back to the game and play as a guest — your heroes are safe.');
         } else if (/network|offline/i.test(code + message)) {
             say('Sign-in needs a connection. Check your internet and tap the button again.');
         } else {

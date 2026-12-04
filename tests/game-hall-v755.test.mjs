@@ -319,7 +319,7 @@ test('without the server: games against the computer still work as practice, wit
 
     a.$('h755-seats').value = '2';
     await a.P.createMatch('ai');
-    assert.ok(a.said.some(line => line.startsWith('The game server cannot be reached, so this is a practice game.')));
+    assert.ok(a.said.some(line => line.startsWith('Online play cannot be reached, so this is a practice game.')));
     let guard = 0;
     while (a.P.match.status === 'active' && guard++ < 400) await a.P.roll();
     assert.equal(a.P.match.status, 'finished');

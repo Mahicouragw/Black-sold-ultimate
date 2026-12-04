@@ -234,10 +234,15 @@ test('the app no longer answers Continue with Google with "blocked inside app We
     assert.match(buttons[0].textContent, /Continue with Google/);
 });
 
-test('a page in some other app’s web view still explains why Google will not sign in', async t => {
+test('a page inside some other app still explains why Google will not sign in', async t => {
     const { window, O } = await appRuntime(t, { native: false });
     O.openGoogleDialog(false);
-    assert.match(window.document.getElementById('google-login-status').textContent, /blocked inside app WebViews|web view/i);
+    const status = window.document.getElementById('google-login-status').textContent;
+    // The reason is explained in the game's own voice: the player is told what to
+    // do, not what a web view is.
+    assert.match(status, /will not sign in from inside this screen/i);
+    assert.match(status, /Chrome/i, 'and it says where the account chooser will appear');
+    assert.doesNotMatch(status, /web ?view/i, 'no machinery words on the screen');
 });
 
 test('Chrome can actually be started: the build declares the browsers and the return link', async () => {

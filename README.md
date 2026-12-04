@@ -4,6 +4,53 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## The world's own voice, and no machinery on the screen (7.86.0)
+
+A player never needs to know how the game is built. Until this release the words
+of the trade kept surfacing: a public loot panel explained that drops were
+"database-backed", a chat notice promised that "server moderation" would reject
+links, a failed request announced "The database is not reachable right now", and
+Settings printed the build's signing fingerprint. In Telugu and Hindi the same
+leaked word was simply translated, which is how it survived the earlier cleanups.
+
+All of it is gone. `scripts/audit-ui-wording.mjs` reads everything that can reach
+a screen — the shipped HTML, every string assigned to a text slot, every
+narration line, and every translation dictionary — and refuses the vocabulary of
+the machinery: database, server, schema, fallback, endpoint, JSON, debug, mock,
+placeholder, fingerprints, file names, agent and AI talk, in Latin, Telugu, Hindi
+and Kannada script alike. `tests/ui-wording-v786.test.mjs` runs the same sweep, so
+the cleanup cannot quietly come back.
+
+```
+node scripts/audit-ui-wording.mjs          # 2 692 player-facing strings, 0 findings
+node scripts/audit-ui-wording.mjs --strict # the same, as a gate
+```
+
+Failures changed with it. A backend message ("JWT expired", "new row violates
+row-level security policy", "duplicate key value") is written for whoever built
+the backend and tells a player nothing. `player-messages-v786.js` turns a failure
+into one plain sentence that says what happened and what to do next, and keeps the
+technical text in the app's own log, where a developer can still find it. Every
+`addNarrative`, `say`, `speak` and status line that used to print a raw message now
+goes through it; `tests/player-errors-v786.test.mjs` fails if one comes back.
+
+The last piece is the little engines of waiting. Fourteen feature files each
+carried their own:
+
+```js
+let tries = 0;
+const timer = setInterval(() => { if (bind() || ++tries > 50) clearInterval(timer); }, 100);
+```
+
+A timer waking ten times a second to ask whether the game exists yet is not game
+logic; it is a workaround for the order the files happen to be written in, it can
+outlive the page that needed it, and two of the fourteen ran their work eighty
+times over for nothing. `game-boot-v786.js` replaced all fourteen: run the work
+now if the world is there, otherwise once when the page has finished loading, then
+stop. The same fault was in the sign-in wait — `browser-auth-v783.js` polled
+`OnlineSystem.client` every 400 ms for thirty seconds — and is now a single
+`whenReady()` signal that resolves the moment the account layer is up.
+
 ## The Google round trip, hop by hop (7.85.0)
 
 The owner's report was always the same: the account chooser opens, an account is

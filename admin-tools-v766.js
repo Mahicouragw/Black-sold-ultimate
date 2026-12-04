@@ -42,7 +42,7 @@
         const status = Number(response?.status) || 0;
         const reason = status === 404 ? 'the owner gateway is not deployed on the server'
             : status === 401 || status === 403 ? 'this account is not the owner'
-            : status >= 500 ? 'the server storage or database did not answer'
+            : status >= 500 ? 'the game\'s records did not answer'
             : `the server answered with code ${status || 'none'}`;
         return { error: { code: 'http-' + status, status, message: `Owner tools are closed because ${reason}.` } };
     }
@@ -139,7 +139,7 @@
         if (!box) return;
         box.textContent = 'Reading the player list…';
         const client = window.OnlineSystem?.client;
-        if (!client) { box.textContent = 'The database is not reachable right now.'; return; }
+        if (!client) { box.textContent = 'The game\'s records cannot be reached right now.'; return; }
         try {
             const { data, error } = await client.from('profiles')
                 .select('display_name,level,current_location,last_seen')

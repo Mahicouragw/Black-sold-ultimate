@@ -121,10 +121,9 @@
     install();
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', install, { once: true });
-        // Several of these methods are rebuilt by other files from their own
-        // timers; knocking again for a few seconds keeps the wrappers on top.
-        let tries = 0;
-        const ticker = setInterval(() => { install(); if (++tries > 80) clearInterval(ticker); }, 120);
+        // Other files replace some of these methods as they load; installing once
+        // more when the page is complete keeps the wrappers on top.
+        GameBoot.whenReady(install);
     }
 
     w.WorldSounds = { install, cues: ['stairs-up', 'stairs-down', 'chest-open', 'chest-locked', 'door-locked', 'equip-item', 'unequip-item', 'quest-complete', 'inn-rest'] };

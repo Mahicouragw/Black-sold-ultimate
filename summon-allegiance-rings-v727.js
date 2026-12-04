@@ -304,7 +304,6 @@
 
     if (!apply()) {
         document.addEventListener('DOMContentLoaded', apply);
-        let n = 0;
-        const t = setInterval(() => { if (apply() || ++n > 40) clearInterval(t); }, 80);
+        GameBoot.whenReady(apply);
     }
 })();

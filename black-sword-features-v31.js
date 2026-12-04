@@ -440,7 +440,6 @@
 
     if (!bind()) {
         document.addEventListener('DOMContentLoaded', bind);
-        let n = 0;
-        const t = setInterval(() => { if (bind() || ++n > 50) clearInterval(t); }, 80);
+        GameBoot.whenReady(bind);
     }
 })();

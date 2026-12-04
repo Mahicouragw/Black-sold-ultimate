@@ -446,12 +446,12 @@
     async function setRecoveryPin(){
         const pin=document.getElementById('recovery-pin-setting').value.trim();if(!/^\d{6}$/.test(pin)){Game.addNarrative('PIN must contain exactly 6 digits.','system');return;}
         const {error}=await OnlineSystem.client.rpc('set_player_recovery_pin',{new_pin:pin,current_save:Game.getCloudData()});
-        Game.addNarrative(error?`Recovery setup failed: ${error.message}`:'Recovery PIN securely saved. Keep it private.',error?'system':'treasure');document.getElementById('recovery-pin-setting').value='';
+        Game.addNarrative(error?PlayerMessage.error(error,'The recovery PIN could not be set just now. Try again shortly.'):'Recovery PIN securely saved. Keep it private.',error?'system':'treasure');document.getElementById('recovery-pin-setting').value='';
     }
     async function recoverProgress(){
         const code=document.getElementById('recover-player-id').value.trim().toUpperCase(),pin=document.getElementById('recover-pin').value.trim(),status=document.getElementById('recovery-status');
         if(!OnlineSystem.ready){status.textContent='Wait for the online guest session to connect.';return;}status.textContent='Verifying securely…';
-        const {data,error}=await OnlineSystem.client.rpc('recover_progress_with_pin',{code,supplied_pin:pin});if(error){status.textContent=error.message;return;}
+        const {data,error}=await OnlineSystem.client.rpc('recover_progress_with_pin',{code,supplied_pin:pin});if(error){status.textContent=PlayerMessage.error(error, 'The recovery PIN did not match. Try again, or start a new one in Settings.');return;}
         const roster=data?.heroes?data:(data?.player?{version:2,activeHeroId:'hero_recovered',heroes:{hero_recovered:data}}:null);if(!roster){status.textContent='No hero progress was found.';return;}
         localStorage.setItem(Game.state.rosterKey,JSON.stringify(roster));const active=roster.heroes[roster.activeHeroId]||Object.values(roster.heroes)[0];localStorage.setItem(Game.state.saveKey,JSON.stringify(active));localStorage.setItem('black_sword_recovered_by_id','true');await OnlineSystem.saveGame(roster);OnlineSystem.updateHeroEntryPoints(true);status.textContent=`Progress restored: ${Object.values(roster.heroes).map(h=>h.player?.name||'Hero').join(', ')}. Reloading…`;setTimeout(()=>location.reload(),800);
     }

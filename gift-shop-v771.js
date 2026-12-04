@@ -431,7 +431,15 @@
             const { error } = await w.OnlineSystem.client.rpc('create_trade_offer', {
                 target_hero: name, offered, requested: [], gold_offered: 0, gold_requested: 0
             });
-            if (error) { say(this, friendly(error.message), 'system'); return false; }
+            if (error) {
+                // A name that is not here is a normal thing to get wrong, and the
+                // in-world sentence says it better than any generic one.
+                const unknownHero = /no hero|not found|no rows|pgrst116/i.test(error.message || '');
+                say(this, unknownHero
+                    ? 'No hero of that name walks the world. Check the name and try again.'
+                    : PlayerMessage.error(error, 'That gift could not be sent just now. Please try again.'), 'system');
+                return false;
+            }
         } catch {
             say(this, 'The present could not be sent. Please try again shortly.', 'system');
             return false;

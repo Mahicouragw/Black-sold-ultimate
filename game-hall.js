@@ -304,7 +304,7 @@ const GameHall={type:null,state:null,chess:null,onlineSession:null,version:0,sub
  async acceptInvite(inviteId,sessionId){
   await OnlineSystem.client.from('game_hall_invites').update({status:'accepted'}).eq('id',inviteId).eq('receiver_id',OnlineSystem.user.id);
   const {error}=await OnlineSystem.client.rpc('join_game_hall_session',{sid:sessionId});
-  if(error){Game.addNarrative(error.message,'system');return;}
+  if(error){Game.addNarrative(PlayerMessage.error(error),'system');return;}
   const {data}=await OnlineSystem.client.from('game_hall_sessions').select('*').eq('id',sessionId).single();
   this.onlineSession=sessionId;this.version=data.version;this.type=data.game_type;this.state=data.state;
   if(this.type==='chess')this.chess=new Chess(this.state.fen);
@@ -323,7 +323,7 @@ const GameHall={type:null,state:null,chess:null,onlineSession:null,version:0,sub
   if(!this.state)this.startLocal();
   const name=document.getElementById('hall-session-name').value.trim()||`${OnlineSystem.profile.display_name}'s ${this.type}`;
   const {data,error}=await OnlineSystem.client.rpc('create_game_hall_session',{kind:this.type,session_name:name,players:this.selectedCount(),initial_state:this.state});
-  if(error){Game.addNarrative(error.message,'system');return;}
+  if(error){Game.addNarrative(PlayerMessage.error(error),'system');return;}
   this.onlineSession=data;this.version=0;
   document.getElementById('hall-start-online')?.classList.remove('hidden');
   this.subscribeOnline();Game.addNarrative(`Online ${this.type} match created. Invite a friend, then say start challenge.`,'treasure');
@@ -338,7 +338,7 @@ const GameHall={type:null,state:null,chess:null,onlineSession:null,version:0,sub
   this.render(false);
   this.announceTurn();
  },
- async invite(){if(!this.onlineSession){Game.addNarrative('Create an online match first.','system');return;}const target=await OnlineSystem.findProfile(document.getElementById('hall-invite-name').value);if(!target)return;const {error}=await OnlineSystem.client.from('game_hall_invites').insert({session_id:this.onlineSession,sender_id:OnlineSystem.user.id,receiver_id:target.id});Game.addNarrative(error?error.message:`Game invitation sent to ${target.display_name}.`,error?'system':'npc');},
+ async invite(){if(!this.onlineSession){Game.addNarrative('Create an online match first.','system');return;}const target=await OnlineSystem.findProfile(document.getElementById('hall-invite-name').value);if(!target)return;const {error}=await OnlineSystem.client.from('game_hall_invites').insert({session_id:this.onlineSession,sender_id:OnlineSystem.user.id,receiver_id:target.id});Game.addNarrative(error?PlayerMessage.error(error, 'That invitation could not be sent just now.'):`Game invitation sent to ${target.display_name}.`,error?'system':'npc');},
  async syncOnline(status='playing'){if(!this.onlineSession||!this.state)return;const {data,error}=await OnlineSystem.client.rpc('update_game_hall_state',{sid:this.onlineSession,expected_version:this.version,new_state:this.state,new_status:status});if(!error)this.version=data;},
  subscribeOnline(){
   if(this.subscription)OnlineSystem.client.removeChannel(this.subscription);

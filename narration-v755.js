@@ -42,7 +42,7 @@
         'move.revival': ['You did not move. Your spirit is waiting at the Grand Temple. Pray there to return to life before you travel.', 'మీరు కదలలేదు. మీ ఆత్మ మహా దేవాలయంలో వేచి ఉంది. ప్రయాణించే ముందు అక్కడ ప్రార్థించి తిరిగి జీవం పొందండి.', 'आप आगे नहीं बढ़े। आपकी आत्मा महा मंदिर में प्रतीक्षा कर रही है। यात्रा से पहले वहाँ प्रार्थना करके जीवन पाएँ।'],
         'reward.received': ['You received {gold} rupees and {xp} experience.', 'మీకు {gold} రూపాయలు, {xp} అనుభవం లభించాయి.', 'आपको {gold} रुपये और {xp} अनुभव मिला।'],
         'lang.changed': ['Game language set to English.', 'ఆట భాష తెలుగుకు మారింది.', 'खेल की भाषा हिंदी कर दी गई है।'],
-        'server.offline': ['The game server cannot be reached. Playing from this device; progress will sync when the connection returns.', 'ఆట సర్వర్ అందుబాటులో లేదు. ఈ పరికరం నుండి ఆడుతున్నారు; కనెక్షన్ తిరిగి వచ్చినప్పుడు పురోగతి సింక్ అవుతుంది.', 'गेम सर्वर से संपर्क नहीं हो पा रहा है। इस डिवाइस से खेल जारी है; कनेक्शन लौटने पर प्रगति सिंक हो जाएगी।']
+        'server.offline': ['Online play cannot be reached. Playing from this device; your progress will join the shared world when the connection returns.', 'ఆన్‌లైన్ ఆట అందుబాటులో లేదు. ఈ పరికరం నుండి ఆడుతున్నారు; కనెక్షన్ తిరిగి వచ్చినప్పుడు మీ పురోగతి పంచుకున్న ప్రపంచంలో చేరుతుంది.', 'ऑनलाइन खेल उपलब्ध नहीं है। इस डिवाइस से खेल जारी है; कनेक्शन लौटने पर आपकी प्रगति साझा दुनिया में जुड़ जाएगी।']
     };
 
     /** Older English lines, rewritten by pattern. [regex, Telugu, Hindi]; $1.. are captures. */
