@@ -16,7 +16,13 @@
     const capacitor = window.Capacitor;
     const isNative = Boolean(capacitor?.isNativePlatform?.()) || capacitor?.platform === 'android';
     if (!isNative) return;
-    const plugin = capacitor.Plugins?.BrowserAuth;
+    // Capacitor hands the native plugin in, or builds the proxy here; either way
+    // the browser must be reachable, and an older build without the plugin keeps
+    // the in-app account chooser.
+    let plugin = capacitor.Plugins?.BrowserAuth;
+    if (!plugin && typeof capacitor.registerPlugin === 'function') {
+        try { plugin = capacitor.registerPlugin('BrowserAuth'); } catch (error) { plugin = null; }
+    }
     if (!plugin) return;
 
     const config = window.BLACK_SWORD_BACKEND_CONFIG || {};
@@ -31,7 +37,7 @@
         if (deliver) deliver(payload || {});
     })).catch(() => { /* no listener channel: getPending below still works */ });
 
-    function nextCallback(timeoutMs = 300000) {
+    function nextCallback(timeoutMs = 180000) {
         return new Promise((resolve, reject) => {
             const timer = window.setTimeout(() => {
                 deliver = null;
@@ -90,8 +96,9 @@
         try { localStorage.setItem('black_sword_google_login_requested', 'true'); } catch (error) { /* private mode */ }
         if (status) status.textContent = 'Opening Google in Chrome…';
         const answer = nextCallback();
+        let opened = null;
         try {
-            await plugin.open({ url: bridge });
+            opened = await plugin.open({ url: bridge });
         } catch (error) {
             deliver = null;
             answer.catch(() => {});
@@ -99,7 +106,16 @@
             failure.browserUnavailable = true;
             throw failure;
         }
-        if (status) status.textContent = 'Choose your account in Chrome. The game comes back by itself.';
+        if (status) {
+            status.textContent = opened?.opened
+                ? 'Chrome is open. Choose your account there and the game comes back by itself. If Chrome stays on the page, tap Open the game on it.'
+                : 'Choose your account in the browser. The game comes back by itself.';
+        }
+        // Whoever is holding the phone needs to know where to look, and the
+        // narrator says it too, because the screen is not being read.
+        try {
+            window.AudioManager?.playVoice?.('Chrome is open. Choose your account there and the game comes back by itself.', { channel: 'system' });
+        } catch (error) { /* speech is optional */ }
         const payload = await answer;
         return finish(payload, online);
     }

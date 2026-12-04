@@ -4,6 +4,26 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## Sign-in that actually reaches Chrome (7.83.1)
+
+7.83.0 handed Google sign-in to Chrome, but inside the app the panel still
+answered the button with *"Google sign-in is blocked inside app WebViews"* and
+never drew a button, so nothing opened at all. Three things were wrong and are
+fixed:
+
+1. That warning belonged to other apps' web views. Inside the installed app it is
+   skipped, so **Continue with Google** is a real button again, and the panel adds
+   *Use the account chooser inside the app* beside it.
+2. Android 11 and later hide other apps unless they are named in the manifest.
+   Starting Chrome was therefore refused before anything appeared. The app now
+   declares its browser intents and Chrome by package, so the browser really opens.
+3. Chrome sometimes ignores a jump to an app link that no tap started, which left
+   the player on a page that did nothing. The sign-in page now tries the jump and
+   then shows **Open the game**, which completes the sign-in with one tap.
+
+If the phone has no browser at all, the in-app account chooser signs the player in
+instead, so the button is never a dead end.
+
 ## Sign in with Google in Chrome, and a Player ID that belongs to an account (7.83.0)
 
 The installed app hands Google sign-in to the phone's browser. Chrome opens

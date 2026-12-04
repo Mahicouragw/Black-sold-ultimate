@@ -25,6 +25,8 @@
         button:focus-visible, a.back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
         button[disabled] { opacity: .55; cursor: progress; }
         a.back { margin-top: 1rem; color: #f6f1e7; text-decoration: none; }
+        /* A link that is not offered yet must not take up the screen. */
+        a.back[hidden] { display: none; }
         #status { font-weight: 700; min-height: 3rem; }
         .note { font-size: 1rem; color: #c9c1b4; }
     </style>
@@ -35,6 +37,7 @@
     <p>Pick the Google account you play Black Sword Ultimate with. When you are done, this page sends you straight back into the game, already signed in.</p>
     <p id="status" role="status" aria-live="polite">Ready. Tap the button below to choose your account.</p>
     <button id="continue" type="button">Continue with Google</button>
+    <a class="back" id="open-app" href="blacksword://auth-callback" hidden>Open the game</a>
     <a class="back" id="back" href="blacksword://auth-callback?error=cancelled">Back to the game without signing in</a>
     <p class="note">Nothing is shared with the game except the account you choose. The sign-in itself is handled by Google.</p>
 </main>
@@ -56,11 +59,26 @@
     const back = document.getElementById('back');
     const firebaseConfig = config.firebase || {};
 
+    const openApp = document.getElementById('open-app');
     const say = text => { if (status) status.textContent = text; };
+    /**
+     * Hand the answer back to the app.
+     *
+     * Chrome sometimes ignores a jump to an app link that no tap started, so the
+     * jump is attempted and then offered as a plain button: the player taps once
+     * and the game is back, instead of being left on a page that does nothing.
+     */
     const backToApp = query => {
         const link = `blacksword://auth-callback?${query}`;
-        // The app is already waiting; leaving the page is the whole message.
-        window.location.replace(link);
+        if (openApp) { openApp.href = link; openApp.hidden = false; openApp.textContent = 'Open the game'; }
+        say('Signed in. Opening the game…');
+        try { window.location.href = link; } catch (error) { /* the button below is the way back */ }
+        window.setTimeout(() => {
+            if (document.visibilityState === 'visible') {
+                say('Tap Open the game to go back, already signed in.');
+                try { openApp?.focus(); } catch (error) { /* the button is still there */ }
+            }
+        }, 1200);
     };
 
     function fail(error) {
@@ -106,7 +124,6 @@
             if (!user) throw new Error('No account was returned');
             say(`Signed in as ${user.displayName || user.email || 'your account'}. Returning to the game…`);
             const token = await user.getIdToken();
-            back.removeAttribute('href');
             backToApp(`id_token=${encodeURIComponent(token)}`);
         } catch (error) {
             fail(error);

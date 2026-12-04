@@ -523,6 +523,19 @@ const OnlineSystem = {
         } catch { return false; }
     },
 
+    /**
+     * True inside the installed app, where sign-in is handled outside the page:
+     * Chrome for the account chooser, or Android's own account sheet. In both
+     * cases Google's refusal to run inside a web view no longer applies.
+     */
+    nativeSignInAvailable() {
+        try {
+            if (window.NativeApp?.isNative) return true;
+            const capacitor = window.Capacitor;
+            return Boolean(capacitor?.isNativePlatform?.() || capacitor?.platform === 'android');
+        } catch { return false; }
+    },
+
     // Detect in-app WebViews — Google blocks OAuth inside embedded WebViews.
     isEmbeddedWebView() {
         const ua = navigator.userAgent || '';
@@ -558,10 +571,13 @@ const OnlineSystem = {
         }
         this.googleMergeRequested=merge;const panel=document.getElementById('google-login-panel'),status=document.getElementById('google-login-status'),config=window.BLACK_SWORD_BACKEND_CONFIG;panel?.classList.remove('hidden');
         const isFirebase = String(config?.provider || '') === 'firebase';
-        // Google refuses OAuth inside in-app WebViews (our APK): guide the player
-        // instead of looping on a script Google will never finish serving.
-        if(this.isEmbeddedWebView()){
-            if(status)status.textContent='Google sign-in is blocked inside app WebViews by Google. Open https://black-sold-ultimate.vercel.app in Chrome, sign in once with the same Google account — your heroes then sync to the app automatically. Guest mode keeps working meanwhile.';
+        // Google refuses to draw its own sign-in inside a wrapped web view. Inside
+        // the installed app that is already solved: the button hands the job to
+        // Chrome, or to Android's account sheet, so there is nothing to warn about
+        // and no second app for the player to open by hand. The warning is kept
+        // only for a web view that has no app behind it.
+        if(this.isEmbeddedWebView()&&!this.nativeSignInAvailable()){
+            if(status)status.textContent='This page is inside another app\'s web view, and Google will not sign in there. Open https://mahicouragw.github.io/Black-sold-ultimate/ in Chrome and tap Continue with Google once — your heroes then come back here by themselves. Guest mode keeps working meanwhile.';
             this.status='To link Google: open the game in Chrome once';this.updateIndicators();return;
         }
         if(isFirebase){
@@ -571,7 +587,9 @@ const OnlineSystem = {
                 target.innerHTML='';
                 const btn=document.createElement('button');
                 btn.className='menu-btn google-btn';
-                btn.setAttribute('aria-label','Continue with Google — secure sign-in popup');
+                btn.setAttribute('aria-label',this.nativeSignInAvailable()
+                    ?'Continue with Google — opens Chrome to choose your account, then comes back here'
+                    :'Continue with Google — secure sign-in popup');
                 btn.innerHTML='<span class="google-mark" aria-hidden="true">G</span> Continue with Google';
                 btn.addEventListener('click',()=>this.startGoogleRedirect(this.googleMergeRequested));
                 target.appendChild(btn);

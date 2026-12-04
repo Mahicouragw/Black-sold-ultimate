@@ -113,7 +113,10 @@ What has to be true for this route:
 2. In Firebase **Authentication → Settings → Authorized domains**, the site's
    host is listed (`mahicouragw.github.io`). Without that the Chrome page answers
    `auth/unauthorized-domain` and says so on screen.
-3. The link is registered by the build itself, so nothing has to be typed on the
+3. The app must be allowed to start Chrome at all. Android 11 and later hide other
+   apps unless they are named, so the manifest declares a `VIEW`/`BROWSABLE` query
+   for `https` and Chrome's package. Without those entries the tap does nothing.
+4. The link is registered by the build itself, so nothing has to be typed on the
    phone. A custom scheme can be claimed by another app in principle; the token is
    short lived and is accepted only through Firebase.
 

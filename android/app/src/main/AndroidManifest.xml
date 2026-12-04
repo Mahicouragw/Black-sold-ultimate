@@ -8,6 +8,18 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />
         </intent>
+        <!-- Google sign-in opens in the phone's browser. Android 11 and later
+             hide other apps unless they are named here, and Chrome would refuse
+             to start without this: the player would tap the button and nothing
+             would happen at all. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <package android:name="com.android.chrome" />
+        <package android:name="com.chrome.beta" />
+        <package android:name="com.android.chrome.beta" />
         <!-- The narrator speaks through the phone's own text-to-speech engine;
              without this the app cannot see that engine on Android 11 and later. -->
         <intent>
