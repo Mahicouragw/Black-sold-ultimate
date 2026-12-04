@@ -593,22 +593,22 @@ const OnlineSystem = {
                 btn.innerHTML='<span class="google-mark" aria-hidden="true">G</span> Continue with Google';
                 btn.addEventListener('click',()=>this.startGoogleRedirect(this.googleMergeRequested));
                 target.appendChild(btn);
-                // In the installed app the main button is Android's own account
-                // sheet: it is quick and it cannot get stuck waiting for a
-                // browser. Chrome is offered beside it for a player who wants the
-                // browser's account list instead.
-                if(typeof this.__chromeGoogleSignIn==='function'&&!target.querySelector('#btn-google-in-chrome')){
-                    const chrome=document.createElement('button');
-                    chrome.className='menu-btn';chrome.id='btn-google-in-chrome';
-                    chrome.textContent='Sign in with Chrome instead';
-                    chrome.addEventListener('click',()=>this.__chromeGoogleSignIn(this.googleMergeRequested));
-                    target.appendChild(chrome);
+                // The main button opens Chrome, which is the route that works for
+                // every build: it needs nothing from the phone. Android's own
+                // account sheet is offered beside it for a player who would rather
+                // not leave the game, and only when this build really has it.
+                if(typeof this.__inAppGoogleSignIn==='function'&&this.__inAppGoogleSignIn!==this.startGoogleRedirect&&!target.querySelector('#btn-google-inside-app')){
+                    const sheet=document.createElement('button');
+                    sheet.className='menu-btn';sheet.id='btn-google-inside-app';
+                    sheet.textContent='Use the account chooser inside the app';
+                    sheet.addEventListener('click',()=>this.__inAppGoogleSignIn(this.googleMergeRequested));
+                    target.appendChild(sheet);
                 }
             }
             if(status)status.textContent=merge
                 ?'Tap Continue with Google, choose the account you play with, and your account\'s own heroes come back exactly as they were.'
                 :(typeof this.__chromeGoogleSignIn==='function'
-                    ?'Tap Continue with Google and choose your account from the list Android shows. Sign in with Chrome instead opens the account list in Chrome, if you prefer that.'
+                    ?'Tap Continue with Google. Your phone\'s browser opens, you choose the account you play with, and the game comes back by itself. If Chrome shows a page that does not move, tap Open the game on it.'
                     :'Tap Continue with Google. A popup will ask you to pick your account.');
             return;
         }

@@ -57,7 +57,9 @@ async function chromeFixture({ canOpen = true } = {}) {
             }
         },
         user: null, linked: false, ready: true, authRevision: 0,
-        startGoogleRedirect: async function inAppSheet() { used.push('in-app-sheet'); },
+        startGoogleRedirect: async function webPopup() { used.push('web-popup'); },
+        // The app shell hands the Android account sheet in under this name.
+        __inAppGoogleSignIn: async function inAppSheet() { used.push('in-app-sheet'); },
         clearGoogleFlow() {}, prepareGoogleMerge() {}, resubscribe() {},
         welcomeSignedInPlayer: async () => { used.push('welcome'); }
     };
@@ -67,13 +69,15 @@ async function chromeFixture({ canOpen = true } = {}) {
     return { dom, w, online, opened, listeners, used };
 }
 
-test('Continue with Google uses the account chooser inside the app, and Chrome is the second button', async () => {
+test('Continue with Google opens Chrome, and the account chooser inside the app is the second button', async () => {
     const { dom, online, opened, used } = await chromeFixture();
-    await online.startGoogleRedirect(false);
-    assert.ok(used.includes('in-app-sheet'), 'the first button never makes the player wait for a browser');
-    assert.deepEqual(opened, [], 'no browser is opened by the first button');
-    await online.__chromeGoogleSignIn(false);
-    assert.deepEqual(opened, ['https://example.test/Black-sold-ultimate/auth-bridge.html'], 'Chrome is offered beside it');
+    const first = online.startGoogleRedirect(false);
+    assert.deepEqual(opened, ['https://example.test/Black-sold-ultimate/auth-bridge.html'],
+        'the main button is the route that needs nothing registered for this build');
+    first.catch(() => {});
+    await online.__inAppGoogleSignIn(false);
+    assert.ok(used.includes('in-app-sheet'), 'the sheet is still offered beside it');
+    assert.ok(!used.includes('web-popup'), 'the popup Google refuses in a web view is never used');
     dom.window.close();
 });
 

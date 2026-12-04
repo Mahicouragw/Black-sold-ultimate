@@ -101,6 +101,12 @@
         button.textContent = 'Continue with Google';
     }
 
+    // The game's own link is declared on its activity. If the player arrives here
+    // on a phone that has the game, the way back is always one tap away, even
+    // before anything is tapped: Chrome may refuse a jump to an app link that no
+    // tap started.
+    if (openApp && openApp.hidden) { openApp.hidden = false; openApp.textContent = 'Open the game'; }
+
     let auth = null;
     try {
         if (!window.firebase?.initializeApp) throw new Error('The Google sign-in library did not load');
@@ -123,7 +129,9 @@
             const user = result?.user || auth.currentUser;
             if (!user) throw new Error('No account was returned');
             say(`Signed in as ${user.displayName || user.email || 'your account'}. Returning to the game…`);
-            const token = await user.getIdToken();
+            // A freshly minted token: the one held before sign-in may already be
+            // an hour old on a phone that has been open all day.
+            const token = await user.getIdToken(true);
             backToApp(`id_token=${encodeURIComponent(token)}`);
         } catch (error) {
             fail(error);
