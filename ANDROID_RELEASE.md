@@ -210,6 +210,22 @@ in Firebase and replace this file, or the phone answers `DEVELOPER_ERROR` — wh
 the app explains as "Google sign-in is still being registered for this build" and
 keeps the guest hero safe.
 
+## 5b. Signing in on the website is a redirect, not a popup (7.87.0)
+
+The site and the installed app sign in differently on purpose:
+
+| Where | What the tap does | Why |
+| --- | --- | --- |
+| Website (Chrome, Safari, any phone browser) | leaves the page for Google, comes back to the same page signed in | a popup on a phone is closed by the browser the moment the account is chosen, so its answer has nowhere to go |
+| Installed app | opens Chrome at `auth-bridge.html`, which returns through `blacksword://auth-callback` | Google refuses its account chooser inside an app's web view |
+
+If the website ever answers with “Google will not sign in from this address
+yet”, the page's address is missing from Firebase → **Authentication → Settings
+→ Authorized domains**. `mahicouragw.github.io` and
+`black-sold-ultimate.vercel.app` both belong in that list. Nothing in the database
+decides whether sign-in works: the sign-in happens at Google, and the database is
+only asked to keep the player's heroes afterwards.
+
 ## 6. Sound on the opening screen
 
 A wrapped page stays silent until the player touches something unless the shell

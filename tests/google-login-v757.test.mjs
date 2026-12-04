@@ -73,7 +73,7 @@ test('the new status line exists in English, Telugu and Hindi', async t => {
     assert.equal(new Set(Object.values(seen)).size, 3);
 });
 
-test('a guest is an online guest; after the Google popup the same player is linked', async t => {
+test('a guest is an online guest; after the Google redirect the same player is linked', async t => {
     const { window, O, sdk } = await start(t, { user: null });
     await O.init();
     assert.equal(O.linked, false);
@@ -81,9 +81,10 @@ test('a guest is an online guest; after the Google popup the same player is link
     assert.match(O.status, /Online guest/);
     assert.equal(window.document.getElementById('btn-google-signin').hidden, false);
     const guestId = O.user.id;
-    sdk.nextGoogleUser = googleUser('uid-google', 'Mahi');
-    await O.startGoogleRedirect(false);
-    await wait(700);
+    // 7.87.0: the website leaves for Google and comes back. The answer waits on
+    // the returned page, which is exactly what this call plays out.
+    sdk.redirectUser = googleUser('uid-google', 'Mahi');
+    assert.equal(await O.consumeGoogleRedirect(), true, 'the return is recognised');
     assert.equal(O.user.id, 'uid-google');
     assert.notEqual(O.user.id, guestId);
     assert.equal(O.linked, true);
