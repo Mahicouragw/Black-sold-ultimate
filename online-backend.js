@@ -365,8 +365,60 @@
         return identity;
     }
 
+    /** Error codes that mean a popup cannot work in this browser at all. */
+    function popupImpossible(code) {
+        return code === 'auth/popup-blocked'
+            || code === 'auth/operation-not-supported-in-this-environment'
+            || code === 'auth/web-storage-unsupported'
+            || code === 'auth/operation-not-allowed';
+    }
+
     function createAuth(sdk, auth, identity, data) {
         const noGoogle = () => ({ data: { session: null, user: null }, error: Object.assign(new Error('Google sign-in could not be loaded on this network.'), { code: 'auth/network-request-failed' }) });
+
+        /**
+         * Move this device's guest heroes to the account that just signed in.
+         *
+         * Never fatal: the player is signed in whatever the server answers, so a
+         * failed hand-over must not throw away a Google sign-in that succeeded.
+         */
+        async function adoptGuest(user) {
+            try {
+                const guestKey = readGuestKey();
+                if (!guestKey || !user || user.isAnonymous) return false;
+                const moved = await data.send({ kind: 'rpc', name: 'adopt_guest', args: {} }, { guestKey });
+                if (moved?.data?.moved === true) { identity.forgetGuest(); return true; }
+            } catch (error) {
+                console.warn('Guest hand-over did not finish:', error?.message || error);
+            }
+            return false;
+        }
+
+        /** The provider Google sign-in always starts with. */
+        function googleProvider() {
+            const provider = new sdk.auth.GoogleAuthProvider();
+            provider.setCustomParameters?.({ prompt: 'select_account' });
+            return provider;
+        }
+
+        /**
+         * Google sign-in as a full-page redirect: the tab leaves for Google, the
+         * player chooses an account, and the tab comes back signed in. No popup, no
+         * window.opener, nothing for a phone browser to break.
+         */
+        async function startRedirect() {
+            if (!auth || !sdk) return { data: { session: null, user: null }, error: noGoogle().error };
+            if (typeof auth.signInWithRedirect !== 'function') {
+                return { data: { session: null, user: null }, error: Object.assign(new Error('This browser cannot open Google sign-in.'), { code: 'auth/operation-not-supported-in-this-environment' }) };
+            }
+            try {
+                await auth.signInWithRedirect(googleProvider());
+                return { data: { session: null, user: null, redirecting: true }, error: null };
+            } catch (error) {
+                return { data: { session: null, user: null }, error };
+            }
+        }
+
         return {
             getSession() {
                 if (!auth) return Promise.resolve({ data: { session: session(identity.current()) } });
@@ -384,25 +436,53 @@
              * the guest's cloud save and hero names move to it (data.upgraded).
              * If it already has heroes, the game switches to that account and the
              * guest stays untouched on this device.
+             *
+             * A popup that the browser kills after the account is chosen is not the
+             * player changing their mind: on a phone the result has nowhere to go.
+             * Those cases continue as a redirect instead, so the same tap ends with
+             * a signed-in page.
              */
             async signInWithOAuth() {
                 if (!auth || !sdk) return noGoogle();
-                const provider = new sdk.auth.GoogleAuthProvider();
-                provider.setCustomParameters?.({ prompt: 'select_account' });
                 try {
-                    const result = await auth.signInWithPopup(provider);
+                    const result = await auth.signInWithPopup(googleProvider());
                     const user = auth.currentUser || result.user;
-                    let upgraded = false;
-                    const guestKey = readGuestKey();
-                    if (guestKey && user && !user.isAnonymous) {
-                        const moved = await data.send({ kind: 'rpc', name: 'adopt_guest', args: {} }, { guestKey });
-                        if (moved.data?.moved === true) { upgraded = true; identity.forgetGuest(); }
-                    }
+                    const upgraded = await adoptGuest(user);
                     identity.leaveGuest();
                     return { data: { session: session(user), user: wrapUser(user), upgraded }, error: null };
                 } catch (error) {
-                    if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request' || error?.code === 'auth/user-cancelled') return { data: { session: null, user: null }, error: null };
+                    const code = String(error?.code || '');
+                    const popupDropped = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled';
+                    if (popupDropped || popupImpossible(code)) {
+                        const redirected = await startRedirect();
+                        return { data: { session: null, user: null, redirecting: redirected.data?.redirecting === true }, error: redirected.error };
+                    }
                     return { data: { session: null, user: null }, error };
+                }
+            },
+            /** The same sign-in, always as a redirect. */
+            signInWithRedirect() { return startRedirect(); },
+            /**
+             * The answer to a redirect, read when the page comes back. Returns the
+             * signed-in player, or nothing when this page load is an ordinary one.
+             */
+            async getRedirectResult() {
+                if (!auth) return { data: { session: session(identity.current()), user: wrapUser(identity.current()), upgraded: false, returning: false }, error: null };
+                try {
+                    const result = await auth.getRedirectResult();
+                    // An ordinary page load also knows who signed in earlier, so only
+                    // an actual answer from the redirect counts as a return.
+                    const answered = Boolean(result && result.user);
+                    if (!answered) {
+                        return { data: { session: session(identity.current()), user: wrapUser(identity.current()), upgraded: false, returning: false }, error: null };
+                    }
+                    const user = result.user;
+                    if (user.isAnonymous) return { data: { session: session(identity.current()), user: wrapUser(identity.current()), upgraded: false, returning: false }, error: null };
+                    const upgraded = await adoptGuest(user);
+                    identity.leaveGuest();
+                    return { data: { session: session(user), user: wrapUser(user), upgraded, returning: true }, error: null };
+                } catch (error) {
+                    return { data: { session: null, user: null, upgraded: false, returning: true }, error };
                 }
             },
             /**
@@ -416,12 +496,7 @@
                     const credential = sdk.auth.GoogleAuthProvider.credential(idToken);
                     const result = await auth.signInWithCredential(credential);
                     const user = auth.currentUser || result.user;
-                    let upgraded = false;
-                    const guestKey = readGuestKey();
-                    if (guestKey && user && !user.isAnonymous) {
-                        const moved = await data.send({ kind: 'rpc', name: 'adopt_guest', args: {} }, { guestKey });
-                        if (moved.data?.moved === true) { upgraded = true; identity.forgetGuest(); }
-                    }
+                    const upgraded = await adoptGuest(user);
                     identity.leaveGuest();
                     return { data: { session: session(user), user: wrapUser(user), upgraded }, error: null };
                 } catch (error) {

@@ -52,9 +52,15 @@ export function createFakeSdk(user) {
         async signInAnonymously() { throw Object.assign(new Error('ADMIN_ONLY_OPERATION'), { code: 'auth/admin-restricted-operation' }); },
         async signOut() { auth.currentUser = null; tell(); },
         async signInWithPopup() { auth.currentUser = sdk.nextGoogleUser; tell(); return { user: auth.currentUser }; },
-        async signInWithCredential() { return auth.signInWithPopup(); }
+        async signInWithCredential() { return auth.signInWithPopup(); },
+        // A redirect leaves the page; the fake only records the request. The answer
+        // is waiting in `sdk.redirectUser` when the page comes back.
+        async signInWithRedirect() { sdk.redirects.push('google'); },
+        // Firebase sets currentUser as soon as a redirect comes back; the fake does
+        // the same, so what the game reads after a return matches the real thing.
+        async getRedirectResult() { if (sdk.redirectUser) { auth.currentUser = sdk.redirectUser; tell(); } return { user: sdk.redirectUser || null }; }
     };
-    const sdk = { apps: [{}], initializeApp() {}, auth: () => auth, nextGoogleUser: null };
+    const sdk = { apps: [{}], initializeApp() {}, auth: () => auth, nextGoogleUser: null, redirects: [], redirectUser: null };
     sdk.auth.GoogleAuthProvider = class { setCustomParameters() {} };
     return sdk;
 }

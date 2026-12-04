@@ -17,6 +17,13 @@
         { test: /offline|no internet|failed to fetch|network ?error|networkrequestfailed|timeout|timed out|etimedout|econnrefused/i,
           text: 'The connection is not answering. Check your internet and try again.' },
         { test: /cancel/i, text: 'That was cancelled. Nothing has changed.' },
+        // Google's own refusals come first: "this domain is not authorized" has
+        // nothing to do with the player's account, and telling them to sign in
+        // again would be wrong.
+        { test: /unauthorized-domain|redirect_uri_mismatch|origin_mismatch|not authorized to run this operation|domain .* is not authorized/i,
+          text: 'Google will not sign in from this address yet. Open the game at its usual address, or keep playing as a guest — your heroes are safe.' },
+        { test: /operation-not-allowed|provider .* (is )?disabled|not enabled in this project/i,
+          text: 'Google sign-in is not turned on for this game yet. Keep playing as a guest — your heroes are safe.' },
         { test: /jwt|token|session|unauthori[sz]ed|unauthenticated|not authenticated|permission|denied|rls|row-level|policy/i,
           text: 'This account is not allowed to do that. Sign in again and try once more.' },
         { test: /rate ?limit|too many|slow down|flood/i, text: 'That was a little too quick. Wait a moment and try again.' },

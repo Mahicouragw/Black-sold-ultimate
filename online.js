@@ -118,6 +118,9 @@ const OnlineSystem = {
             }
             if (!this.client) throw new Error('No auth provider configured');
             console.log('Auth: client created, attempting session...');
+            // Coming back from Google is the one moment a sign-in answer exists
+            // before any guest can be made. Read it here, first.
+            if (await this.consumeGoogleRedirect()) return;
             const { data: { session } } = await this.client.auth.getSession();
             let activeSession = session;
             if (!activeSession && this.rememberedLink()) {
@@ -141,6 +144,18 @@ const OnlineSystem = {
                 return;
             }
             if (!activeSession) {
+                // A sign-in was started from this device and no answer came back:
+                // say so, instead of leaving the player on a screen that looks
+                // exactly like the one before the tap.
+                let startedSignIn = false;
+                try { startedSignIn = localStorage.getItem('black_sword_google_login_requested') === 'true'; } catch { /* storage refused */ }
+                if (startedSignIn) {
+                    const message = 'Google sign-in did not finish. Tap Continue with Google to try again — your heroes are safe.';
+                    document.querySelectorAll('#google-login-status,#google-signin-status').forEach(node => { node.textContent = message; });
+                    this.status = message;
+                    this.updateIndicators();
+                    window.Game?.addNarrative?.(message, 'system');
+                }
                 const result = await this.client.auth.signInAnonymously({
                     options: { data: { display_name: this.defaultDisplayName() } }
                 });
@@ -673,67 +688,107 @@ const OnlineSystem = {
         this.checkGoogleOriginAllowed();
     },
 
+    /**
+     * Finish a Google sign-in that left the page.
+     *
+     * The website signs in by riding a redirect: the tab goes to Google, the player
+     * chooses an account, and the tab comes back to this same page. The answer is
+     * waiting for us here — and it must be read before a guest is created, or the
+     * returning player would be signed in as a guest of their own device.
+     *
+     * @returns {boolean} true when a player came back signed in
+     */
+    async consumeGoogleRedirect() {
+        const auth = this.client?.auth;
+        if (!auth?.getRedirectResult) return false;
+        let result = null;
+        try {
+            // A slow network must not hold the game on a blank screen.
+            result = await Promise.race([
+                auth.getRedirectResult(),
+                new Promise(resolve => setTimeout(() => resolve(null), 8000))
+            ]);
+        } catch (error) {
+            result = { error };
+        }
+        if (!result) return false;                                  // an ordinary page load
+        if (result.error) {
+            // Google refused, or the account could not be read. Say it once, in the
+            // player's words, and let the game continue as a guest.
+            const message = PlayerMessage.error(result.error, 'Google sign-in did not finish. Tap Continue with Google to try again, or keep playing as a guest.');
+            console.warn('Google redirect did not finish:', result.error?.code || result.error?.message || result.error);
+            document.querySelectorAll('#google-login-status,#google-signin-status').forEach(node => { node.textContent = message; });
+            window.Game?.addNarrative?.(message, 'system');
+            return false;
+        }
+        // Only a real return counts: an ordinary page load also knows who is signed
+        // in from earlier, and that must not run the welcome flow a second time.
+        if (result.data?.returning !== true) return false;
+        const player = result.data?.user;
+        if (!player) return false;
+        this.user = player;
+        this.linked = true;
+        this.ready = true;
+        this.connecting = false;
+        this._readySignal?.();
+        localStorage.setItem('black_sword_google_login_requested', 'true');
+        this.status = 'Online — Google linked';
+        this.updateIndicators();
+        this.registerAuthListener();
+        console.log('Google sign-in completed after the redirect.');
+        await this.welcomeSignedInPlayer().catch(error => {
+            console.warn('Welcome flow issue:', error);
+            this.onboardingFallback(error);
+        });
+        return true;
+    },
+
     async startGoogleRedirect(merge) {
         const status=document.getElementById('google-login-status');
-        if(status)status.textContent='Opening secure Google sign-in…';
+        const say=message=>{ if(status)status.textContent=message; };
+        say('Taking you to Google to choose your account…');
         try{
             if(merge)this.prepareGoogleMerge();
             localStorage.setItem('black_sword_google_login_requested','true');
+            const auth = this.client?.auth;
+            if (!auth) throw new Error('The online service is not ready yet.');
             const isFirebase = String(window.BLACK_SWORD_BACKEND_CONFIG?.provider || '') === 'firebase';
             if (isFirebase) {
-                // Firebase: simple popup, stays on the page.
-                const { data, error } = await this.client.auth.signInWithOAuth({
-                    provider: 'google',
-                    options: { queryParams: { prompt: 'select_account' } }
-                });
+                // A popup is the wrong tool on a phone: the browser closes it the
+                // moment the account is chosen, the result has nowhere to go, and the
+                // player is left on a screen that never changes. This is the same tap
+                // as a redirect, which always comes back to this page signed in.
+                const { data, error } = await auth.signInWithRedirect();
                 if (error) throw error;
-                if (!data?.session) return; // User cancelled popup — no action needed.
-                // Popup succeeded — handle the signed-in user directly.
-                this._googleAuthCallback = true;
-                try {
-                    const switched = Boolean(this.user?.id && this.user.id !== data.session.user.id);
-                    if (switched) this.authRevision++;
-                    this.user = data.session.user;
-                    this.linked = true;
-                    this.ready = true;
-                    // Anyone waiting on whenReady() can go now.
-                    this._readySignal?.();
-                    if (switched) this.resubscribe();
-                    if (status) status.textContent = '✅ Successfully logged in! Preparing your adventure…';
-                    document.getElementById('google-login-panel')?.classList.add('hidden');
-                    // Auto-clear the success message after 4 seconds.
-                    setTimeout(() => { if (status) status.textContent = ''; }, 4000);
-                    await this.welcomeSignedInPlayer().catch(welcomeErr => {
-                        console.warn('Welcome flow issue:', welcomeErr);
-                        this.onboardingFallback(welcomeErr);
-                    });
-                } finally {
-                    this._googleAuthCallback = false;
+                if (data?.redirecting) {
+                    say('Google is opening. Choose your account and the game comes back by itself.');
+                    return;
                 }
-            } else {
-                // Neon legacy: full-page redirect.
-                const back=new URL(location.href);
-                back.hash='';
-                for(const key of [...back.searchParams.keys()])back.searchParams.delete(key);
-                back.searchParams.set('source','app');
-                const {error}=await this.client.auth.signInWithOAuth({
-                    provider:'google',
-                    options:{redirectTo:back.toString(),queryParams:{prompt:'select_account'}}
-                });
-                if(error)throw error;
+                say('Google sign-in did not open. Tap Continue with Google again, or keep playing as a guest.');
+                return;
             }
+            // The older Neon backend signs in with a full-page redirect of its own,
+            // and remembers which page to come back to.
+            const back=new URL(location.href);
+            back.hash='';
+            for(const key of [...back.searchParams.keys()])back.searchParams.delete(key);
+            back.searchParams.set('source','app');
+            const {error}=await auth.signInWithOAuth({
+                provider:'google',
+                options:{redirectTo:back.toString(),queryParams:{prompt:'select_account'}}
+            });
+            if(error)throw error;
+            say('Google is opening. Choose your account and the game comes back by itself.');
         }catch(e){
             this.clearGoogleFlow();
             const code = String(e?.code || e?.status || '');
             const isBlocked = code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request';
             const isNotConfigured = /not.configured|not.enabled|403|api[_-]?key/i.test(String(e?.message || code));
-            if (status) {
-                status.textContent = isBlocked
-                    ? 'Google sign-in was blocked by your browser. Allow pop-ups for this site and try again. Your guest heroes are safe.'
-                    : isNotConfigured
-                        ? 'Google sign-in isn\u2019t set up yet. Your guest heroes are safe \u2014 you can keep playing as a guest.'
-                        : 'Google sign-in couldn\u2019t open on this device. Your guest heroes are safe \u2014 try again on Wi-Fi or in Chrome.';
-            }
+            say(isBlocked
+                ? 'Google sign-in was blocked by your browser. Allow pop-ups for this site and try again. Your guest heroes are safe.'
+                : isNotConfigured
+                    ? 'Google sign-in is not set up for this address yet. Your guest heroes are safe — you can keep playing as a guest.'
+                    : 'Google sign-in could not open here. Your guest heroes are safe — try again, or in Chrome.');
             console.error('Google sign-in failed:', e?.message || e?.code || e);
         }
     },

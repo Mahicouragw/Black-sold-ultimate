@@ -4,6 +4,42 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## Signing in on the website: a redirect, not a popup (7.87.0)
+
+The owner's report was specific this time, and it was about the site rather than
+the installed app: *"when I click on continue with Google it takes me to choose an
+account, I select the account, but it is not signing in."*
+
+The button was running `signInWithPopup`. A phone browser — and every in-app
+browser — closes that window the moment the account is chosen, so the result has
+nowhere to go. Firebase reports the closed window as a cancellation, the backend
+shim translated that into "no session, no error", and the click ended with the
+screen exactly as it was before the tap. Nothing was broken in the database; the
+sign-in never got that far.
+
+The website now signs in the way a static page always should:
+
+```
+tap → the tab leaves for accounts.google.com → account chosen
+    → the tab comes back to the same page → getRedirectResult() → signed in, hero restored
+```
+
+- `online-backend.js` gained `signInWithRedirect()` and `getRedirectResult()`, and
+  a popup that a browser kills now continues as a redirect instead of vanishing.
+- `online.js` reads the redirect answer **before** a guest can be created
+  (`consumeGoogleRedirect()`), so a returning player is never turned into a guest
+  of their own device, and the welcome flow runs once.
+- A sign-in that returns no answer, or a refusal such as an unregistered domain,
+  is now said out loud in the player's words — the silent screen is gone.
+- The guest hand-over (`adopt_guest`) is no longer able to take a successful
+  sign-in down with it: if the server cannot answer, the player simply stays
+  signed in.
+
+`tests/web-signin-v787.test.mjs` drives every hop with a fake Firebase SDK and a
+real PostgreSQL loaded from `server/sql/`, including the phone case (popup closed
+after the account was chosen), the ordinary page load that must not be mistaken
+for a return, and a refused redirect that still lets the game open.
+
 ## The world's own voice, and no machinery on the screen (7.86.0)
 
 A player never needs to know how the game is built. Until this release the words
