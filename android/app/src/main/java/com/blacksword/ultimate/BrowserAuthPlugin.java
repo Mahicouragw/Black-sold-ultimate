@@ -30,7 +30,10 @@ public class BrowserAuthPlugin extends Plugin {
     private static final String SCHEME = "blacksword";
     /** The last answer, kept until the page has taken it. */
     private JSObject pending;
-    private static final String CHROME = "com.android.chrome";
+    /** The last link handed to the page, so a resume does not repeat it. */
+    private String lastDelivered;
+    /** Browsers to try, in the order a player expects to find their Google account. */
+    private static final String[] BROWSERS = {"com.android.chrome", "com.chrome.beta", "org.chromium.chrome"};
 
     /** Open a https page in Chrome, or in any browser when Chrome is absent. */
     @PluginMethod
@@ -42,22 +45,35 @@ public class BrowserAuthPlugin extends Plugin {
         }
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        view.addCategory(Intent.CATEGORY_BROWSABLE);
         // Chrome first: the player's accounts and their Google session live
         // there, so the account chooser is the one they expect to see.
-        try {
+        for (String browser : BROWSERS) {
             Intent chrome = new Intent(view);
-            chrome.setPackage(CHROME);
-            getContext().startActivity(chrome);
-            call.resolve();
-            return;
-        } catch (Exception ignored) {
-            // Chrome is not installed; the system browser will do.
+            chrome.setPackage(browser);
+            if (start(chrome)) {
+                JSObject answer = new JSObject();
+                answer.put("opened", browser);
+                call.resolve(answer);
+                return;
+            }
         }
+        // No Chrome, or this phone keeps Chrome hidden: any browser will do.
+        if (start(view)) {
+            JSObject answer = new JSObject();
+            answer.put("opened", "browser");
+            call.resolve(answer);
+            return;
+        }
+        call.reject("No browser is installed on this phone");
+    }
+
+    private boolean start(Intent intent) {
         try {
-            getContext().startActivity(view);
-            call.resolve();
+            getContext().startActivity(intent);
+            return true;
         } catch (Exception error) {
-            call.reject("No browser is installed on this phone");
+            return false;
         }
     }
 
@@ -78,6 +94,8 @@ public class BrowserAuthPlugin extends Plugin {
     @Override
     protected void handleOnStart() {
         // A cold start straight from the link: the launch intent holds the answer.
+        // The same launch intent is offered again on every later resume, and the
+        // answer is handed over once.
         if (getActivity() != null) deliver(getActivity().getIntent());
     }
 
@@ -86,6 +104,10 @@ public class BrowserAuthPlugin extends Plugin {
         Uri data = intent == null ? null : intent.getData();
         if (data == null || !SCHEME.equalsIgnoreCase(String.valueOf(data.getScheme()))) return;
         if (!"auth-callback".equalsIgnoreCase(String.valueOf(data.getHost()))) return;
+        // Android offers the launch intent again on every resume. One answer is
+        // handed over once, not once per resume.
+        if (data.toString().equals(lastDelivered)) return;
+        lastDelivered = data.toString();
         JSObject payload = new JSObject();
         payload.put("url", data.toString());
         String token = data.getQueryParameter("id_token");

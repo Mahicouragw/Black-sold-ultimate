@@ -201,3 +201,51 @@ test('progress is written when the app goes away, and no save button is offered'
     assert.match(online, /addEventListener\('pagehide', flush\)/);
     assert.match(online, /visibilitychange/);
 });
+
+// ── 5. Inside the app the sign-in panel is never a dead end (7.83.1) ────────
+const WEBVIEW_UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36';
+
+async function appRuntime(t, { native = true } = {}) {
+    const { window, dom } = await createRuntime();
+    t.after(() => dom.window.close());
+    Object.defineProperty(window.navigator, 'userAgent', { value: WEBVIEW_UA, configurable: true });
+    window.BLACK_SWORD_BACKEND_CONFIG = { provider: 'firebase', firebase: { projectId: 'test' } };
+    if (native) window.Capacitor = { platform: 'android', isNativePlatform: () => true, Plugins: {} };
+    const O = window.OnlineSystem;
+    O.isOffline = () => false;
+    return { window, O };
+}
+
+test('the app no longer answers Continue with Google with "blocked inside app WebViews"', async t => {
+    const { window, O } = await appRuntime(t);
+    O.openGoogleDialog(false);
+    const status = window.document.getElementById('google-login-status').textContent;
+    assert.doesNotMatch(status, /blocked inside app WebViews/i, 'the dead end is gone from the installed app');
+    assert.match(status, /Chrome|account/i, 'and it says where the account chooser will appear');
+    const buttons = [...window.document.querySelectorAll('#google-signin-render button')];
+    assert.ok(buttons.length >= 1, 'a real button is offered instead of an instruction');
+    assert.match(buttons[0].textContent, /Continue with Google/);
+});
+
+test('a page in some other app’s web view still explains why Google will not sign in', async t => {
+    const { window, O } = await appRuntime(t, { native: false });
+    O.openGoogleDialog(false);
+    assert.match(window.document.getElementById('google-login-status').textContent, /blocked inside app WebViews|web view/i);
+});
+
+test('Chrome can actually be started: the build declares the browsers and the return link', async () => {
+    const manifest = await readFile('android/app/src/main/AndroidManifest.xml', 'utf8');
+    assert.match(manifest, /android:scheme="https"/, 'the browser intents are visible to the app (Android 11 and later)');
+    assert.match(manifest, /com\.android\.chrome/, 'Chrome is named');
+    assert.match(manifest, /android:host="auth-callback"/, 'and the answer comes back to the game');
+    const plugin = await readFile('android/app/src/main/java/com/blacksword/ultimate/BrowserAuthPlugin.java', 'utf8');
+    assert.match(plugin, /BROWSERS/, 'Chrome is tried first, then any browser');
+    assert.match(plugin, /start\(view\)/, 'a phone without Chrome still opens a browser');
+});
+
+test('the sign-in page always offers a way back, even if Chrome ignores the jump', async () => {
+    const page = await readFile('auth-bridge.html', 'utf8');
+    assert.match(page, /id="open-app"/, 'an Open the game link is on the page');
+    assert.match(page, /location\.href = link/, 'the page tries to jump by itself first');
+    assert.match(page, /openApp\.hidden = false/, 'and offers the tap when the jump is ignored');
+});

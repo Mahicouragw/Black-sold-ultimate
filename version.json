@@ -1,8 +1,8 @@
 {
-  "version_name": "7.83.0",
-  "version_code": 54,
+  "version_name": "7.83.1",
+  "version_code": 55,
   "title": "Update to the latest version",
-  "changelog": "Continue with Google now runs in Chrome: pick your account there and the game comes back by itself, already signed in, with your account's own heroes restored. A Player ID belongs to an account, so a guest hero no longer invents one. Voice commands start listening as soon as the panel opens, the narrator and the gesture menus read only the line under your finger, and the Christmas Game Hall is open in the world for the whole festival instead of waiting to be asked for.",
+  "changelog": "Continue with Google no longer stops at a message: inside the app the button opens Chrome by itself, the phone now allows the app to start Chrome at all, and the sign-in page always offers Open the game if Chrome ignores the jump back. If no browser can be started, the account chooser inside the app still signs you in.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false
 }
