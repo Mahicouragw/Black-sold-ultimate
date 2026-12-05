@@ -51,60 +51,81 @@
  * hands this page to Chrome instead. Chrome holds the player's Google session, so
  * the chooser that appears is the familiar one. The answer comes back to the app
  * through the blacksword://auth-callback link, which Android routes to the game.
+ *
+ * 7.88.0 — this page no longer waits in a window. It used to call
+ * signInWithPopup: on a phone Chrome opens that as another tab, and when the
+ * account was chosen the result often never came back, leaving "Waiting for
+ * Google…" on the screen for ever (the owner's screenshot). The whole page now
+ * rides a redirect instead — the tab leaves for Google, returns here, and the
+ * answer is read on arrival — and the return to the game is attempted by itself
+ * with an intent:// link (which Chrome opens without asking) before falling back
+ * to blacksword:// and to the button.
  */
 (function () {
     const config = window.BLACK_SWORD_BACKEND_CONFIG || {};
     const status = document.getElementById('status');
     const button = document.getElementById('continue');
-    const back = document.getElementById('back');
-    const firebaseConfig = config.firebase || {};
-
     const openApp = document.getElementById('open-app');
+    const firebaseConfig = config.firebase || {};
+    const PACKAGE = 'com.blacksword.ultimate';
+
     const say = text => { if (status) status.textContent = text; };
+
+    /** Leaving the page, in a way a test can watch instead of navigating. */
+    const jump = url => {
+        const watcher = window.__bridge?.onJump;
+        if (typeof watcher === 'function') { watcher(url); return; }
+        try { window.location.href = url; } catch (error) { /* the button is still there */ }
+    };
+
+    /** The two links that lead back into the installed game. */
+    const linkFor = query => ({
+        plain: `blacksword://auth-callback?${query}`,
+        intent: `intent://auth-callback?${query}#Intent;scheme=blacksword;package=${PACKAGE};end`
+    });
+    const waiting = () => { button.disabled = true; button.textContent = 'Waiting for Google…'; };
+    const ready = label => { button.disabled = false; button.textContent = label || 'Continue with Google'; };
+
     /**
      * Hand the answer back to the app.
      *
-     * Chrome sometimes ignores a jump to an app link that no tap started, so the
-     * jump is attempted and then offered as a plain button: the player taps once
-     * and the game is back, instead of being left on a page that does nothing.
+     * Chrome refuses a jump to an app link that no tap started, but it opens an
+     * intent:// link of the right package without asking, so that is tried first
+     * and the plain link after. The button is always there if both are refused —
+     * the player taps once instead of being stranded.
      */
-    const backToApp = query => {
-        const link = `blacksword://auth-callback?${query}`;
-        if (openApp) { openApp.href = link; openApp.hidden = false; openApp.textContent = 'Open the game'; }
-        say('Signed in. Opening the game…');
-        try { window.location.href = link; } catch (error) { /* the button below is the way back */ }
+    const returnToGame = (query, { signedIn = true } = {}) => {
+        const { plain, intent } = linkFor(query);
+        if (openApp) { openApp.href = plain; openApp.hidden = false; openApp.textContent = 'Open the game'; }
+        say(signedIn ? 'Signed in. Opening the game…' : 'Opening the game…');
+        // A moment's pause so the sentence is read before Chrome leaves the page.
         window.setTimeout(() => {
-            if (document.visibilityState === 'visible') {
-                say('Tap Open the game to go back, already signed in.');
-                try { openApp?.focus(); } catch (error) { /* the button is still there */ }
-            }
-        }, 1200);
+            jump(intent);
+            window.setTimeout(() => { jump(plain); }, 700);
+        }, 250);
+        window.setTimeout(() => {
+            if (document.visibilityState !== 'visible') return;
+            say(signedIn ? 'Tap Open the game to go back, already signed in.' : 'Tap Open the game to go back.');
+            try { openApp?.focus(); } catch (error) { /* the button is still there */ }
+        }, 3000);
     };
 
     function fail(error) {
         const code = String(error?.code || '');
         const message = String(error?.message || error || '');
         if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(code)) {
-            say('Sign-in was cancelled. Tap the button to try again, or go back to the game.');
-            button.disabled = false;
-            button.textContent = 'Continue with Google';
-            return;
-        }
-        if (/unauthorized-domain/i.test(code)) {
+            say('The Google window closed before an account was chosen. Tap Continue with Google to try again, or go back to the game.');
+        } else if (/unauthorized-domain|redirect_uri_mismatch/i.test(code)) {
             say('This page is not allowed to sign in yet. Go back to the game and play as a guest — your heroes are safe.');
         } else if (/network|offline/i.test(code + message)) {
             say('Sign-in needs a connection. Check your internet and tap the button again.');
         } else {
-            say('Google sign-in could not finish here. Go back to the game and try again.');
+            say('Google sign-in could not finish here. Tap Continue with Google to try again, or go back to the game.');
         }
-        button.disabled = false;
-        button.textContent = 'Continue with Google';
+        ready();
     }
 
-    // The game's own link is declared on its activity. If the player arrives here
-    // on a phone that has the game, the way back is always one tap away, even
-    // before anything is tapped: Chrome may refuse a jump to an app link that no
-    // tap started.
+    // The way back is always one tap away, even before anything is tapped.
     if (openApp && openApp.hidden) { openApp.hidden = false; openApp.textContent = 'Open the game'; }
 
     let auth = null;
@@ -118,29 +139,68 @@
         return;
     }
 
+    /** A freshly minted token: one held before sign-in may already be an hour old. */
+    const tokenFor = async user => {
+        try { return await user.getIdToken(true); }
+        catch (error) { return user.getIdToken(); }
+    };
+
+    // Coming back from Google: the answer is waiting here, on arrival.
+    const returning = (async () => {
+        if (typeof auth.getRedirectResult !== 'function') return false;
+        let result = null;
+        try { result = await auth.getRedirectResult(); }
+        catch (error) { fail(error); return false; }
+        const user = result?.user;
+        if (!user) {
+            // This page left for Google a moment ago and has come back with no
+            // answer at all: say so, instead of looking exactly like the page
+            // before the tap.
+            let started = 0;
+            try { started = Number(window.sessionStorage.getItem('black_sword_bridge_started') || 0); } catch (error) { /* private mode */ }
+            if (started && Date.now() - started < 10 * 60 * 1000) {
+                say('Google did not finish signing in. Tap Continue with Google to try again, or go back to the game.');
+                ready();
+            }
+            return false;
+        }
+        try { window.sessionStorage.removeItem('black_sword_bridge_started'); } catch (error) { /* private mode */ }
+        say(`Signed in as ${user.displayName || user.email || 'your account'}. Returning to the game…`);
+        returnToGame(`id_token=${encodeURIComponent(await tokenFor(user))}`);
+        return true;
+    })();
+
     button.addEventListener('click', async () => {
-        button.disabled = true;
-        button.textContent = 'Waiting for Google…';
-        say('Choose your account in the Google window.');
+        waiting();
+        say('Choose your account in Google. This page comes back by itself.');
         try {
             const provider = new window.firebase.auth.GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
-            const result = await auth.signInWithPopup(provider);
-            const user = result?.user || auth.currentUser;
-            if (!user) throw new Error('No account was returned');
-            say(`Signed in as ${user.displayName || user.email || 'your account'}. Returning to the game…`);
-            // A freshly minted token: the one held before sign-in may already be
-            // an hour old on a phone that has been open all day.
-            const token = await user.getIdToken(true);
-            backToApp(`id_token=${encodeURIComponent(token)}`);
+            // The whole page rides the redirect. No window has to survive, so a
+            // phone browser cannot lose the answer the way it did with a popup.
+            try { window.sessionStorage.setItem('black_sword_bridge_started', String(Date.now())); } catch (error) { /* private mode */ }
+            await auth.signInWithRedirect(provider);
+            // The page is leaving for Google. If the browser keeps it here, the
+            // player is told what to do instead of watching a spinner for ever.
+            window.setTimeout(() => {
+                if (document.visibilityState !== 'visible') return;
+                say('Google did not open. Tap Continue with Google again, or go back to the game.');
+                ready('Continue with Google');
+            }, 4000);
         } catch (error) {
             fail(error);
         }
     });
 
     // The chooser always appears, even when this browser already holds a Google
-    // session, because the player asked to choose the account themselves. That
-    // is what prompt=select_account above does.
+    // session, because the player asked to choose the account themselves.
+    returning.catch(() => { /* an ordinary visit */ });
+
+    // What this page is doing, for the tests that pin the round trip.
+    window.__bridge = {
+        linkFor, returnToGame, say,
+        state: () => ({ status: status?.textContent || '', button: button.textContent, disabled: button.disabled, openApp: openApp?.getAttribute('href') || null })
+    };
 
     window.setTimeout(() => { try { button.focus(); } catch (error) { /* the player can still tap */ } }, 300);
 })();

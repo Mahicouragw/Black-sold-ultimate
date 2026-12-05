@@ -258,6 +258,6 @@ test('Chrome can actually be started: the build declares the browsers and the re
 test('the sign-in page always offers a way back, even if Chrome ignores the jump', async () => {
     const page = await readFile('auth-bridge.html', 'utf8');
     assert.match(page, /id="open-app"/, 'an Open the game link is on the page');
-    assert.match(page, /location\.href = link/, 'the page tries to jump by itself first');
+    assert.match(page, /jump\(intent\)/, 'the page tries to jump by itself first');
     assert.match(page, /openApp\.hidden = false/, 'and offers the tap when the jump is ignored');
 });
