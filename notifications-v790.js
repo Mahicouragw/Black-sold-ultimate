@@ -58,6 +58,8 @@
         timer: null,
         busy: false,
         phoneReady: false,
+        /** The phone's address for notices, when it has one. */
+        token: '',
         started: false,
         away: new Set(),
 
@@ -438,6 +440,20 @@
             } else if (status) {
                 status.textContent = 'The phone has not allowed notifications for this game yet. You can allow them in the phone\'s settings for this app.';
             }
+        },
+
+        /**
+         * The phone's own address for notices, handed over by `push-v792.js`.
+         *
+         * <p>It is kept with the account on this device and nowhere else. The step
+         * that hands it to the account is the small server function that posts
+         * notices; until that is in place the address waits here and nothing is
+         * sent anywhere.
+         */
+        sendToken(token) {
+            const value = clean(token);
+            if (!value) return;
+            this.token = value;
         },
 
         /** A notice the player asked for, so they can see and hear it work. */
