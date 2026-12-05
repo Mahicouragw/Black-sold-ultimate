@@ -28,6 +28,9 @@ public class MainActivity extends BridgeActivity {
         // Notices that arrive while the game is behind another app, and the once
         // a day reminder that Android wakes the app for.
         registerPlugin(NotificationsPlugin.class);
+        // The phone's own speech recogniser, with the microphone asked for only at
+        // the moment the player taps the voice button.
+        registerPlugin(SpeechInputPlugin.class);
         super.onCreate(savedInstanceState);
 
         UpdateManager.AppActivityHolder.set(this);

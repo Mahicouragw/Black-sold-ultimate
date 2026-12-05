@@ -9,6 +9,12 @@
     const apply = () => {
         if (!window.Game || !window.WorldData || !Game.enemyDefeated) return false;
 
+        // A hero's badges are restored with the hero. Until that has happened the
+        // state is empty, so every badge looks newly earned — which is why an old
+        // hero used to hear a list of achievements read out on every start, and was
+        // paid for them again. Nothing unlocks before the ledger is back.
+        let restored = false;
+
         const ensureState = () => {
             if (!Array.isArray(Game.state.achievements)) Game.state.achievements = [];
             if (!Game.state.achievementStats || typeof Game.state.achievementStats !== 'object') Game.state.achievementStats = { arenaWinsTotal: 0 };
@@ -57,6 +63,7 @@
         }
 
         function evaluate() {
+            if (!restored) return;
             ensureState();
             const s = Game.state;
             if (!s.player) return;
@@ -117,15 +124,46 @@
         };
         const oldContinue = Game.continueGame.bind(Game);
         Game.continueGame = function () {
-            oldContinue();
+            const loaded = oldContinue();
             try {
                 const saved = JSON.parse(localStorage.getItem(this.state.saveKey) || '{}');
                 this.state.achievements = saved.achievements || [];
                 this.state.achievementStats = saved.achievementStats || { arenaWinsTotal: 0 };
             } catch (e) { /* fresh ledger */ }
+            // A hero that was restored can earn what it has not earned yet; a hero
+            // that was not restored has nothing to judge.
+            restored = Boolean(loaded && this.state.player);
+            if (restored) evaluate();
+            return loaded;
         };
 
-        evaluate();
+        /** The badges written in this hero's own save, or null when the hero has
+         *  never been saved (a brand new hero, whose ledger is honestly empty). */
+        const savedLedger = game => {
+            try {
+                const raw = localStorage.getItem(game.state.saveKey);
+                if (!raw) return null;
+                const saved = JSON.parse(raw);
+                return Array.isArray(saved?.achievements) ? saved.achievements : [];
+            } catch { return []; }
+        };
+
+        // A brand new hero is saved for the first time when their adventure
+        // begins. That is the moment their (empty) ledger becomes the one to
+        // judge, so the first save of a hero that has no save yet opens the gate.
+        const oldSaveHero = Game.save.bind(Game);
+        Game.save = function () {
+            const firstSave = !restored && Boolean(this.state.player && this.state.activeHeroId)
+                && savedLedger(this) === null;
+            const result = oldSaveHero();
+            if (firstSave) { restored = true; evaluate(); }
+            return result;
+        };
+
+        // The list itself is readable by the hub panel, so the badges live where a
+        // player looks for them instead of scrolling past in the story log.
+        Game.achievementList = () => ACHIEVEMENTS.map(a => ({ id: a.id, name: a.name, desc: a.desc, gold: a.gold || 200 }));
+        Game.achievementsRestored = () => restored;
         console.log('v20 Achievements active —', ACHIEVEMENTS.length, 'badges');
         return true;
     };

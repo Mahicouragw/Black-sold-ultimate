@@ -4,6 +4,48 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## What the game says when it opens (7.91.0)
+
+The owner's report: opening the game read out a list of achievements every time,
+and what he wanted to hear was the hero, the place, the ways out, and anything
+waiting.
+
+The cause was not the wording. `hunt-achievements-v20.js` judged the badges at
+load time, before `continueGame()` had restored them: the ledger was empty, so
+every badge looked newly earned — announced on every start *and paid again on
+every start*. The ledger is now restored first and judged after, and a brand new
+hero's first save is what opens it. A badge earned during play still unlocks and
+still pays, once.
+
+`welcome-v791.js` says one line, before the room describes itself:
+
+```
+Welcome back, Mahi. You are at Aurora City — Market Square.
+You can go north, east and up. 2 things are waiting for you.
+```
+
+Every part is a fact: the name, the place, the exits that exist, and the number
+of notices actually waiting. A part with nothing behind it is left out, and
+nothing is said at all when no hero was restored.
+
+**The badges are in the social hub** (`achievements-social-v791.js`): a list with
+🏆 and 🔒, "2 of 15 earned", the gold each one pays, and **Read my achievements
+aloud** for a player who would rather listen.
+
+## Permissions are asked when they are needed (7.91.0)
+
+| Permission | When | If refused |
+|---|---|---|
+| Notifications | once, a few seconds into the first opening after installing | the switch in Settings stays available, and the game says so in words |
+| Microphone | at the moment the voice button is tapped, never at start-up | one sentence, and the typed command box keeps working |
+
+`SpeechInputPlugin` gives the installed game a microphone that works: a wrapped
+page has no browser speech recognition, so the voice button used to say "not
+supported by this browser" inside the app. Android's own recogniser answers
+instead, in the language chosen for commands, and `voice-native-v791.js` feeds the
+heard words through exactly the same translation and command path as before. A
+browser without the app is untouched.
+
 ## Notifications that reach the phone (7.90.0)
 
 The bell panel used to be a picture of a bell — four headings and four "No

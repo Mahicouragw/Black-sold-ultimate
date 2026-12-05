@@ -25,6 +25,12 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Voice commands are heard by the phone's own recogniser. Android 11
+             and later hide it unless it is named here, and the voice button would
+             then find nothing to listen with. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <application
@@ -99,4 +105,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- The daily reminder is set again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The microphone is part of voice commands. It is asked for when the player
+         taps the voice button, never at start-up. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 </manifest>
