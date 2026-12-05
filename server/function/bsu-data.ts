@@ -95,7 +95,56 @@ async function netKey(request) {
   return address ? (await sha256('bsu-net:' + address)).slice(0, 24) : '';
 }
 
-export function createHandler({ db, verify, limit = 300 }) {
+/* ---------- a notice that reaches a player whose game is closed ----------
+ * Five kinds of write are meant for exactly one other player: a friend request,
+ * a guild invitation, a fight invitation, a room invitation and a message. The
+ * writer already sees the game; the player who is waiting does not, and until
+ * now only learned of it by opening the game and looking.
+ *
+ * So every such write that succeeds is followed by a notice. The answer to the
+ * write is sent back first and the notice is posted afterwards, so a slow notice
+ * service never slows a player down, and a notice that cannot be posted never
+ * turns a stored request into an error.
+ */
+const NOTICE_TABLES = new Set(['friend_requests', 'guild_invites', 'combat_group_invites', 'chat_room_invites', 'messages']);
+const MAX_NOTICES = 5;
+
+/** The notice a stored write deserves, or null when it deserves none. */
+export function noticeRequest(player, body, result) {
+  if (!result || result.error) return null;
+  if (body?.kind !== 'query' || !NOTICE_TABLES.has(String(body?.table || ''))) return null;
+  if (!['insert', 'upsert'].includes(String(body?.action || ''))) return null;
+  const rows = Array.isArray(body?.values) ? body.values : [body?.values];
+  const to = [];
+  for (const row of rows) {
+    const uid = typeof row?.receiver_id === 'string' ? row.receiver_id.trim() : '';
+    if (uid && uid !== player.uid && !to.includes(uid)) to.push(uid);
+  }
+  if (!to.length) return null;
+  // Only the message text travels; nothing else about the row leaves the database.
+  const text = rows.map((row) => (typeof row?.body === 'string' ? row.body.slice(0, 300) : '')).find(Boolean);
+  return { to: to.slice(0, MAX_NOTICES), table: String(body.table), from: player.uid, row: text ? { body: text } : {} };
+}
+
+/** The proof notice, asked for from the settings screen. It goes to this phone only. */
+export function proofRequest(player, body, result) {
+  if (!result || result.error) return null;
+  if (body?.kind !== 'rpc' || String(body?.name || '') !== 'push_test') return null;
+  if (result.data?.requested !== true) return null;
+  return { to: [player.uid], test: true };
+}
+
+/** Work that is allowed to finish after the player already has the answer. */
+const later = (work) => {
+  const run = Promise.resolve(work).catch(() => {});
+  try {
+    const wait = globalThis.EdgeRuntime?.waitUntil;
+    if (typeof wait === 'function') wait.call(globalThis.EdgeRuntime, run);
+  } catch (_error) { /* an older runtime: the promise still runs on its own */ }
+  return run;
+};
+
+export function createHandler({ db, verify, notify, limit = 300 }) {
   const hits = new Map();
   const allowed = (uid) => {
     const now = Date.now(), entry = hits.get(uid);
@@ -139,6 +188,10 @@ export function createHandler({ db, verify, limit = 300 }) {
     try {
       const result = await db(player, body);
       if (!result || typeof result !== 'object') throw new Error('bad answer');
+      if (notify) {
+        const notice = noticeRequest(player, body, result) || proofRequest(player, body, result);
+        if (notice) later(notify(notice));
+      }
       return json({ data: result.data ?? null, error: result.error ?? null });
     } catch (_error) {
       return refuse('server', 'The online service cannot be reached right now.', 502);
@@ -159,5 +212,14 @@ if (typeof Deno !== 'undefined') {
     if (!response.ok) throw new Error('database ' + response.status);
     return await response.json();
   };
-  Deno.serve(createHandler({ db, verify: (token) => verifyFirebaseToken(token, { project: PROJECT }) }));
+  /** Asks the sender to post one notice. Only this function holds the service key. */
+  const notify = async (notice) => {
+    if (!SUPABASE_URL || !SERVICE_KEY) return;
+    await fetch(SUPABASE_URL + '/functions/v1/bsu-push', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(notice),
+    });
+  };
+  Deno.serve(createHandler({ db, notify, verify: (token) => verifyFirebaseToken(token, { project: PROJECT }) }));
 }

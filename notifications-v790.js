@@ -49,6 +49,13 @@
         return plugin && typeof plugin.show === 'function' ? plugin : null;
     };
 
+    /** The phone's address for notices, as `push-v792.js` keeps it on this device. */
+    const readToken = () => {
+        const kept = clean(window.Push?.token);
+        if (kept) return kept;
+        try { return clean(localStorage.getItem('bsu_push_token_v1')); } catch { return ''; }
+    };
+
     const Notifications = {
         enabled: true,
         hour: 9,
@@ -452,8 +459,29 @@
          */
         sendToken(token) {
             const value = clean(token);
-            if (!value) return;
+            if (!value) return Promise.resolve(false);
             this.token = value;
+            return this.keepToken(value);
+        },
+
+        /**
+         * Keep the phone's address with the account, so that a friend request, a
+         * guild invitation, a room invitation or a message can find this phone
+         * while the game is closed.
+         *
+         * <p>The address says nothing about the player and cannot be read back by
+         * anyone: only the part of the game that posts notices sees it. If the
+         * player is not signed in yet, this answers "not kept" and the next
+         * opening tries again.
+         */
+        async keepToken(value) {
+            const client = window.OnlineSystem?.client;
+            const me = window.OnlineSystem?.user;
+            if (!client || !me?.id) return false;
+            try {
+                const { error } = await client.rpc('register_push', { token: value, platform: 'android' });
+                return !error;
+            } catch { return false; }
         },
 
         /** A notice the player asked for, so they can see and hear it work. */
@@ -481,10 +509,27 @@
                     route: 'notifications-panel'
                 });
             } catch { /* reported through the status line below */ }
-            const line = 'A test notification has been sent to your phone.';
+            // The same notice again, this time through the notice service, so the
+            // player can close the game and watch it arrive with the game closed.
+            const away = await this.keepToken(this.token || readToken());
+            if (away) await this.testFromOutside();
+            const line = away
+                ? 'A test notification has been sent to your phone. Close the game and it will still arrive.'
+                : 'A test notification has been sent to your phone.';
             if (status) status.textContent = line;
             this.say(line);
             return true;
+        },
+
+        /** Ask the game to post one notice to every phone kept for this account. */
+        async testFromOutside() {
+            const client = window.OnlineSystem?.client;
+            const me = window.OnlineSystem?.user;
+            if (!client || !me?.id) return false;
+            try {
+                const { data, error } = await client.rpc('push_test', {});
+                return !error && data?.requested === true;
+            } catch { return false; }
         },
 
         /* ---------- keeping watch ---------- */

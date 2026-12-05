@@ -255,7 +255,20 @@ keeps the address on the device, hands it to the game once, answers taps with th
 right panel, and stays silent in Settings apart from one true sentence. The
 account side is `bsu_social.push_devices` (migration `bsu_push_devices`, no RLS
 policies). The sender waits for the `FCM_SERVICE_ACCOUNT` secret. Test:
-`tests/push-v792.test.mjs`. If Chrome asks “Continue to Black Sword
+`tests/push-v792.test.mjs`.
+
+**7.93.0 — the sender, so the notice arrives with the game closed.** The phone's
+address is now kept with the account (`rpc_register_push`, `push-v792.js` retries
+while the player signs in), and the new edge function `bsu-push` posts one
+message per phone through `https://fcm.googleapis.com/v1/projects/…/messages:send`
+using the `FCM_SERVICE_ACCOUNT` secret (a one-hour signed assertion, exchanged
+for a pass that is kept for fifty minutes and never stored). `bsu-data` asks for
+the notice only after a write that succeeded, only for the `receiver_id`, and
+only after the answer is already on its way. An address Google calls dead is
+deleted. Settings → Test now proves it end to end. Tests:
+`tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
+
+If Chrome asks “Continue to Black Sword
 Ultimate?” when the game opens, that is Android confirming the app link — the
 `intent://` link the page now tries first normally skips that question.
 

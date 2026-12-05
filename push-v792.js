@@ -41,7 +41,10 @@
         token: readToken(),
         registered: false,
         wired: false,
+        saved: false,
         lastRoute: '',
+        /** How long to wait before trying again to keep the address with the account. */
+        waitMs: 15000,
 
         available() {
             return Boolean(plugin());
@@ -100,6 +103,34 @@
             } catch { /* the game is not up yet; the route is kept */ }
         },
 
+        /**
+         * Keep the address with the account, so a notice can find this phone while
+         * the game is closed.
+         *
+         * <p>The address on its own says nothing about the player; it only means
+         * "this app on this phone". The game keeps it with the account and never
+         * shows it, speaks it or writes it anywhere else. If the player is not
+         * signed in yet this answers "not kept", and the next try waits.
+         */
+        save() {
+            const token = clean(this.token);
+            if (!token || this.saved) return Promise.resolve(this.saved);
+            const hand = window.Notifications?.sendToken;
+            if (typeof hand !== 'function') return Promise.resolve(false);
+            return Promise.resolve(hand.call(window.Notifications, token))
+                .then(kept => { this.saved = kept === true; return this.saved; })
+                .catch(() => false);
+        },
+
+        /** Try a few times: signing in can finish well after the address arrives. */
+        async saveUntilKept() {
+            for (let attempt = 0; attempt < 8 && !this.saved; attempt++) {
+                if (await this.save()) return true;
+                await new Promise(done => setTimeout(done, this.waitMs));
+            }
+            return this.saved;
+        },
+
         wire() {
             const service = plugin();
             if (!service || this.wired) return this;
@@ -110,10 +141,11 @@
                     if (!token) return;
                     this.token = token;
                     keepToken(token);
+                    this.saved = false;
                     this.paint();
                     // The address belongs to this account: the game decides what to do
                     // with it, and says nothing about it to the player.
-                    try { window.Notifications?.sendToken?.(token); } catch { /* optional */ }
+                    void this.saveUntilKept();
                 });
                 service.addListener('registrationError', () => {
                     // Nothing to announce: a phone without notices still has the game.
@@ -138,6 +170,9 @@
             this.wire();
             // Wait for the opening to settle before touching the phone's settings.
             setTimeout(() => { void this.register().then(() => this.paint()); }, 6000);
+            // An address from an earlier opening is kept again: the account may have
+            // been signed out, or this may be the opening after a reinstall.
+            if (this.token) void this.saveUntilKept();
             this.paint();
             if (this.lastRoute) this.opened(this.lastRoute);
             return this;
