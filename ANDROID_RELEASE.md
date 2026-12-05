@@ -217,7 +217,12 @@ The site and the installed app sign in differently on purpose:
 | Where | What the tap does | Why |
 | --- | --- | --- |
 | Website (Chrome, Safari, any phone browser) | leaves the page for Google, comes back to the same page signed in | a popup on a phone is closed by the browser the moment the account is chosen, so its answer has nowhere to go |
-| Installed app | opens Chrome at `auth-bridge.html`, which returns through `blacksword://auth-callback` | Google refuses its account chooser inside an app's web view |
+| Installed app | opens Chrome at `auth-bridge.html`; that page leaves for Google and returns with the account, then opens the game through `blacksword://auth-callback` | Google refuses its account chooser inside an app's web view |
+
+On the phone, the Chrome page no longer opens Google in a second window: it goes
+there itself and comes back (7.88.0). If Chrome asks “Continue to Black Sword
+Ultimate?” when the game opens, that is Android confirming the app link — the
+`intent://` link the page now tries first normally skips that question.
 
 If the website ever answers with “Google will not sign in from this address
 yet”, the page's address is missing from Firebase → **Authentication → Settings

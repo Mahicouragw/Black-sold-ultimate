@@ -4,6 +4,38 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## The Chrome page comes back by itself (7.88.0)
+
+The owner sent a screenshot of the installed app's sign-in page, open in Chrome:
+an account had already been chosen in Google, and the page still said **"Waiting
+for Google…"**. It would have stayed there for ever, because that page was calling
+`signInWithPopup` — on a phone Chrome opens it as a second tab, and when the
+account is picked the answer frequently never comes back, so the promise never
+settles and the page cannot know that anything happened.
+
+`auth-bridge.html` now signs in the way a page in a browser tab should:
+
+```
+Continue with Google → this tab leaves for Google → account chosen
+                     → the tab returns to this page → the token is minted
+                     → intent://auth-callback?…;package=com.blacksword.ultimate → the game
+```
+
+- The page leaves for Google instead of opening a window (`signInWithRedirect`),
+  and `getRedirectResult()` reads the answer when the tab returns.
+- The token is minted fresh (`getIdToken(true)`), exactly as before.
+- The way back is attempted **by itself**, with an `intent://` link that names the
+  package, so Chrome opens the game without a "Continue to Black Sword Ultimate?"
+  prompt; the plain `blacksword://` link follows, and the button remains for the
+  case where both are refused.
+- It never waits silently: a return with no answer, a refusal from Google, or a
+  Google page that never opened each end with a sentence and a usable button.
+
+`tests/auth-bridge-redirect-v788.test.mjs` pins those hops with a stand-in
+Firebase: the page never opens a sign-in window, the token is fresh and encoded,
+the intent link is tried first, an ordinary visit stays put, and no state can say
+"Waiting for Google…" indefinitely.
+
 ## Signing in on the website: a redirect, not a popup (7.87.0)
 
 The owner's report was specific this time, and it was about the site rather than

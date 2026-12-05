@@ -239,7 +239,12 @@ test('the sign-in page always shows the way back, and hands over a fresh token',
     const bridge = await readFile('auth-bridge.html', 'utf8');
     assert.match(bridge, /blacksword:\/\/auth-callback/);
     assert.match(bridge, /getIdToken\(true\)/, 'a token minted now, not one held from an hour ago');
-    assert.match(bridge, /openApp\.href = link/, 'the manual way back is set before the jump is tried');
+    assert.match(bridge, /openApp\.href = plain/, 'the manual way back is set before the jump is tried');
+    // 7.88.0: the page leaves for Google itself, and the way back is an intent
+    // link first (no prompt from Chrome) with the plain link behind it.
+    assert.doesNotMatch(bridge, /signInWithPopup\s*\(/, 'no popup window to lose the answer');
+    assert.match(bridge, /jump\(intent\)/);
+    assert.match(bridge, /jump\(plain\)/);
 });
 
 test('the game loads the browser module after the app module', async () => {

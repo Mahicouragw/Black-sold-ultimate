@@ -1,9 +1,9 @@
 {
-  "version_name": "7.87.0",
-  "version_code": 60,
+  "version_name": "7.88.0",
+  "version_code": 61,
   "title": "Update to the latest version",
-  "changelog": "Signing in on the website now works on a phone. The button used to open a popup: the account chooser appeared, an account was picked, and the browser closed the window without handing the answer back — so the game stayed signed out and said nothing. The website now leaves the page for Google and comes back to the same page signed in, which no phone browser can break. If a sign-in ever does not finish, the game says so instead of leaving a screen that looks exactly like the one before the tap. A guest's heroes are still offered to the account, and never at the cost of the sign-in itself.",
+  "changelog": "The Google page in Chrome now comes back to the game by itself. It used to open the account chooser in a second window, and on a phone that window's answer never returned — the page sat on \"Waiting for Google…\" for ever, which is exactly what was on the screen. The page now goes to Google itself and returns with the account, then opens the game straight away with an app link, without asking. If a sign-in ever does not finish, it says so and offers the button instead of waiting silently.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
-  "released_at": "2026-12-06"
+  "released_at": "2026-12-07"
 }
