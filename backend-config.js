@@ -31,7 +31,10 @@ window.BLACK_SWORD_BACKEND_CONFIG = Object.freeze({
     // Only the owner may publish; every player reads the published list.
     audioUrl: 'https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/bsu-audio',
     authMode: 'popup',
-    googleClientId: '',
+    // The website's own Google button (Google Identity Services). The same Web
+    // client the installed app asks Android for — no secret, and nothing here
+    // that a player could misuse. Empty would hide that button entirely.
+    googleClientId: '672939027677-glc1grhle3jctr2ge7ddutmgh634ih7v.apps.googleusercontent.com',
     // The installed app asks Android for the Google account and hands the token
     // to Firebase. That needs the Web client ID from Firebase console
     // (Authentication → Sign-in method → Google → Web SDK configuration), and

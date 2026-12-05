@@ -798,6 +798,16 @@ const Game = {
             OnlineSystem.signInGoogle();
         });
         document.getElementById('btn-close-google-login').addEventListener('click', () => document.getElementById('google-login-panel').classList.add('hidden'));
+        // Google is not the only way in. The settings card already signs a player
+        // in with their Player ID and PIN, so the panel offers it in one tap
+        // instead of leaving a phone that will not open Google on a dead end.
+        document.getElementById('btn-google-use-pin')?.addEventListener('click', () => {
+            document.getElementById('google-login-panel').classList.add('hidden');
+            OnlineSystem.showSettings();
+            const box = document.getElementById('settings-pin-login');
+            box?.scrollIntoView({ block: 'center' });
+            document.getElementById('settings-login-id')?.focus();
+        });
 
         // Music controls
         document.getElementById('btn-music').addEventListener('click', () => {

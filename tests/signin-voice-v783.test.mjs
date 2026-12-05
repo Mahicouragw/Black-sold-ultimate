@@ -69,14 +69,19 @@ async function chromeFixture({ canOpen = true } = {}) {
     return { dom, w, online, opened, listeners, used };
 }
 
-test('Continue with Google opens Chrome, and the account chooser inside the app is the second button', async () => {
+test('Continue with Google is one tap: the phone is asked first, Chrome stays the route that always answers', async () => {
     const { dom, online, opened, used } = await chromeFixture();
-    const first = online.startGoogleRedirect(false);
+    // One tap asks Android for the account. Nothing is opened in a browser unless
+    // the phone says it cannot answer — __inAppGoogleSignIn decides that inside the
+    // same tap and hands the job to Chrome, which needs nothing registered.
+    await online.startGoogleRedirect(false);
+    assert.ok(used.includes('in-app-sheet'), 'the tap goes to the account list on the phone');
+    assert.deepEqual(opened, [], 'and no browser is opened when the phone answers');
+    // Chrome itself is unchanged and still completes the whole round trip.
+    const viaChrome = online.__chromeGoogleSignIn(false);
     assert.deepEqual(opened, ['https://example.test/Black-sold-ultimate/auth-bridge.html'],
-        'the main button is the route that needs nothing registered for this build');
-    first.catch(() => {});
-    await online.__inAppGoogleSignIn(false);
-    assert.ok(used.includes('in-app-sheet'), 'the sheet is still offered beside it');
+        'the browser route needs nothing registered for this build');
+    viaChrome.catch(() => {});
     assert.ok(!used.includes('web-popup'), 'the popup Google refuses in a web view is never used');
     dom.window.close();
 });

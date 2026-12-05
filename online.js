@@ -620,7 +620,8 @@ const OnlineSystem = {
             this.status='To link Google: open the game in Chrome once';this.updateIndicators();return;
         }
         if(isFirebase){
-            // Firebase: always use popup — simple, stays on page, no redirect.
+            // One button, one route: startGoogleRedirect asks the phone first and
+            // hands the job to the browser page when the phone cannot answer.
             const target=document.getElementById('google-signin-render');
             if(target && !target.querySelector('button')){
                 target.innerHTML='';
@@ -647,7 +648,7 @@ const OnlineSystem = {
             if(status)status.textContent=merge
                 ?'Tap Continue with Google, choose the account you play with, and your account\'s own heroes come back exactly as they were.'
                 :(typeof this.__chromeGoogleSignIn==='function'
-                    ?'Tap Continue with Google. Your phone\'s browser opens, you choose the account you play with, and the game comes back by itself. If Chrome shows a page that does not move, tap Open the game on it.'
+                    ?'Tap Continue with Google and choose the account you play with. The game comes straight back by itself. If your phone shows a page that does not move, tap Open the game on it.'
                     :'Tap Continue with Google. A popup will ask you to pick your account.');
             return;
         }

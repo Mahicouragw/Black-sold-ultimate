@@ -24,6 +24,8 @@
         button { background: #d9b45b; color: #14100a; }
         button:focus-visible, a.back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
         button[disabled] { opacity: .55; cursor: progress; }
+        .google-button { display: flex; justify-content: center; margin-bottom: 1rem; }
+        .google-button:empty { display: none; }
         a.back { margin-top: 1rem; color: #f6f1e7; text-decoration: none; }
         /* A link that is not offered yet must not take up the screen. */
         a.back[hidden] { display: none; }
@@ -36,12 +38,14 @@
     <h1>Continue with Google</h1>
     <p>Pick the Google account you play Black Sword Ultimate with. When you are done, this page sends you straight back into the game, already signed in.</p>
     <p id="status" role="status" aria-live="polite">Ready. Tap the button below to choose your account.</p>
+    <div id="google-button" class="google-button"></div>
     <button id="continue" type="button">Continue with Google</button>
     <a class="back" id="open-app" href="blacksword://auth-callback" hidden>Open the game</a>
     <a class="back" id="back" href="blacksword://auth-callback?error=cancelled">Back to the game without signing in</a>
     <p class="note">Nothing is shared with the game except the account you choose. The sign-in itself is handled by Google.</p>
 </main>
 <script src="backend-config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
@@ -170,6 +174,55 @@
         return true;
     })();
 
+    /**
+     * Google's own button, first.
+     *
+     * It hands the answer straight to this page, and it keeps no state in a
+     * Firebase frame, so a phone browser that blocks third-party storage cannot
+     * lose it (that is what left "Waiting for Google…" on this very screen). The
+     * page's own button stays as the second route for the case where Google's
+     * button is not allowed on this address.
+     */
+    const clientId = String(config.googleClientId || '').trim();
+    function useGoogleButton() {
+        const box = document.getElementById('google-button');
+        if (!clientId || !box || !window.google?.accounts?.id) return false;
+        try {
+            window.google.accounts.id.initialize({
+                client_id: clientId,
+                auto_select: false,
+                cancel_on_tap_outside: true,
+                use_fedcm_for_prompt: false,
+                callback: response => {
+                    if (!response?.credential) {
+                        say('Google did not return an answer. Tap the button again.');
+                        return;
+                    }
+                    say('Signed in. Returning to the game…');
+                    returnToGame(`id_token=${encodeURIComponent(response.credential)}`);
+                }
+            });
+            window.google.accounts.id.renderButton(box, {
+                type: 'standard', theme: 'filled_black', size: 'large',
+                text: 'continue_with', shape: 'pill', logo_alignment: 'left', width: 320
+            });
+            // Google draws its button inside the box. If it is still empty a
+            // moment later, this address is not allowed to use it, and the page's
+            // own button is the honest offer.
+            window.setTimeout(() => {
+                if (box.querySelector('iframe, div[role="button"]')) {
+                    say('Tap Continue with Google, choose the account you play with, and the game comes back by itself.');
+                    button.hidden = true;
+                } else {
+                    box.innerHTML = '';
+                }
+            }, 2500);
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
     button.addEventListener('click', async () => {
         waiting();
         say('Choose your account in Google. This page comes back by itself.');
@@ -195,6 +248,15 @@
     // The chooser always appears, even when this browser already holds a Google
     // session, because the player asked to choose the account themselves.
     returning.catch(() => { /* an ordinary visit */ });
+
+    // Google's library loads in the background; try again until it is here.
+    let tries = 0;
+    const askGoogleForButton = () => {
+        if (useGoogleButton()) return;
+        if (++tries > 12) return;
+        window.setTimeout(askGoogleForButton, 250);
+    };
+    askGoogleForButton();
 
     // What this page is doing, for the tests that pin the round trip.
     window.__bridge = {

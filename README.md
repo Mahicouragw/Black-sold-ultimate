@@ -4,6 +4,40 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## One tap, and a second door (7.89.0)
+
+The owner pasted a Web client ID and one tap still did nothing: no account list,
+no error, nothing to read on the screen. Three separate faults each explain that
+symptom on their own, and all three are closed now.
+
+**1. The game shipped an empty client ID.** `googleClientId` in `backend-config.js`
+was `''`. Every path that asks Google to draw its own button looked at that field,
+found nothing, and hid itself — a sign-in screen with no Google button on it and
+no message. The real Web client ID is in the file, and a test fails if it is ever
+empty again.
+
+**2. Every Google route went through Firebase's auth host.** A phone browser that
+refuses third-party storage never finishes a page hosted on `*.firebaseapp.com`,
+so the account was chosen and the page never moved — "Google is not sending".
+`auth-bridge.html` now loads Google's own script and draws
+`google.accounts.id.renderButton` **on its own address** first; the answer is the
+`id_token` the game already accepts, returned to the game at once. The page's own
+button is still there, and takes over after 2.5 seconds if Google will not draw.
+
+**3. One tap now asks the phone first and never dead-ends.** `startGoogleRedirect`
+asks Android's account list; *any* refusal other than a cancel — this build not
+registered, no Play Services, no account on the phone — hands the job to Chrome
+inside the same tap. Chrome needs nothing from the device, so the player always
+gets an account list.
+
+**And a second door.** The sign-in panel has **Sign in with my Player ID and PIN
+instead**, which opens the settings card at the field it names. A player whose
+Google account is on another phone, or whose network hides Google, is never stuck
+on that panel again.
+
+Freeform rules kept: guest heroes stay on the device until a sign-in succeeds, and
+no technical words appear on the screen.
+
 ## The Chrome page comes back by itself (7.88.0)
 
 The owner sent a screenshot of the installed app's sign-in page, open in Chrome:

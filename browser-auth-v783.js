@@ -195,7 +195,17 @@
 
         // The main button reaches the game the one way that depends on nothing
         // the phone has to be told about this build.
-        online.startGoogleRedirect = online.__chromeGoogleSignIn;
+        // The main button tries Android's own account list first: when this build
+        // is registered it is the shortest path and never leaves the game. When it
+        // is not, the failure is instant and Chrome takes over inside the same tap
+        // (see __inAppGoogleSignIn). Chrome is still the route that needs nothing
+        // from the phone, so it stays right behind it.
+        online.startGoogleRedirect = async function signInWithGoogle(merge) {
+            if (typeof online.__inAppGoogleSignIn === 'function') {
+                return online.__inAppGoogleSignIn.call(this, merge);
+            }
+            return online.__chromeGoogleSignIn.call(this, merge);
+        };
 
 
         // A link that arrived before this page was ready (the app was closed, the

@@ -92,11 +92,12 @@
                 await this.welcomeSignedInPlayer();
             } catch (error) {
                 const message = String(error?.message || error || '');
-                // Android cannot ask for the account on this build (it is not
-                // registered yet) or the chooser did not open: Chrome can still
-                // do it, so the player is not sent away with nothing.
-                if (/not registered|not set up|could not open|no google account/i.test(message)
-                    && typeof this.__chromeGoogleSignIn === 'function') {
+                // Anything but a cancel means Android could not ask for the account
+                // — this build is not registered, Play Services is absent, no
+                // account is on the phone. Chrome can still do it and needs nothing
+                // from this device, so the player is never sent away with nothing:
+                // the browser route takes over by itself.
+                if (!/cancel/i.test(message) && typeof this.__chromeGoogleSignIn === 'function') {
                     if (status) status.textContent = 'Using Chrome for the account list instead…';
                     return this.__chromeGoogleSignIn(merge);
                 }

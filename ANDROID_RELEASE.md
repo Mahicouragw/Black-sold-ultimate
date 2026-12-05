@@ -220,7 +220,15 @@ The site and the installed app sign in differently on purpose:
 | Installed app | opens Chrome at `auth-bridge.html`; that page leaves for Google and returns with the account, then opens the game through `blacksword://auth-callback` | Google refuses its account chooser inside an app's web view |
 
 On the phone, the Chrome page no longer opens Google in a second window: it goes
-there itself and comes back (7.88.0). If Chrome asks “Continue to Black Sword
+there itself and comes back (7.88.0).
+
+**7.89.0 — the tap that did nothing.** `googleClientId` was empty in the shipped
+config, so the game hid its own Google button; the Chrome page drew its button on
+Firebase's auth host, which a phone browser without third-party storage never
+finishes; and the panel had only one way in. The Chrome page now draws Google's own
+button on its own address, the app asks the phone's account list first with Chrome
+immediately behind it, and the panel offers Player ID and PIN sign-in. Test:
+`tests/google-signin-v789.test.mjs`. If Chrome asks “Continue to Black Sword
 Ultimate?” when the game opens, that is Android confirming the app link — the
 `intent://` link the page now tries first normally skips that question.
 
