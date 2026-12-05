@@ -60,6 +60,22 @@
 
         </activity>
 
+        <!-- Notices about other players, and the once a day reminder. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
+
+        <!-- Android forgets every alarm when the phone restarts; this sets the
+             daily reminder again so it keeps arriving. -->
+        <receiver
+            android:name=".ReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -78,4 +94,9 @@
     <!-- Lets the app hand a freshly downloaded package to Android's installer.
          The player still confirms the install on the system screen. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 13 and later ask the player before any app may post a notice;
+         older versions grant it at install time. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The daily reminder is set again after the phone restarts. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

@@ -228,7 +228,16 @@ Firebase's auth host, which a phone browser without third-party storage never
 finishes; and the panel had only one way in. The Chrome page now draws Google's own
 button on its own address, the app asks the phone's account list first with Chrome
 immediately behind it, and the panel offers Player ID and PIN sign-in. Test:
-`tests/google-signin-v789.test.mjs`. If Chrome asks “Continue to Black Sword
+`tests/google-signin-v789.test.mjs`.
+
+**7.90.0 — notifications reach the phone.** The bell panel shows real rows from
+the player's account (requests, invitations, fresh messages) and the two dailies
+from the player's own save. New rows are spoken once; when the game is behind
+another app the phone says them instead, and a tap opens the panel that answers
+it. One sentence a day is set with Android's own alarm (`Reminders.armDaily`,
+re-armed by `ReminderBootReceiver` after a restart), and Settings has the switch,
+the hour, a test button and one plain sentence of status. Test:
+`tests/notifications-v790.test.mjs`. If Chrome asks “Continue to Black Sword
 Ultimate?” when the game opens, that is Android confirming the app link — the
 `intent://` link the page now tries first normally skips that question.
 

@@ -520,16 +520,14 @@
             <!-- Notifications Panel (diagonal down-right) -->
             <div id="notifications-panel" class="panel hidden" aria-label="Notifications">
                 <h3>🔔 Notifications</h3>
+                <p id="notif-summary" class="settings-note" aria-live="polite">Looking for anything waiting…</p>
                 <div id="notifications-content">
-                    <h4>📨 Friend Requests</h4>
-                    <div id="notif-friend-requests"><p class="muted">No pending friend requests.</p></div>
-                    <h4>⚔️ Combat Group Invites</h4>
-                    <div id="notif-combat-invites"><p class="muted">No pending combat group invites.</p></div>
-                    <h4>🎁 Gifts Received</h4>
-                    <div id="notif-gifts"><p class="muted">No gifts received.</p></div>
-                    <h4>💰 Trade Requests</h4>
-                    <div id="notif-trades"><p class="muted">No pending trade requests.</p></div>
+                    <h4>⏳ Waiting for you</h4>
+                    <div id="notif-social"><p class="muted">Nothing from other players right now.</p></div>
+                    <h4>🌅 Today in your world</h4>
+                    <div id="notif-today"><p class="muted">Nothing to collect right now.</p></div>
                 </div>
+                <button id="btn-notif-refresh" class="menu-btn" type="button">Check again</button>
                 <button class="menu-btn close-btn">Close</button>
             </div>
 
@@ -655,7 +653,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.89.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.90.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -668,6 +666,15 @@
                     <button id="btn-settings-google-signin" class="menu-btn google-btn" type="button" hidden><span class="google-mark" aria-hidden="true">G</span> Sign in with Google</button>
                     <button id="btn-copy-player-id" class="menu-btn">Copy Player ID</button>
                     <hr class="settings-divider" aria-hidden="true">
+                    <fieldset class="interface-settings">
+                        <legend>Notifications</legend>
+                        <label for="settings-notifications-toggle"><input id="settings-notifications-toggle" type="checkbox"> Let the phone show my notifications</label>
+                        <label for="settings-notifications-time">Daily reminder time</label>
+                        <input id="settings-notifications-time" type="time" value="09:00" aria-label="Hour of the daily reminder">
+                        <button id="btn-notifications-test" class="menu-btn" type="button">Send a test notification</button>
+                        <p id="settings-notifications-status" class="settings-note" aria-live="polite">Notifications tell you when another player is waiting for an answer, and once a day that your chest is ready.</p>
+                    </fieldset>
+
                     <h4>Heroes</h4>
                     <button id="btn-settings-create-hero" class="menu-btn primary" type="button">Create new hero</button>
                     <button id="btn-settings-manage-heroes" class="menu-btn" type="button">Manage heroes</button>
@@ -901,6 +908,7 @@
     <script src="game-boot-v786.js"></script>
     <script src="player-messages-v786.js"></script>
     <script src="online.js"></script>
+    <script src="notifications-v790.js"></script>
     <script defer src="npc-voices.js"></script>
     <script defer src="voice-pack-v758.js"></script>
     <script src="road-walking.js"></script>
