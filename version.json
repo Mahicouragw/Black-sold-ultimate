@@ -1,8 +1,8 @@
 {
-  "version_name": "7.92.0",
-  "version_code": 65,
+  "version_name": "7.93.0",
+  "version_code": 66,
   "title": "Update to the latest version",
-  "changelog": "A small step under the surface, for notices that arrive while the game is closed: the game now asks this phone for the address it can be reached at, keeps it, and opens the right panel when a notice is tapped. Settings now tells you plainly whether notices can reach this phone yet. Nothing else on the screen has changed.",
+  "changelog": "The missing half of closed-game notices. A friend request, a guild invitation, a room invitation or a message now reaches the phone itself, so it arrives with the game closed and opens the right part of the game when it is tapped. The Test button in Settings now proves this end to end: close the game, and the notice still arrives. Nothing else on the screen has changed.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

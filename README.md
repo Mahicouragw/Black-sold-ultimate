@@ -33,10 +33,74 @@ read or write it) — created by migration `bsu_push_devices`.
 package `com.blacksword.ultimate`, app id `1:672939027677:android:4accf8429e0b3acbb3bf34`),
 so nothing has to be created twice.
 
-**What is still missing is the sender**: a small server function that mints an
-OAuth token from the `FCM_SERVICE_ACCOUNT` secret and posts the notice. Until that
-secret exists, the address is kept and used by nothing — no half-announcements are
-made.
+**The sender** was the missing half; it arrives in 7.93.0 (below).
+
+## Notices that arrive with the game closed (7.93.0)
+
+7.92.0 gave the phone an address. This hands it to the account and adds the part
+that actually posts a notice, so the whole way round now works:
+
+    player writes → bsu-data stores it → bsu-push posts one notice per phone → the phone shows it
+
+### The address, kept with the account
+
+- `push-v792.js` hands the address to `Notifications.sendToken`, which keeps it
+  with the account through `rpc_register_push` (`push-v792.js` also retries for a
+  while, because signing in can finish after the address arrives);
+- a player who is not signed in yet is not an error: the address waits on the
+  device and the next opening tries again;
+- one phone is one row, one account keeps at most eight phones, and a phone that
+  signs into a second account stops belonging to the first;
+- the address is never spoken, drawn, logged or written into the page.
+
+The database side is `server/sql/bsu_008_push_devices.sql` (`rpc_register_push`,
+`rpc_forget_push`, `rpc_push_test`). `bsu_social.push_devices` still has RLS on
+and **no policies**: a player can write their own row through that function and
+read nothing back.
+
+### The sender
+
+`server/function/bsu-push.ts` is deployed as the edge function `bsu-push`
+(JWT verification off, but it only answers a caller that presents the service
+role key — which only `bsu-data` holds):
+
+1. `bsu_push_targets` / `bsu_push_who` / `bsu_push_forget` are the only doors to
+   the table, and only the service role may call them (the schema is not
+   exposed to the browser-facing API at all);
+2. the `FCM_SERVICE_ACCOUNT` secret is signed into a one-hour assertion
+   (`RS256`, scope `…/auth/firebase.messaging`), exchanged for a pass at
+   `https://oauth2.googleapis.com/token`, and that pass is kept for fifty
+   minutes in the running copy and never stored;
+3. one message per phone goes to
+   `https://fcm.googleapis.com/v1/projects/black-sword-ultimate-43c4d/messages:send`,
+   carrying the title, the body and `data.route` for the tap;
+4. an address Google calls `UNREGISTERED` / `INVALID_ARGUMENT` is deleted.
+
+The service-account text is never logged, returned or written to a row. The
+health answer is `GET /functions/v1/bsu-push` → `{ok, service, ready}`, and
+`?check=pass` also says whether Google accepts the service account.
+
+### What is announced, and to whom
+
+`bsu-data` posts the notice **after** the answer is sent (so a slow notice never
+slows a player and a failed notice never turns a stored request into an error),
+and only for a write that succeeded, to the `receiver_id` in the row, never to
+the writer and never for more than five players in one request:
+
+| stored row | the phone says | the tap opens |
+|---|---|---|
+| `friend_requests` | `<hero> wants to be friends` | social hub |
+| `guild_invites` | `<hero> invites you to a guild` | guild hall |
+| `combat_group_invites` | `<hero> invites you to fight together` | combat group |
+| `chat_room_invites` | `<hero> invites you to a chat room` | chat rooms |
+| `messages` | `<hero> wrote to you` + a short preview | social hub |
+
+The Test button in Settings now proves the whole way round: it keeps the address
+again, shows one notice on the spot, and asks for a second one through the
+sender — "Close the game and it will still arrive."
+
+Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
+(8).
 
 ## What the game says when it opens (7.91.0)
 
