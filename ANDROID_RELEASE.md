@@ -237,7 +237,17 @@ another app the phone says them instead, and a tap opens the panel that answers
 it. One sentence a day is set with Android's own alarm (`Reminders.armDaily`,
 re-armed by `ReminderBootReceiver` after a restart), and Settings has the switch,
 the hour, a test button and one plain sentence of status. Test:
-`tests/notifications-v790.test.mjs`. If Chrome asks “Continue to Black Sword
+`tests/notifications-v790.test.mjs`.
+
+**7.91.0 — the opening words, the badges, and two permissions.** Achievements are
+no longer judged before the hero's ledger is restored, which is why they were read
+out (and paid) on every start; they now live in the social hub as a list with a
+read-aloud button. The game opens with one line: welcome back, hero name, place,
+ways out, and how many things are waiting. The phone is asked about notifications
+once at first opening, and for the microphone only when the voice button is
+tapped — where `SpeechInputPlugin` now gives the installed game a working
+microphone through Android's own recogniser. Test:
+`tests/welcome-achievements-v791.test.mjs`. If Chrome asks “Continue to Black Sword
 Ultimate?” when the game opens, that is Android confirming the app link — the
 `intent://` link the page now tries first normally skips that question.
 

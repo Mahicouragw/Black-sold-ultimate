@@ -1,8 +1,8 @@
 {
-  "version_name": "7.90.0",
-  "version_code": 63,
+  "version_name": "7.91.0",
+  "version_code": 64,
   "title": "Update to the latest version",
-  "changelog": "Notifications now reach your phone. The bell panel shows what is really waiting for you: friend requests, guild and combat invitations, room invitations, new messages, and the two things that come round once a day — your daily chest and the temple's blessing. When something new arrives the game says it once, and if the game is behind another app the phone tells you instead, and tapping the notice opens the part of the game that answers it. You can also choose one hour a day for a gentle reminder that your chest is ready; it arrives even when the game is closed, and it keeps arriving after the phone restarts. Settings has a button that sends a test notification so you can see it work.",
+  "changelog": "The game now opens with the words a player needs and nothing else: welcome back and your hero's name, the place you are standing in, the ways out of it, and how many things are waiting for you. The achievements are no longer read out at start-up — they are a list in the social hub now, with how many you have earned and a button that reads them aloud when you want them. The phone asks about notifications once, the first time you open the game after installing it, instead of hiding the switch in settings. And the microphone works inside the game: the voice button now listens with the phone's own speech recogniser, and asks for the microphone only when you tap it. If you say no, the typed command box still works and the game tells you so in one sentence.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

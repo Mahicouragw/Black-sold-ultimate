@@ -11,7 +11,7 @@
  *   - other players — friend requests, guild invitations, combat invitations,
  *     room invitations, and messages that are still fresh;
  *   - the player's own day — the daily chest and the temple's blessing, which
- *     arrive once a day and are easy to miss.
+ *     come round again and are easy to miss.
  *
  * When something new is found it is said once, in the game and (when the player
  * allowed it) on the phone itself. The phone also carries one sentence a day at
@@ -23,6 +23,8 @@
     'use strict';
 
     const PREF = 'bsu_notifications_pref_v1';
+    /** Set once the phone has been asked, so the question is never repeated. */
+    const ASKED = 'bsu_notifications_asked_v1';
     const SEEN = 'bsu_notifications_seen_v1';
     const POLL_MS = 60000;
     const MAX_SEEN = 300;
@@ -172,7 +174,7 @@
             return rows;
         },
 
-        /** The things that come round once a day, always true, never invented. */
+        /** The things that come round again, always true, never invented. */
         daily() {
             const game = window.Game;
             const state = game?.state;
@@ -376,7 +378,7 @@
             if (status) {
                 status.textContent = granted
                     ? (armed
-                        ? `Notifications are on, with one reminder every day at ${this.timeText()}.`
+                        ? `Notifications are on, with a reminder at ${this.timeText()}.`
                         : `Notifications are on. The daily reminder could not be set on this phone.`)
                     : 'The phone has not allowed notifications for this game yet. You can allow them in the phone\'s settings for this app.';
             }
@@ -399,6 +401,43 @@
             await this.scheduleDaily();
             const status = el('settings-notifications-status');
             if (status && this.enabled) status.textContent = `The daily reminder will arrive at ${this.timeText()}.`;
+        },
+
+        /**
+         * The one question, asked at the first opening after the game is installed.
+         *
+         * <p>Notifications are useless until the phone has agreed to them, and a
+         * player who has just installed the game does not go looking for a switch
+         * in Settings. So the question is asked once, by itself, a few seconds in —
+         * late enough not to interrupt the opening of the game, early enough to be
+         * about the thing the player is doing. Whether the answer is yes or no, it
+         * is never asked again: the switch in Settings is there for a change of mind.
+         */
+        async firstRunAsk() {
+            if (!this.enabled) return;
+            const plugin = service();
+            if (!plugin) return;
+            let alreadyAsked = false;
+            try { alreadyAsked = localStorage.getItem(ASKED) === '1'; } catch { /* private mode */ }
+            if (alreadyAsked) return;
+            try {
+                const state = await plugin.status?.();
+                if (state?.granted) {
+                    this.phoneReady = true;
+                    try { localStorage.setItem(ASKED, '1'); } catch { /* private mode */ }
+                    return;
+                }
+            } catch { /* an older build has no status; asking is still right */ }
+            const granted = await this.askPhone();
+            try { localStorage.setItem(ASKED, '1'); } catch { /* private mode */ }
+            const status = el('settings-notifications-status');
+            if (granted) {
+                await this.scheduleDaily();
+                if (status) status.textContent = `Notifications are on, with a reminder at ${this.timeText()}.`;
+                this.say('Notifications are on. I will tell you when another player is waiting for an answer, and when your chest is ready again.', 'system');
+            } else if (status) {
+                status.textContent = 'The phone has not allowed notifications for this game yet. You can allow them in the phone\'s settings for this app.';
+            }
         },
 
         /** A notice the player asked for, so they can see and hear it work. */
@@ -469,6 +508,8 @@
                     : `${this.items.length} things are waiting for you.`, 'system');
             });
             this.timer = setInterval(() => { void this.poll(); }, POLL_MS);
+            // The question comes after the game has opened, not on top of it.
+            setTimeout(() => { void this.firstRunAsk(); }, 3500);
             if (doc) {
                 doc.addEventListener('visibilitychange', () => {
                     if (!inFront()) return;
