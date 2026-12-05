@@ -1,8 +1,8 @@
 {
-  "version_name": "7.89.0",
-  "version_code": 62,
+  "version_name": "7.90.0",
+  "version_code": 63,
   "title": "Update to the latest version",
-  "changelog": "Signing in with Google is now one tap that always moves. The game asks your phone for the account first; if the phone cannot answer, Chrome takes over by itself inside the same tap, so nothing is left waiting. The Google page inside Chrome now shows Google's own sign-in button, which works on phones whose browser blocks the older window. The app also stopped hiding its Google button when the client ID was missing, which is why taps did nothing at all. And if Google still will not open on your phone, the same panel now has a button that signs you in with your Player ID and six-digit PIN.",
+  "changelog": "Notifications now reach your phone. The bell panel shows what is really waiting for you: friend requests, guild and combat invitations, room invitations, new messages, and the two things that come round once a day — your daily chest and the temple's blessing. When something new arrives the game says it once, and if the game is behind another app the phone tells you instead, and tapping the notice opens the part of the game that answers it. You can also choose one hour a day for a gentle reminder that your chest is ready; it arrives even when the game is closed, and it keeps arriving after the phone restarts. Settings has a button that sends a test notification so you can see it work.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

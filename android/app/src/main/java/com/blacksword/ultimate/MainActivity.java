@@ -14,7 +14,8 @@ import com.getcapacitor.BridgeActivity;
  * it may play sound without a tap first (the opening story asks for music
  * immediately, and a wrapped page is otherwise silent until the player touches
  * something), and the native plugins are registered. The browser sign-in plugin
- * is what lets Google run in Chrome and come back to the app by itself.
+ * is what lets Google run in Chrome and come back to the app by itself, and the
+ * notifications plugin is what lets the phone say that something is waiting.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -24,6 +25,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleAuthPlugin.class);
         registerPlugin(BrowserAuthPlugin.class);
         registerPlugin(SpeechPlugin.class);
+        // Notices that arrive while the game is behind another app, and the once
+        // a day reminder that Android wakes the app for.
+        registerPlugin(NotificationsPlugin.class);
         super.onCreate(savedInstanceState);
 
         UpdateManager.AppActivityHolder.set(this);

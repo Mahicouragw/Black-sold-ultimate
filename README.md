@@ -4,6 +4,47 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## Notifications that reach the phone (7.90.0)
+
+The bell panel used to be a picture of a bell — four headings and four "No
+pending…" lines with nothing behind them. A player learned that somebody had
+invited them only by opening the game and opening the panel.
+
+**What is waiting for you** is now a real question to the player's own account:
+
+| Row | Where it comes from |
+|---|---|
+| Someone wants to be friends | `friend_requests` where the receiver is me, still pending |
+| Someone invites you to a guild | `guild_invites`, pending |
+| Someone invites you to fight together | `combat_group_invites`, pending |
+| Someone invites you to a room | `chat_room_invites`, pending |
+| Someone wrote to you | `messages`, only while the words can still be read |
+
+Spoken, not skimmed: a new row is said once by the narrator. The phone stays
+quiet while the player is looking at the game — a notice for something on the
+screen in front of you is noise — and says it instead when the game is behind
+another app. Tapping the notice opens the panel that answers it; a tap that
+starts the app from cold is picked up by `Notifications.takeRoute()`.
+
+**Today in your world** is read from the player's own save, never invented: the
+daily chest (`economy.lastDaily`), and the temple's blessing
+(`sacred.lastDailyBlessing`, once the hero is a day old). A claimed chest is not
+"waiting".
+
+**One sentence a day, from Android's own alarm.** `Reminders.armDaily` sets an
+inexact repeating alarm at the hour the player chose, so the reminder arrives
+with the game closed, and `ReminderBootReceiver` sets it again after the phone
+restarts. Only one alarm is ever held; `cancelDaily` removes it.
+
+**The player decides.** Settings → Notifications has the switch, the hour, a test
+button and one plain sentence of status. A refusal is respected: nothing is drawn
+on the phone, and the game says it inside the game instead.
+
+Everything is local to the phone: there is no server-side push yet. That would
+need a Firebase messaging key held by a server (`rb_fcm_tokens` exists, but for
+another app), and is the honest next step if notices must arrive with the game
+closed *and* the alarm's sentence is not enough.
+
 ## One tap, and a second door (7.89.0)
 
 The owner pasted a Web client ID and one tap still did nothing: no account list,
