@@ -247,7 +247,15 @@ ways out, and how many things are waiting. The phone is asked about notification
 once at first opening, and for the microphone only when the voice button is
 tapped — where `SpeechInputPlugin` now gives the installed game a working
 microphone through Android's own recogniser. Test:
-`tests/welcome-achievements-v791.test.mjs`. If Chrome asks “Continue to Black Sword
+`tests/welcome-achievements-v791.test.mjs`.
+
+**7.92.0 — the phone's address for notices.** `push-v792.js` registers the phone
+with Google (Capacitor Push, the app config was already in the repository),
+keeps the address on the device, hands it to the game once, answers taps with the
+right panel, and stays silent in Settings apart from one true sentence. The
+account side is `bsu_social.push_devices` (migration `bsu_push_devices`, no RLS
+policies). The sender waits for the `FCM_SERVICE_ACCOUNT` secret. Test:
+`tests/push-v792.test.mjs`. If Chrome asks “Continue to Black Sword
 Ultimate?” when the game opens, that is Android confirming the app link — the
 `intent://` link the page now tries first normally skips that question.
 

@@ -4,6 +4,40 @@ An open-world multiplayer RPG inspired by "The Black Sword" on Amazon Alexa. Fea
 
 
 
+## The phone's own address for notices (7.92.0)
+
+Everything before this spoke from inside the game. This is the first piece that
+can reach a player whose game is closed.
+
+`push-v792.js` registers the phone with Google for an address (through
+`@capacitor/push-notifications`), keeps it in the device's own storage, hands it
+to the game once, and never asks for it again:
+
+- **nothing is registered until the player has already agreed to notifications** —
+  the question is asked once by `notifications-v790.js`, and a refusal is never
+  repeated;
+- the registration waits six seconds, so the opening words come first;
+- a tapped notice opens the part of the game it names (`social-panel`,
+  `guild-panel`, `notifications-panel`, …), warm or cold;
+- a notice that arrives while the game is open is *said*, not drawn twice;
+- the address is never logged, spoken, or drawn — Settings says the true thing
+  instead: "Notices can reach this phone even when the game is closed", or the
+  smaller "Notices arrive while the game is open";
+- on a browser without the app, nothing pretends to work.
+
+The account's side of it is a table — `bsu_social.push_devices` (`id`, `uid`,
+`token`, `platform`, timestamps, no RLS policies: only the server function may
+read or write it) — created by migration `bsu_push_devices`.
+
+**The Android app was already registered with Firebase** (`android/app/google-services.json`,
+package `com.blacksword.ultimate`, app id `1:672939027677:android:4accf8429e0b3acbb3bf34`),
+so nothing has to be created twice.
+
+**What is still missing is the sender**: a small server function that mints an
+OAuth token from the `FCM_SERVICE_ACCOUNT` secret and posts the notice. Until that
+secret exists, the address is kept and used by nothing — no half-announcements are
+made.
+
 ## What the game says when it opens (7.91.0)
 
 The owner's report: opening the game read out a list of achievements every time,

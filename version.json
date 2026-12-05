@@ -1,8 +1,8 @@
 {
-  "version_name": "7.91.0",
-  "version_code": 64,
+  "version_name": "7.92.0",
+  "version_code": 65,
   "title": "Update to the latest version",
-  "changelog": "The game now opens with the words a player needs and nothing else: welcome back and your hero's name, the place you are standing in, the ways out of it, and how many things are waiting for you. The achievements are no longer read out at start-up — they are a list in the social hub now, with how many you have earned and a button that reads them aloud when you want them. The phone asks about notifications once, the first time you open the game after installing it, instead of hiding the switch in settings. And the microphone works inside the game: the voice button now listens with the phone's own speech recogniser, and asks for the microphone only when you tap it. If you say no, the typed command box still works and the game tells you so in one sentence.",
+  "changelog": "A small step under the surface, for notices that arrive while the game is closed: the game now asks this phone for the address it can be reached at, keeps it, and opens the right panel when a notice is tapped. Settings now tells you plainly whether notices can reach this phone yet. Nothing else on the screen has changed.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"
