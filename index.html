@@ -83,10 +83,15 @@
         <!-- Google sign-in (Firebase popup) -->
         <div id="google-login-panel" class="panel hidden" aria-label="Google account sign in">
             <h3>Continue to Black Soul Multiplayer</h3>
-            <p class="settings-note">Choose the Google account linked to your cloud heroes. Google sign-in opens in a small window and then brings you straight back to this game.</p>
+            <p class="settings-note">Choose the Google account linked to your cloud heroes. Choose the account you play with. The game comes straight back to this screen by itself, with your heroes restored.</p>
             <div id="google-signin-render" class="google-render"></div>
             <p id="google-login-status" aria-live="polite"></p>
             <button id="btn-close-google-login" class="menu-btn">Cancel</button>
+            <!-- A player whose Google account is on another phone, or whose phone
+                 will not open Google at all, is never stuck on this panel: their
+                 Player ID and six-digit PIN sign them in from the same settings
+                 card, and this button is the way there. -->
+            <button id="btn-google-use-pin" class="menu-btn" type="button">Sign in with my Player ID and PIN instead</button>
         </div>
 
         <!-- Offered once to a Google account that has no password yet. A guest
@@ -650,7 +655,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.88.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.89.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>

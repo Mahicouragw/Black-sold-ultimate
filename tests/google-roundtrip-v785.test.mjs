@@ -86,19 +86,25 @@ async function app({ canOpenBrowser = true, pending = {}, sheetWorks = true } = 
 }
 
 // ── 1. The main button runs the route that can actually finish ─────────────
-test('the main Google button opens Chrome, never the popup Google blocks in a web view', async () => {
+test('the main Google button asks the phone first and never runs the popup Google blocks in a web view', async () => {
     const { dom, online, calls, used } = await app();
+    await online.startGoogleRedirect(false);
+    assert.ok(calls.includes('android-account-sheet'), 'one tap asks Android for the account');
+    assert.ok(!calls.includes('chrome'), 'and no browser is needed when the phone answers');
+    assert.deepEqual(used, ['sheet-token'], 'that answer signs the player in');
+    assert.ok(!calls.includes('web-popup'), 'the refused popup is never attempted');
+    dom.window.close();
+});
+
+test('when the phone cannot answer, the same tap lands in Chrome with no message and no second tap', async () => {
+    const { dom, online, calls } = await app({ sheetWorks: false });
     const pending = online.startGoogleRedirect(false);
     await settle();
-    assert.ok(calls.includes('chrome'), 'the browser is opened');
-    assert.ok(!calls.includes('web-popup'), 'the refused popup is never attempted');
-    assert.ok(!calls.includes('android-account-sheet'), 'and the sheet is not assumed to be registered');
-    // The answer comes back, and it is the only thing that signs the player in.
-    const { listeners } = await app();
-    void listeners;
+    assert.ok(calls.includes('android-account-sheet'), 'the phone was asked');
+    assert.ok(calls.includes('chrome'), 'and Chrome took over inside the same tap');
+    assert.ok(!calls.includes('web-popup'), 'never the popup');
     pending.catch(() => {});
     dom.window.close();
-    void used;
 });
 
 test('the answer from Chrome signs the player in and restores the account', async () => {
