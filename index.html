@@ -369,6 +369,9 @@
                     </details>
                     <button class="action-btn" id="btn-where-am-i" data-cmd="where am i">📍 Where Am I</button>
                     <button class="action-btn" id="btn-open-realm-map">🗺️ Map</button>
+                    <button class="action-btn" id="btn-check-ahead">👣 Check ahead</button>
+                    <button class="action-btn" id="btn-say-again">🔁 Again</button>
+                    <span id="say-again-answer" class="visually-hidden" role="status" aria-live="polite" hidden></span>
                     <button class="action-btn" data-cmd="look">👁️ Look</button>
                     <button class="action-btn" data-cmd="inventory">🎒 Items</button>
                     <button type="button" class="action-btn" data-cmd="check fishing">Check fishing spot</button>
@@ -457,6 +460,13 @@
                     <button id="btn-test-chat-voice" class="small-action-btn">Test Selected Voice</button>
                 </div>
                 <div id="social-content"></div>
+                <button id="btn-open-companions" class="menu-btn" type="button">🛡️ My companions</button>
+                <hr class="settings-divider" aria-hidden="true">
+                <h4>❓ Help</h4>
+                <p id="social-help-summary" class="settings-note" aria-live="polite">Everything the game can do, in one place — and most of the people you meet know their own corner of it too.</p>
+                <div id="social-help-topics" aria-label="Help topics"></div>
+                <button id="btn-open-help" class="menu-btn" type="button">Open help</button>
+                <button id="btn-read-help" class="menu-btn" type="button">🔊 Read the help aloud</button>
                 <hr class="settings-divider" aria-hidden="true">
                 <h4>🏆 Achievements</h4>
                 <p id="social-achievements-summary" class="settings-note" aria-live="polite">Achievements appear once your hero is in the world.</p>
@@ -645,6 +655,25 @@
                 <button class="menu-btn close-btn">Close</button>
             </div>
 
+            <!-- Help: the whole game in one place -->
+            <div id="help-panel" class="panel hidden" aria-label="Help">
+                <h3>❓ Help</h3>
+                <p class="settings-note">Every part of the game, in plain words. Pick a topic, or type <strong>help companions</strong> and so on. The people you meet can be asked too.</p>
+                <div id="help-topics" aria-label="Help topics"></div>
+                <div id="help-answer" class="settings-note" aria-live="polite"></div>
+                <button id="btn-help-ask-npc" class="menu-btn" type="button">Ask someone here</button>
+                <button class="menu-btn close-btn" type="button">Close</button>
+            </div>
+
+            <!-- Companions: who they are, where they are, what they carry -->
+            <div id="companion-panel" class="panel hidden" aria-label="Your companions">
+                <h3>🛡️ Your companions</h3>
+                <p id="companion-summary" class="settings-note" aria-live="polite"></p>
+                <div id="companion-list" aria-label="Companions"></div>
+                <button id="btn-read-companions" class="menu-btn" type="button">🔊 Read them aloud</button>
+                <button class="menu-btn close-btn" type="button">Close</button>
+            </div>
+
             <!-- The hero from before you signed in -->
             <div id="hero-merge-panel" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="hero-merge-title">
                 <h3 id="hero-merge-title">👤 A hero from this phone</h3>
@@ -685,7 +714,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.95.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.96.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -1043,5 +1072,10 @@
 <script defer src="feature-intro-v795.js"></script>
 <script defer src="places-found-v795.js"></script>
 <script defer src="hero-merge-v795.js"></script>
+<script defer src="battle-voice-v796.js"></script>
+<script defer src="help-hub-v796.js"></script>
+<script defer src="companion-v796.js"></script>
+<script defer src="say-again-v796.js"></script>
+<script defer src="danger-sense-v796.js"></script>
 </body>
 </html>

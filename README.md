@@ -102,6 +102,68 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## The game stops repeating itself, and companions become people (7.96.0)
+
+**The repetition.** Four monsters are met, one falls, and the game announced the
+whole encounter again — "you encounter three monsters" — and then the monster's
+action, and again. A player listening to the fight heard the news three times
+while the fight moved underneath it. `battle-voice-v796.js` keeps the count in
+the hero's own save:
+
+- the arrival line of a battle is heard in full for the first **three** battles a
+  hero fights, and after that as one short line — `Battle: a wolf and two bats.`
+- meeting something on the road, outside a fight, is heard **five** times a hero
+  and then not at all;
+- a monster swing reported twice in a row — two modules noticing the same hit —
+  is said once; two real swings are said twice;
+- and **nothing else is rationed**. Walking, doors, bread, gold, a spell failing,
+  a companion missing: said every time, exactly as before.
+
+One decision per line: `emitGameEvent` decides, and the log under it is not
+decided a second time.
+
+**Companions are people now.** `companion-v796.js` gives every companion a trade
+— Warrior, Healer, Rogue, Ranger or Mage — with its own attributes and spells,
+and everything the owner asked for:
+
+- **weapons**: `give Iron Sword to Anu` (or `equip Anu with …`) takes the weapon
+  out of the pack and adds its attack;
+- **conversation**: `talk to Anu` — the companion answers in the voice of its
+  trade, and says where it is standing;
+- **staying**: `stay here` leaves a companion in a place; `follow me` calls it
+  back; a companion that has been left does not fight;
+- **where are you**: the place it is standing in, the **steps**, the **miles**
+  (4 steps to the mile) and the **kos** (2 miles to the kos), and the first
+  direction to walk;
+- **in a fight**: it attacks and **misses out loud**, casts the spells of its
+  trade, heals itself when it is badly hurt — with `heal` and the number
+  restored — and **earns experience beside you**, announced as it is earned, and
+  grows a level, announced too;
+- **out of a fight** it tends itself as well, on arriving anywhere;
+- **spells can fail**, and fail less often for a companion with more level and
+  more wits: `spellChance()` is the curve, higher for the trade's own spells and
+  for a healer's mending, and capped at 95% so nothing is certain.
+
+`companions` opens the panel (also under the social hub): trade, level, health,
+weapon, spells, where each one is and how far, with a read-aloud.
+
+**Help.** `help-hub-v796.js` puts ten topics in the social hub — getting started,
+looking, fighting, spells, items, companions, the map, people, playing by ear,
+and what to do when something goes wrong — as buttons and as `help …` commands,
+read aloud on request, with **Ask someone here** handing the question to whoever
+is in the room (a smith answers like a smith, a child like a child).
+
+**Two the owner did not ask for.** `say-again-v796.js`: say `again` (or press 🔁
+Again) and the last three lines are said once more, in the same voice, without
+filling the log with its own echoes. `danger-sense-v796.js`: `check ahead` (or 👣
+Check ahead) gives one short line for every way out — quiet, a fair fight,
+something bigger than you, or deadly — before the step, not after it, using only
+what the game already knows and giving no advantage in the fight.
+
+Tests: `tests/battle-voice-v796.test.mjs` (6), `tests/companion-v796.test.mjs`
+(11), `tests/help-tools-v796.test.mjs` (9). Full suite: 1177 pass, 1 skipped,
+0 fail.
+
 ## A place, not a form (7.95.0)
 
 The owner opened the game and heard four things at once: the room's description,

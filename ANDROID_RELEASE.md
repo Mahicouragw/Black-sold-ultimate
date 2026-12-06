@@ -268,6 +268,21 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**7.96.0 — the game stops repeating itself, and companions become people.**
+`battle-voice-v796.js` rations only the news: a battle's arrival line in full for
+the first three battles of a hero and short after that, a road encounter five
+times a hero, and a swing that two parts of the game report at once said once —
+everything else is said every time, as before. `companion-v796.js` gives every
+companion a trade, attributes, spells, a weapon you can hand over, a
+conversation, `stay here` / `follow me`, a whereabouts answer with steps, miles
+and kos, attacks with misses said out loud, self-healing in or out of a fight
+with the sound and the number, and experience earned and announced beside the
+hero. `help-hub-v796.js` adds ten Help topics to the social hub with a read-aloud
+and "ask someone here". Two extras: `again` repeats the last three lines
+(`say-again-v796.js`), and `check ahead` warns about each way out before the step
+(`danger-sense-v796.js`). Tests: `tests/battle-voice-v796.test.mjs`,
+`tests/companion-v796.test.mjs`, `tests/help-tools-v796.test.mjs`.
+
 **7.95.0 — a place, not a form.** The opening speaks only the greeting: the
 hero's name, the place and the ways out (`welcome-v791.js` holds `Game.look()`
 quiet for that one look, and the bell no longer repeats the count). Every place
