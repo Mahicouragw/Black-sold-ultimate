@@ -102,6 +102,38 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## The notice that has to be seen (7.94.0)
+
+Arriving is not the same as being noticed. Android files every notice under a
+*channel*, and a quiet channel means a line in the shade with no banner and no
+sound — the player never learns that a friend is waiting. The first build made
+`blacksword_notices` at default importance, and Android **never** lets a
+channel's importance be changed afterwards.
+
+So the notices channel has a new name, made loud from the first moment:
+
+- `Reminders.CHANNEL_NOTICES` is now `blacksword_notices_v2`, made at
+  `IMPORTANCE_HIGH` with vibration and a badge; `Reminders.prepare()` also deletes
+  the old quiet channel, so Android's settings show one "Game notices" row and not
+  two;
+- `MainActivity.onCreate` calls `Reminders.prepare(this)`, because a notice from
+  the server is drawn by Android while **no page is running** — by then the channel
+  must already exist;
+- `AndroidManifest.xml` names that channel for Firebase
+  (`com.google.firebase.messaging.default_notification_channel_id`) and gives the
+  notice its own mark (`…default_notification_icon` → `@drawable/ic_notice`, a
+  white sword silhouette). Without those two lines the notice would land in a row
+  Android invented, with a blank square beside it;
+- the sender deliberately sends **no** `channel_id`: naming a channel the phone
+  has not made yet makes Android drop the notice in silence, and an install from
+  before this build would never hear anything again;
+- a tap on a notice Android drew opens the part of the game it named: the route
+  travels as the notice's own `route` value, read by `NotificationsPlugin.read()`
+  (cold start) as well as by `pushNotificationActionPerformed` (warm start).
+
+The daily reminder keeps its own quiet channel (`blacksword_daily`), so turning
+game notices off never silences it. Tests: `tests/notice-channel-794.test.mjs`.
+
 ## What the game says when it opens (7.91.0)
 
 The owner's report: opening the game read out a list of achievements every time,

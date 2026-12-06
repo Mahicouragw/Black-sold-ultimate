@@ -268,6 +268,17 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**7.94.0 — the notice that has to be seen.** The notices channel is now
+`blacksword_notices_v2` at high importance (a banner, a sound, a vibration), made
+at app start by `Reminders.prepare()`; the old quiet channel is deleted so
+Settings shows one "Game notices" row. The manifest names the channel and the
+notice's own mark (`@drawable/ic_notice`, a white sword), so a notice Android
+draws while the game is closed lands in the right row with the right icon. The
+sender still names no channel of its own, so an install from before this build
+never loses a notice. A tap on a notice Android drew is read from the intent by
+`NotificationsPlugin.read()`, so even a cold start opens the right panel. Test:
+`tests/notice-channel-794.test.mjs`.
+
 If Chrome asks “Continue to Black Sword
 Ultimate?” when the game opens, that is Android confirming the app link — the
 `intent://` link the page now tries first normally skips that question.

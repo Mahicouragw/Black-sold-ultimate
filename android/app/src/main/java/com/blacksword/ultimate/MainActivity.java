@@ -35,6 +35,10 @@ public class MainActivity extends BridgeActivity {
 
         UpdateManager.AppActivityHolder.set(this);
 
+        // A notice from the server is drawn by Android while no page is running, so
+        // the row it belongs to has to exist before anything else happens.
+        Reminders.prepare(this);
+
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView != null) {
             WebSettings settings = webView.getSettings();
