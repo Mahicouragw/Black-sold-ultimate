@@ -62,8 +62,17 @@ public class NotificationsPlugin extends Plugin {
     private void read(Intent intent) {
         if (intent == null) return;
         String route = intent.getStringExtra(Reminders.EXTRA_ROUTE);
-        if (route == null || route.isEmpty()) return;
-        intent.removeExtra(Reminders.EXTRA_ROUTE);
+        if (route != null && !route.isEmpty()) {
+            intent.removeExtra(Reminders.EXTRA_ROUTE);
+        } else {
+            // A notice that came from the server while the game was closed is drawn
+            // by Android, and a tap brings the app up with the part of the game we
+            // asked for. It is kept as it came, because the same tap is also read
+            // by the page's own listener; whichever arrives first, the player lands
+            // in the right place.
+            route = intent.getStringExtra(Reminders.EXTRA_PUSH_ROUTE);
+            if (route == null || route.isEmpty()) return;
+        }
         lastRoute = route;
         JSObject payload = new JSObject();
         payload.put("route", route);

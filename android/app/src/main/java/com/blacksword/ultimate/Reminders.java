@@ -35,12 +35,31 @@ import java.util.Calendar;
  */
 final class Reminders {
 
-    /** Notices about other players. */
-    static final String CHANNEL_NOTICES = "blacksword_notices";
+    /**
+     * Notices about other players.
+     *
+     * <p>The name has a "2" in it for a reason. Android keeps a channel's
+     * importance for ever: once a channel has been made, changing the importance
+     * in a later build has no effect at all. The first channel was made quiet (a
+     * notice arrived in the shade with no banner), so a notice that comes from
+     * the server now has a channel of its own that can be loud from the start —
+     * a banner over whatever the player is doing, with sound and vibration.
+     */
+    static final String CHANNEL_NOTICES = "blacksword_notices_v2";
+    /** The channel the first build made, kept only so it can be removed. */
+    private static final String CHANNEL_NOTICES_OLD = "blacksword_notices";
     /** The once-a-day reminder. */
     static final String CHANNEL_DAILY = "blacksword_daily";
 
     static final String EXTRA_ROUTE = "blacksword_notice_route";
+    /**
+     * The part of the game a notice from the server asks for.
+     *
+     * <p>A notice that Android draws by itself keeps the values we sent with it,
+     * and a tap hands them back to the app as they were named — so this is the
+     * plain word "route", the same word the sender uses.
+     */
+    static final String EXTRA_PUSH_ROUTE = "route";
     static final String EXTRA_TAG = "blacksword_notice_tag";
 
     static final String STORE = "blacksword_notifications";
@@ -74,7 +93,28 @@ final class Reminders {
         NotificationChannel channel = new NotificationChannel(id, name, importance);
         channel.setDescription(description);
         channel.enableVibration(true);
+        // A notice about another player is worth a banner over whatever is on the
+        // screen; that is what "high" means to Android.
+        channel.setShowBadge(true);
         manager.createNotificationChannel(channel);
+    }
+
+    /**
+     * Make sure the notices channel exists, and is the loud one.
+     *
+     * <p>Called when the app starts, before the page has done anything, because a
+     * notice that comes from the server is drawn by Android itself while the game
+     * is closed: by then the channel must already be there. The old, quiet
+     * channel is removed so the player does not see two "Game notices" rows in
+     * Android's settings.
+     */
+    static void prepare(Context context) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager manager = manager(context);
+        if (manager == null) return;
+        try { manager.deleteNotificationChannel(CHANNEL_NOTICES_OLD); } catch (Exception ignored) { /* it was never there */ }
+        ensureChannel(context, CHANNEL_NOTICES, "Game notices",
+            "Requests, invitations and messages from other players.", NotificationManager.IMPORTANCE_HIGH);
     }
 
     private static PendingIntent openIntent(Context context, String route, String tag, int id) {
@@ -91,7 +131,7 @@ final class Reminders {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(context, channel)
             : new Notification.Builder(context);
-        builder.setSmallIcon(android.R.drawable.ic_popup_reminder)
+        builder.setSmallIcon(R.drawable.ic_notice)
             .setContentTitle(title == null ? "Black Sword" : title)
             .setContentText(body == null ? "" : body)
             .setStyle(new Notification.BigTextStyle().bigText(body == null ? "" : body))
@@ -112,7 +152,7 @@ final class Reminders {
         NotificationManager manager = manager(context);
         if (manager == null) return false;
         ensureChannel(context, CHANNEL_NOTICES, "Game notices",
-            "Requests, invitations and messages from other players.", NotificationManager.IMPORTANCE_DEFAULT);
+            "Requests, invitations and messages from other players.", NotificationManager.IMPORTANCE_HIGH);
         int id = tag == null || tag.isEmpty() ? 1 : Math.abs(tag.hashCode());
         manager.notify(id, build(context, CHANNEL_NOTICES, title, body, openIntent(context, route, tag, id)));
         return true;

@@ -66,6 +66,20 @@
 
         </activity>
 
+        <!-- A notice that comes from the server is drawn by Android itself, while
+             the game is closed and no page is running. These two lines tell
+             Android which row of the player's notification settings the notice
+             belongs to, and which mark to put beside it. Without them the notice
+             would land in a row Android invented, with a blank square as its
+             mark, and the player could not turn game notices off without also
+             turning the daily reminder off. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="blacksword_notices_v2" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notice" />
+
         <!-- Notices about other players, and the once a day reminder. -->
         <receiver
             android:name=".ReminderReceiver"
