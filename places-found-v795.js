@@ -174,6 +174,7 @@
                 }
                 return answer;
             };
+            el('btn-open-realm-map')?.addEventListener?.('click', () => this.open());
             el('realm-map-panel')?.querySelector?.('.close-btn')?.addEventListener?.('click', () => this.close());
             el('btn-read-realm-map')?.addEventListener?.('click', () => this.readAloud());
             return this;
