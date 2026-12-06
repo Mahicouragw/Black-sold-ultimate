@@ -38,6 +38,7 @@ function page({ player = { name: 'Veera the Bold', level: 7 }, location = 'kaliw
             <button id="btn-hero-merge"></button><button id="btn-hero-keep"></button><button id="btn-hero-close"></button></div>
         <div id="feature-intro-panel" class="panel hidden"><h3 id="feature-intro-title"></h3>
             <p id="feature-intro-body"></p><button id="btn-feature-try"></button><button id="btn-feature-close"></button></div>
+        <button id="btn-open-realm-map"></button>
         <div id="realm-map-panel" class="panel hidden"><p id="realm-map-summary"></p><div id="realm-map-list"></div>
             <button id="btn-read-realm-map"></button><button class="menu-btn close-btn"></button></div>
         </body></html>`, { runScripts: 'outside-only', url: 'https://mahicouragw.github.io/Black-sold-ultimate/' });
@@ -234,7 +235,8 @@ test('the map panel counts what has been found and can read itself out', async (
     world.w.Game.state.location = 'great_forest_path_7';
     world.w.Game.look();
 
-    assert.equal(map.open(), true);
+    world.w.document.getElementById('btn-open-realm-map').click();   // the 🗺️ Map button
+    assert.equal(visible(world.w, 'realm-map-panel'), true, 'the map button opens the map');
     assert.ok(visible(world.w, 'realm-map-panel'));
     assert.match(world.w.document.getElementById('realm-map-summary').textContent, /2 of 3 places found/);
     const rows = [...world.w.document.querySelectorAll('#realm-map-list .realm-map-row')].map(row => row.textContent);
