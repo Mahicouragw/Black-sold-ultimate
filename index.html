@@ -368,6 +368,7 @@
                         <div id="room-speaker-actions"></div>
                     </details>
                     <button class="action-btn" id="btn-where-am-i" data-cmd="where am i">📍 Where Am I</button>
+                    <button class="action-btn" id="btn-open-realm-map">🗺️ Map</button>
                     <button class="action-btn" data-cmd="look">👁️ Look</button>
                     <button class="action-btn" data-cmd="inventory">🎒 Items</button>
                     <button type="button" class="action-btn" data-cmd="check fishing">Check fishing spot</button>
@@ -644,6 +645,32 @@
                 <button class="menu-btn close-btn">Close</button>
             </div>
 
+            <!-- The hero from before you signed in -->
+            <div id="hero-merge-panel" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="hero-merge-title">
+                <h3 id="hero-merge-title">👤 A hero from this phone</h3>
+                <p id="hero-merge-text"></p>
+                <button id="btn-hero-merge" class="menu-btn">Merge my hero</button>
+                <button id="btn-hero-keep" class="menu-btn">Keep them apart</button>
+                <button id="btn-hero-close" class="menu-btn close-btn">Close</button>
+            </div>
+
+            <!-- A feature introducing itself, once per player -->
+            <div id="feature-intro-panel" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="feature-intro-title">
+                <h3 id="feature-intro-title"></h3>
+                <p id="feature-intro-body"></p>
+                <button id="btn-feature-try" class="menu-btn">Show me</button>
+                <button id="btn-feature-close" class="menu-btn close-btn">Close</button>
+            </div>
+
+            <!-- The realm map: every place your feet have been -->
+            <div id="realm-map-panel" class="panel hidden" aria-label="The realm map">
+                <h3>🗺️ The Realm Map</h3>
+                <p id="realm-map-summary"></p>
+                <div id="realm-map-list"></div>
+                <button id="btn-read-realm-map" class="menu-btn">🔊 Read it aloud</button>
+                <button class="menu-btn close-btn">Close</button>
+            </div>
+
             <!-- Shop -->
             <div id="shop-panel" class="panel hidden" aria-label="Location shop">
                 <h3>🛒 Shop</h3>
@@ -658,7 +685,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">7.94.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">7.95.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -1012,5 +1039,9 @@
 <script defer src="native-app-v780.js"></script>
 <script defer src="browser-auth-v783.js"></script>
 <script defer src="native-tts-v782.js"></script>
+<script defer src="place-words-v795.js"></script>
+<script defer src="feature-intro-v795.js"></script>
+<script defer src="places-found-v795.js"></script>
+<script defer src="hero-merge-v795.js"></script>
 </body>
 </html>

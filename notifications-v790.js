@@ -563,11 +563,12 @@
             // The reminder is set again on every start: a phone that was restarted,
             // or a game that was reinstalled, must not silently lose it.
             if (this.enabled) this.scheduleDaily();
-            void this.poll({ quiet: true }).then(() => {
-                if (this.items.length) this.say(this.items.length === 1
-                    ? `One thing is waiting for you: ${this.items[0].title}.`
-                    : `${this.items.length} things are waiting for you.`, 'system');
-            });
+            // Opening the game is not the moment to read the bell out loud. The
+            // greeting already says how many things are waiting, and the bell itself
+            // is one tap away with every one of them spelled out. Saying the count a
+            // second time, then the first title, is three sentences where one was
+            // asked for.
+            void this.poll({ quiet: true });
             this.timer = setInterval(() => { void this.poll(); }, POLL_MS);
             // The question comes after the game has opened, not on top of it.
             setTimeout(() => { void this.firstRunAsk(); }, 3500);

@@ -1746,7 +1746,7 @@ const Game = {
                 const revisit = N ? N.t('move.revisit', { dir: direction, place: target.name }) : `You went ${direction} to ${target.name}.`;
                 const text = alreadyVisited
                     ? (announceExits ? `${revisit} ${this.describeExits(target)}` : target.name)
-                    : [arrival, target.description, this.describeExits(target)].filter(Boolean).join(' ');
+                    : [arrival, this.describeBody(target), this.describeExits(target)].filter(Boolean).join(' ');
                 const footstep = this.getFootstepSFX(target);
                 this._lastMoveResult = { moved: true, direction, from: origin, to: dest };
                 if (this.emitGameEvent) this.emitGameEvent(text, 'location', { sfx: [footstep] });
@@ -1764,6 +1764,19 @@ const Game = {
         clearTimeout(this._movementTimer);
         this._movementTimer = null;
         this._movementPending = false;
+    },
+
+    /**
+     * A place's description without its own name in front of it.
+     *
+     * <p>Every place names itself first — a player who listens to the game has to
+     * be told where they are — so a sentence that has already said the name, like
+     * "You moved north to Fern Trail", must not say it again straight afterwards.
+     */
+    describeBody(location) {
+        const text = String(location?.description || '');
+        const name = String(location?.name || '');
+        return name && text.startsWith(name + '.') ? text.slice(name.length + 1).trim() : text;
     },
 
     look() {
@@ -1794,7 +1807,7 @@ const Game = {
         if (!loc) { this.addNarrative("You're not sure where you are.", 'system'); return; }
 
         this.addNarrative(`📍 ${loc.name}`, 'location');
-        this.addNarrative(loc.description, 'location');
+        this.addNarrative(this.describeBody(loc), 'location');
 
         const people = this.roomNpcs();
         this.updateSpeakerButtons(people);

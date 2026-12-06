@@ -268,6 +268,23 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**7.95.0 — a place, not a form.** The opening speaks only the greeting: the
+hero's name, the place and the ways out (`welcome-v791.js` holds `Game.look()`
+quiet for that one look, and the bell no longer repeats the count). Every place
+in the realm now carries its own prose (`place-words-v795.js`): family pools for
+houses, water, mire, caves, temples, forest, plains, roads, cities and stone,
+hand-written words for the forest trails, the plains, the capital square and
+three landmarks, a sweep after every pass for the places built late, and no two
+places sharing a paragraph (0 duplicates over 1374 places at boot, 2173 when the
+world is complete). `Game.describeBody()` keeps the place's name out of a
+sentence that has already said it. A Google sign-in now *offers* the guest hero
+instead of moving it (`mergeOffered`, `mergeGuestHero()`, `keepHeroesApart()`)
+and `hero-merge-v795.js` asks with Merge / Keep them apart / Close.
+`feature-intro-v795.js` shows each new feature's panel once per player, for ever;
+`places-found-v795.js` adds the realm map — every place walked into for the
+first time is said once, chimed, and counted, and stays on the device. Tests:
+`tests/place-words-v795.test.mjs`, `tests/feature-panels-v795.test.mjs`.
+
 **7.94.0 — the notice that has to be seen.** The notices channel is now
 `blacksword_notices_v2` at high importance (a banner, a sound, a vibration), made
 at app start by `Reminders.prepare()`; the old quiet channel is deleted so
