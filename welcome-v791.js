@@ -40,14 +40,14 @@
         return Array.isArray(items) ? items.length : 0;
     };
 
-    /** The whole greeting, from facts only. */
+    /** The whole greeting, from facts only: hello, the name, the place, the ways out. */
     function greeting() {
         const game = window.Game;
         const player = game?.state?.player;
         if (!player) return '';
         const parts = [];
         const name = clean(player.name);
-        parts.push(name ? `Welcome back, ${name}.` : 'Welcome back.');
+        parts.push(name ? `Welcome to the Black Sword, ${name}.` : 'Welcome to the Black Sword.');
 
         const place = clean(window.WorldData?.locations?.[game.state.location]?.name);
         if (place) parts.push(`You are at ${place}.`);
@@ -100,14 +100,27 @@
             return loaded;
         };
 
-        // The greeting is said before the room describes itself, so a player hears
-        // where they are in the order a person would say it: hello, then the room.
+        /**
+         * The opening says the opening, and nothing else.
+         *
+         * <p>The room is made to hold its tongue for this one look. Without that,
+         * a player hears four more things on top of the greeting — the place's
+         * description, a list of directions said twice, what is lying about, and
+         * every kind of monster that roams here — before they have finished being
+         * told hello. The room has not gone anywhere: the Look button, and every
+         * step after this one, describe it in full.
+         */
         game.look = function () {
-            if (pendingGreeting) {
-                pendingGreeting = false;
+            if (!pendingGreeting) return oldLook();
+            pendingGreeting = false;
+            const real = game.addNarrative;
+            game.addNarrative = function () {};
+            try {
+                return oldLook();
+            } finally {
+                game.addNarrative = real;
                 afterResume();
             }
-            return oldLook();
         };
         return true;
     };

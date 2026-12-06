@@ -85,7 +85,10 @@ test('committed movement narrates first and selects the destination terrain reco
     G.emitGameEvent = (text, type, options) => { events.push({ text, type, options }); return Promise.resolve(true); };
     G.move('north'); await wait(350);
     assert.equal(G.state.location, 'audio_mud');
-    assert.deepEqual(JSON.parse(JSON.stringify(events)), [{ text: 'You moved north to Muddy Bog. A wet marsh with soft mud. There is no way out of here on foot.', type: 'location', options: { sfx: ['step-mud'] } }]);
+    // The words of the room are the world's own business since 7.95.0; what this
+    // test is about is the order of the narration and the terrain recording.
+    const body = window.WorldData.locations.audio_mud.description.replace(/^Muddy Bog\. /, '');
+    assert.deepEqual(JSON.parse(JSON.stringify(events)), [{ text: `You moved north to Muddy Bog. ${body} There is no way out of here on foot.`, type: 'location', options: { sfx: ['step-mud'] } }]);
     G.state.location = 'audio_origin'; G.state.visited.push('audio_mud');
     G.move('north'); await wait(350);
     assert.equal(events.at(-1).text,'You went north to Muddy Bog. There is no way out of here on foot.','a return visit names the destination and its real directions without repeating the description');

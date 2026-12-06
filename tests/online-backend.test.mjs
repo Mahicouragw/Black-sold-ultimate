@@ -120,7 +120,14 @@ test('a guest who signs in with a new Google account keeps the heroes: save and 
         sdk.nextGoogleUser = googleUser('uid-new', 'Mahi');
         const result = await client.auth.signInWithOAuth({ provider: 'google' });
         assert.equal(result.error, null);
-        assert.equal(result.data.upgraded, true);
+        // 7.95.0: the hero is not carried over until the player has been asked.
+        assert.equal(result.data.upgraded, false, 'nothing moves on its own');
+        assert.equal(result.data.mergeOffered, true, 'the player is told there is a hero from before the sign-in');
+        assert.equal(client.auth.guestMergePending(), true);
+        assert.equal((await sql(`select count(*)::int as n from bsu_social.game_saves where user_id = $1`, [guestId]))[0].n, 1, 'and the hero is still the guest\'s until the answer');
+        const merged = await client.auth.mergeGuestHero();
+        assert.equal(merged.moved, true, 'Merge carries the hero over');
+        assert.equal(client.auth.guestMergePending(), false, 'and the question is answered');
         assert.equal(result.data.session.user.id, 'uid-new');
         assert.equal(result.data.session.user.displayName, 'Mahi');
         assert.equal(result.data.session.user.email, 'uid-new@example.test');

@@ -121,8 +121,18 @@ test('the guest heroes are offered to the account that came back', async () => {
         const { data, error } = await back.auth.getRedirectResult();
         assert.equal(error, null, error?.message);
         assert.equal(data.user.id, 'uid-owner', 'the account is signed in');
-        assert.ok(sent.some(entry => entry?.request?.name === 'adopt_guest'), 'and the guest is offered to it');
-        if (data.upgraded) {
+        // 7.95.0: the hero is offered, not taken. Coming back signed in says there
+        // is a hero to ask about; nothing is sent to the server until the player
+        // has picked Merge.
+        assert.equal(data.mergeOffered, true, 'the game is told there is a hero waiting for an answer');
+        assert.equal(back.auth.guestMergePending(), true);
+        assert.ok(!sent.some(entry => entry?.request?.name === 'adopt_guest'), 'and nothing moves while the question is open');
+        assert.ok(storage.getItem('black_sword_guest_key'), 'the guest is still recoverable, which is the truth while it is unanswered');
+
+        const merged = await back.auth.mergeGuestHero();
+        assert.ok(sent.some(entry => entry?.request?.name === 'adopt_guest'), 'Merge is what offers the guest to the account');
+        if (merged.moved) {
+            assert.equal(back.auth.guestMergePending(), false, 'the question is answered');
             assert.equal(storage.getItem('black_sword_guest_key'), null, 'the heroes moved, so the device stops being that guest');
         } else {
             assert.ok(storage.getItem('black_sword_guest_key'), 'nothing moved, so the guest stays recoverable');

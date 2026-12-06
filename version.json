@@ -1,8 +1,8 @@
 {
-  "version_name": "7.94.0",
-  "version_code": 67,
+  "version_name": "7.95.0",
+  "version_code": 68,
   "title": "Update to the latest version",
-  "changelog": "A notice about another player now arrives the way a notice should: it comes up as a banner over whatever is on the screen, with a sound and a vibration, instead of waiting quietly in the shade. It has its own place in the phone's settings, so game notices can be turned off without also turning off the daily reminder, and it has the sword as its mark instead of a blank square. Tapping one opens the part of the game that answers it. Nothing else on the screen has changed.",
+  "changelog": "The opening of the game is short now. It says welcome, your hero, where you are, and which ways you can walk — and nothing else. No description of the room, no list of what is lying about, no list of every monster that lives here. Those are still one tap away.\n\nEvery place in the realm has been written again in its own words, like a page describing a real place, and no two places say the same thing. The forest south of the South Gate, the plains, the houses and the capital square all read as places now instead of forms.\n\nSigning in with Google no longer moves the hero you were playing on this phone without asking. It asks: merge that hero, keep the two apart, or close the question.\n\nTwo new things. The realm map writes down every place you walk into for the first time, says so once with a small chime, and keeps count — nothing is won or lost by it. And every new feature now introduces itself in a panel exactly once, then stays out of your way.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

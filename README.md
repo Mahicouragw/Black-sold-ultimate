@@ -102,6 +102,69 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## A place, not a form (7.95.0)
+
+The owner opened the game and heard four things at once: the room's description,
+the directions, the items on the floor, and every kind of monster that could
+appear. He asked for one thing — *welcome, the hero, where I am, the ways out* —
+and for the rest to wait until he asked for it.
+
+**The opening is short.** `welcome-v791.js` speaks the greeting and then makes
+`Game.look()` hold its tongue for that one look: the description, the direction
+list, `You see:` and `🐾 Monsters roam here:` are not printed over it. The room
+has not gone anywhere — Look, and every step after it, describe it in full. The
+bell no longer reads its count out on top of the greeting either
+(`notifications-v790.js`).
+
+**Every place is written in its own words.** 591 descriptions in the shipped
+world were a form filled in: *"X is a road that runs south. Ways lead away from
+here."* `place-words-v795.js` keeps a family (house, water, mire, cave, temple,
+forest, plains, road, city, stone), an opening, a pair of sensory sentences
+chosen so that no pairing is used more than twice, and a closing line; the
+forest trails, the plains, the capital square and three other landmarks are
+written by hand. What comes out reads like a page describing a place:
+
+> Kaliwasch Market Square. Market stalls stand in two long rows with a wide
+> walking gap between them, and the gap has been walked into a smooth pale road
+> of its own. … The capital does its business out loud here, and has done since
+> before anybody thought to write it down.
+
+Three rules make it hold: a place names itself first (a player who listens is
+told where they are), no two places share a paragraph, and a place keeps the
+words it was given — the module never re-rolls a description under a player
+standing in it. A sweep runs after every pass, because the world arrives in
+waves (1374 places at boot, 2173 once every module has spoken). `Game.describeBody`
+strips the name where the sentence has already said it, so walking says
+*"You moved north to Fern Trail. Ferns unroll…"* and not the name twice.
+
+**The hero you had before you signed in is offered, not taken.** Signing in with
+Google used to carry the guest's hero over in silence. `online-backend.js` now
+only *remembers* that there is a hero to ask about (`mergeOffered`), and
+`hero-merge-v795.js` asks, with three answers: **Merge** (`mergeGuestHero()`),
+**Keep them apart** (`keepHeroesApart()`, remembered for that account), and
+**Close** (answers nothing, asks again next time). The server refuses when the
+Google account already has heroes of its own, and the panel says exactly that
+instead of claiming success.
+
+**Every feature gets a panel, once.** `feature-intro-v795.js` keeps the rule
+where a feature cannot forget it: `FeatureIntro.offer({ id, title, body, action,
+run })` shows the panel the first time a player meets that feature and returns
+`false` for ever after — across reloads and sign-ins. The feature itself never
+runs out; only the notice does.
+
+**The realm map** is the feature he did not ask for. Every place a player walks
+into for the first time is written down, said once (*"A new place: Fern Trail.
+37 of 2173 found."*) with one small chime, and counted in a panel with a
+read-aloud button. No gold, no experience, no advantage in a fight: it is a
+reason to keep walking, and a record of how far you have walked, and it is the
+same for a player who reads the screen and a player who listens to it. The
+record stays on the device.
+
+Tests: `tests/place-words-v795.test.mjs` (6), `tests/feature-panels-v795.test.mjs`
+(9), plus the reconciliations in `tests/welcome-achievements-v791.test.mjs`,
+`tests/online-backend.test.mjs`, `tests/web-signin-v787.test.mjs`,
+`tests/audio-event-integration.test.mjs` and `tests/distinct-places-v764.test.mjs`.
+
 ## The notice that has to be seen (7.94.0)
 
 Arriving is not the same as being noticed. Android files every notice under a

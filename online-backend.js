@@ -376,22 +376,51 @@
     function createAuth(sdk, auth, identity, data) {
         const noGoogle = () => ({ data: { session: null, user: null }, error: Object.assign(new Error('Google sign-in could not be loaded on this network.'), { code: 'auth/network-request-failed' }) });
 
+        /** The hero from before the sign-in, kept aside until the player answers. */
+        let pendingGuest = null;
+
         /**
-         * Move this device's guest heroes to the account that just signed in.
+         * Remember that this device has a hero from before the sign-in.
          *
-         * Never fatal: the player is signed in whatever the server answers, so a
-         * failed hand-over must not throw away a Google sign-in that succeeded.
+         * <p>A player who has been playing without an account has a hero here, and
+         * a cloud save under the device's own key. Signing in with Google used to
+         * carry that hero across immediately, without asking: the player's hero
+         * moving between accounts on nobody's word but the code's. The sign-in now
+         * only remembers that there is something to carry — the question is asked
+         * in the game, in words, and nothing moves until it is answered.
+         *
+         * <p>Never fatal: the player is signed in whatever happens next.
          */
-        async function adoptGuest(user) {
+        function offerGuest(user) {
             try {
                 const guestKey = readGuestKey();
                 if (!guestKey || !user || user.isAnonymous) return false;
+                pendingGuest = guestKey;
+                return true;
+            } catch (_error) { return false; }
+        }
+
+        /**
+         * Carry the hero over, because the player said yes.
+         *
+         * <p>The server refuses when the Google account already has heroes of its
+         * own — it will not throw a hero away — and that answer is passed back as
+         * it came, so the game can tell the player the truth instead of pretending.
+         */
+        async function mergeGuest() {
+            const guestKey = pendingGuest || readGuestKey();
+            if (!guestKey) return { moved: false, reason: 'no-guest' };
+            try {
                 const moved = await data.send({ kind: 'rpc', name: 'adopt_guest', args: {} }, { guestKey });
-                if (moved?.data?.moved === true) { identity.forgetGuest(); return true; }
-            } catch (error) {
-                console.warn('Guest hand-over did not finish:', error?.message || error);
+                if (moved?.data?.moved === true) {
+                    pendingGuest = null;
+                    identity.forgetGuest();
+                    return { moved: true, names: Number(moved.data.names) || 0 };
+                }
+                return { moved: false, reason: String(moved?.data?.reason || 'not-moved') };
+            } catch (_error) {
+                return { moved: false, reason: 'unreachable' };
             }
-            return false;
         }
 
         /** The provider Google sign-in always starts with. */
@@ -447,9 +476,9 @@
                 try {
                     const result = await auth.signInWithPopup(googleProvider());
                     const user = auth.currentUser || result.user;
-                    const upgraded = await adoptGuest(user);
+                    const mergeOffered = offerGuest(user);
                     identity.leaveGuest();
-                    return { data: { session: session(user), user: wrapUser(user), upgraded }, error: null };
+                    return { data: { session: session(user), user: wrapUser(user), upgraded: false, mergeOffered }, error: null };
                 } catch (error) {
                     const code = String(error?.code || '');
                     const popupDropped = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled';
@@ -478,9 +507,9 @@
                     }
                     const user = result.user;
                     if (user.isAnonymous) return { data: { session: session(identity.current()), user: wrapUser(identity.current()), upgraded: false, returning: false }, error: null };
-                    const upgraded = await adoptGuest(user);
+                    const mergeOffered = offerGuest(user);
                     identity.leaveGuest();
-                    return { data: { session: session(user), user: wrapUser(user), upgraded, returning: true }, error: null };
+                    return { data: { session: session(user), user: wrapUser(user), upgraded: false, mergeOffered, returning: true }, error: null };
                 } catch (error) {
                     return { data: { session: null, user: null, upgraded: false, returning: true }, error };
                 }
@@ -496,15 +525,21 @@
                     const credential = sdk.auth.GoogleAuthProvider.credential(idToken);
                     const result = await auth.signInWithCredential(credential);
                     const user = auth.currentUser || result.user;
-                    const upgraded = await adoptGuest(user);
+                    const mergeOffered = offerGuest(user);
                     identity.leaveGuest();
-                    return { data: { session: session(user), user: wrapUser(user), upgraded }, error: null };
+                    return { data: { session: session(user), user: wrapUser(user), upgraded: false, mergeOffered }, error: null };
                 } catch (error) {
                     return { data: { session: null, user: null }, error };
                 }
             },
+            /** Is there a hero from before the sign-in, waiting to be asked about? */
+            guestMergePending() { return Boolean(pendingGuest) && Boolean(identity.current() && !identity.current().isAnonymous); },
+            /** The player said yes: carry the hero over. */
+            mergeGuestHero() { return mergeGuest(); },
+            /** The player said no: the hero stays where it is, and is not offered again. */
+            keepHeroesApart() { pendingGuest = null; return { kept: true }; },
             async signOut() {
-                try { if (auth?.currentUser) await auth.signOut(); identity.leaveGuest(); return { error: null }; }
+                try { if (auth?.currentUser) await auth.signOut(); identity.leaveGuest(); pendingGuest = null; return { error: null }; }
                 catch (error) { return { error }; }
             },
             onAuthStateChange(callback) {

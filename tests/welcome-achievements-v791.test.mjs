@@ -165,16 +165,23 @@ test('the greeting is the hero, the place, the ways out and what is waiting', as
     world.game.look();
     const greeting = world.said[0].text;
     assert.equal(greeting,
-        'Welcome back, Mahi. You are at Aurora City — Market Square. You can go north, east and up. 2 things are waiting for you.');
+        'Welcome to the Black Sword, Mahi. You are at Aurora City — Market Square. You can go north, east and up. 2 things are waiting for you.');
     assert.deepEqual(world.spoken, [greeting], 'and it is said out loud, once');
 });
 
-test('the greeting comes before the room describes itself', async () => {
+test('the opening says the opening, and the room holds its tongue', async () => {
     const world = game({ saved: { player: { name: 'Mahi', level: 3, gold: 100 }, achievements: [], achievementStats: {} } });
     world.w.eval(welcomeSource);
     world.game.continueGame();
     world.game.look();
-    assert.match(world.said[0].text, /^Welcome back, Mahi\./);
+    assert.equal(world.said.length, 1, 'one line, not five');
+    assert.match(world.said[0].text, /^Welcome to the Black Sword, Mahi\./);
+    const log = world.w.document.getElementById('narrative').textContent;
+    assert.doesNotMatch(log, /A cold wind comes down the street/, 'the room does not describe itself over the greeting');
+    assert.doesNotMatch(log, /Available directions/, 'the ways out are said once, in the greeting');
+    assert.doesNotMatch(log, /Monsters roam here/, 'a list of every monster is not part of being told hello');
+    // The room has not gone anywhere: the very next look describes it in full.
+    world.game.look();
     assert.match(world.said[1].text, /A cold wind comes down the street/);
 });
 

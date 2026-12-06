@@ -132,9 +132,15 @@
         pending = []; pendingVoice = false;
         if (!text) return;
         const node = region();
-        // Empty first so that the same sentence twice in a row is read twice.
-        node.textContent = '';
-        setTimeout(() => { node.textContent = text; }, 40);
+        // A different sentence replaces the last one at once. Only a repeat has to
+        // be cleared and written again, because a status region that is handed the
+        // same text twice says nothing the second time.
+        if (node.textContent === text) {
+            node.textContent = '';
+            setTimeout(() => { node.textContent = text; }, 40);
+        } else {
+            node.textContent = text;
+        }
         clearTimeout(clearTimer);
         clearTimer = setTimeout(() => { if (node.textContent === text) node.textContent = ''; }, 10000);
         if (voice) N.speak(text, { channel: 'sr-announce' });
