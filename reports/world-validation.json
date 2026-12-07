@@ -1,30 +1,30 @@
 {
   "status": "PASS",
-  "generatedAt": "2026-12-07T05:23:02.983Z",
+  "generatedAt": "2026-12-07T10:32:40.315Z",
   "finite": true,
-  "locations": 1248,
-  "regions": 100,
-  "edges": 3260,
-  "reachable": 860,
+  "locations": 1263,
+  "regions": 101,
+  "edges": 3306,
+  "reachable": 875,
   "conditionalLockedLocations": 388,
   "unexpectedUnreachableLocations": 0,
   "directionCounts": {
-    "north": 675,
+    "north": 682,
     "northeast": 50,
-    "east": 675,
+    "east": 685,
     "southeast": 34,
-    "south": 701,
+    "south": 708,
     "southwest": 50,
-    "west": 681,
+    "west": 691,
     "northwest": 34,
-    "up": 156,
-    "down": 204
+    "up": 162,
+    "down": 210
   },
   "cardinalPercent": {
-    "north": 24.71,
-    "south": 25.66,
-    "east": 24.71,
-    "west": 24.93
+    "north": 24.66,
+    "south": 25.6,
+    "east": 24.77,
+    "west": 24.98
   },
   "longestChains": {
     "north": {
@@ -127,8 +127,8 @@
     }
   },
   "loopClassification": {
-    "INTENTIONAL_LOOP": 1589,
-    "VALID_ROUTE": 393,
+    "INTENTIONAL_LOOP": 1612,
+    "VALID_ROUTE": 401,
     "ACCIDENTAL_LOOP": 0
   },
   "runtimeRepairs": 91,

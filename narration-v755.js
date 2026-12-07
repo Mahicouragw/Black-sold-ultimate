@@ -108,6 +108,15 @@
             return TAGS.en;
         },
         add(entries) { Object.assign(TEXT, entries); cache.clear(); },
+        /** Feature files add their own line shapes: [[/^English$/, 'తెలుగు', 'हिन्दी'], …].
+         *  A feature's rows are tried before the older ones, so the newest line
+         *  wins when two shapes could both match. */
+        pattern(rows) {
+            for (const row of [...(rows || [])].reverse()) {
+                if (row && row[0] instanceof RegExp) PATTERNS.unshift(row);
+            }
+            cache.clear();
+        },
         has(key) { return Object.prototype.hasOwnProperty.call(TEXT, key); },
         dir(direction, lang = this.lang()) {
             const key = String(direction || '').toLowerCase(), row = DIRS[key];

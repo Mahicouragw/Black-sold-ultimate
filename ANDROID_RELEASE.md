@@ -268,6 +268,34 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**7.98.0 — the Christmas Wood, and a quieter game.** `christmas-wood-v798.js`
+opens fifteen walkable places north of Christmas City's North Watch gate — a gate
+with no door, deer tracks, quiet pines, a reindeer glade, an old fir, a frost
+stream, a bough bridge, aurora gap and the deep snow beyond — builds every one of
+them as a real location (name, prose, exits, roaming monsters, music context,
+`locationType: 'forest'`) and links them by `up` and `down` rows with a single
+door back to the city, so `world:validate` stays clean. Three reindeer live there
+(`wood reindeer` 26 hp, `snow reindeer` 36 hp, `old stag` 72 hp). A reindeer that
+falls leaves an ornament among the antlers — glass tree ball, string of lights,
+fir garland, little brass bell, candy cane, and the silver tree star from the stag
+once — and the payment is made the moment its health reaches zero, not when the
+fight settles, because by then the next monster is already in the slot; the enemy
+object remembers that it has paid, so every member of a group pays and a corpse
+pays once. `hang the ornaments` dresses the Grand Christmas Tree, names what is
+still missing, and pays two diamonds, a gingerbread man and a cup of spiced cider
+when all six kinds are on it. The `christmas wood` panel lists every kind with
+what was found, what hangs and what is in the bag, and reads it aloud; one button
+gives the way out of the wood in steps and no line in the game reveals where the
+tree is. The wood speaks Telugu and Hindi as well as English through a new
+`Narration.pattern()` hook. `quiet-opening-v798.js` budgets the opening
+explanation at two or three tellings, has combat mode said once and explains
+nothing after a defeat; `companion-foes-v798.js` lets companions strike, cast and
+intervene against every monster in the encounter, including one that walks in as
+a group-mate falls. Fight lines no longer say "three wood reindeers" —
+`stabilization-v7211.js` learned that a reindeer is already plural. Tests:
+`tests/christmas-wood-v798.test.mjs` (20), `tests/quiet-opening-v798.test.mjs`
+(18), `tests/companion-foes-v798.test.mjs` (9).
+
 **7.97.0 — companions with the attributes a hero has.** `companion-v797.js`
 gives every companion strength, dexterity, intelligence and wisdom from its
 trade's table with a name-hash wobble, and those numbers drive hit chance, spell
