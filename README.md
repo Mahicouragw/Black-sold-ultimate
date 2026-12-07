@@ -102,6 +102,60 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## Companions with the same attributes a hero has (7.97.0)
+
+A companion was a trade and a hit point bar. Now it is a character sheet.
+
+**The four attributes.** `companion-v797.js` gives every companion `str`, `dex`,
+`int` and `wis` from its trade's table, worked over by a small name-hash wobble —
+so two Warriors are not the same Warrior. The numbers are not decoration:
+
+| Attribute | What it decides |
+| --- | --- |
+| strength | melee damage: `attack + weapon + str/2 + 1d5` |
+| dexterity | whether a blow lands: `0.68 + dex/260 + weapon/140 + level·0.008`, clamped 0.35–0.95 |
+| intelligence | spell damage, and the chance a spell holds: `0.5 + … + int/240` |
+| wisdom | health restored, and a little more of everything: `heal = 6 + wis/2 + level·2 + 1d5` |
+
+**A level raises them.** The trade's `grow` table is added on the way up — a
+Warrior `2/1/0/1`, a Rogue `1/2/0/0`, a Healer `0/1/1/2` — along with health,
+attack and magic, and the level is announced with the new numbers in it:
+*"Anu the Brave has grown to level 2. Strength 17, dexterity 12, intelligence 7,
+wisdom 9."* The attributes are granted **once** (`filled.attributed`), so a save
+that is loaded again does not wipe what levelling earned.
+
+**Anything can be given.** `give <thing> to <name>` used to want a sword. Now
+`kindOf()` sorts what is handed over:
+
+- **armour** → worn, and `defence` subtracts from every blow;
+- **a potion or food** → kept in `pack.potion` / `pack.food` and drunk or eaten
+  by itself when it is below 60 % health, before it ever asks magic for help;
+- **anything else** → `pack.other`, carried because it was given — *"It is not a
+  weapon, but they will keep it safe."*
+
+**Companions heal the hero.** In a fight, a companion that can mend looks at the
+hero first, and says the number: *"Sera of the Wood casts Mend on you and
+restores 21 health. 41 of 80 now."* On the road, `tend()` heals itself and then
+the hero, in that order, and both are said. Spells can fail — the chance is
+skill-weighted — and a failure is said, never silent.
+
+**Each trade has a move of its own** (`activityFor`, chance grows with level up
+to 0.65): a Warrior raises a **shield wall** and the next blow meant for the hero
+is taken on the shield instead (`state.companionGuard`, wrapped around
+`Game.enemyAttack`); a **Rogue** finds the gap in an enemy under half health; a
+**Ranger** shoots before the enemy closes if it is still above 85 %; a **Mage**
+throws a spark.
+
+**Two of mine.** Say `party` (or `how is everyone`, `who is hurt`) and
+`companion-kit-v797.js` answers in one sentence —
+*"You 40 of 80, badly hurt, Anu the Brave 90 of 90, Sera of the Wood 10 of 70,
+nearly gone. Sera of the Wood needs help first."* And every companion row in the
+panel now carries **🎁 Give something** and **🩹 Mend them**, so a gift is one tap
+from a list of what the pack actually holds (with quantities) instead of a typed
+sentence: `heal Anu` works by voice too.
+
+Tests: `tests/companion-attributes-v797.test.mjs` (14).
+
 ## The game stops repeating itself, and companions become people (7.96.0)
 
 **The repetition.** Four monsters are met, one falls, and the game announced the

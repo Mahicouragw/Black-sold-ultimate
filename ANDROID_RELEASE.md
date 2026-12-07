@@ -268,6 +268,21 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**7.97.0 — companions with the attributes a hero has.** `companion-v797.js`
+gives every companion strength, dexterity, intelligence and wisdom from its
+trade's table with a name-hash wobble, and those numbers drive hit chance, spell
+chance, damage and healing. A level adds the trade's growth (a Warrior +2
+strength, a Rogue +2 dexterity, a Healer +2 wisdom), announced with the new
+numbers, and the attributes are granted once per companion so a reload cannot
+undo them. Anything can now be handed over: armour is worn and soaks damage,
+potions and food are kept and used by themselves below 60 % health, and anything
+else is carried. Companions mend the hero — in a fight, out of one, and with the
+number said — and each trade has a move of its own (shield wall, backstab,
+opening shot, spark). Two extras: `party` says how the whole party is in one
+sentence, and each companion row has a one-tap **Give something** and **Mend
+them** button (`companion-kit-v797.js`). Tests:
+`tests/companion-attributes-v797.test.mjs`.
+
 **7.96.0 — the game stops repeating itself, and companions become people.**
 `battle-voice-v796.js` rations only the news: a battle's arrival line in full for
 the first three battles of a hero and short after that, a road encounter five
