@@ -102,6 +102,61 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## The Christmas Wood, and a quieter game (7.98.0)
+
+**Fifteen places north of the city.** `christmas-wood-v798.js` builds a wood that
+begins at the North Watch gate of Christmas City and goes five rows deep:
+
+| Row | Places |
+| --- | --- |
+| first snow | First Snow Gate (the city door), Snowbound Path, Mistletoe Cut |
+| deer tracks | Deer Tracks, Quiet Pines, Reindeer Glade |
+| hoofprints | Hoofprint Hollow, The Old Fir, Frost Stream |
+| drifts | Snowdrift Rise, Starlit Clearing, Bough Bridge |
+| deep snow | North Wood Edge, Deep Snow, Aurora Gap |
+
+Every one of them is a real location: named, described, with its own exits, its
+own roaming monsters, its own music context, and reachable on foot. Only one door
+leads back to the city, so the map does not grow a long north–south corridor, and
+the middle rows are entered by `up` and `down` where the snow rises.
+
+**Reindeer, and what they carry.** Three kinds live there — `wood reindeer`
+(26 hp), `snow reindeer` (36 hp) and the `old stag` (72 hp, at the far end). A
+reindeer that falls leaves something among the antlers: *"Among the antlers there
+is something that was not bone: a glass tree ball. It goes in the bag."* The
+ornaments come round in order — ball, lights, garland, bell, candy cane — and the
+silver tree star comes only from the old stag, and only once.
+
+The payment is made **when the reindeer's health reaches zero**, not when the
+fight is settled: by then the game has already moved the next monster into the
+slot, and a group of three would pay for two. The enemy object remembers that it
+has paid, so a corpse cannot be paid twice. Every member of a group pays.
+
+**Hanging them.** `hang the ornaments` at the tree takes everything in the bag,
+one line per ornament, and says what the tree still wants by name. When all six
+kinds are on it the square answers: two diamonds, a gingerbread man, a cup of
+spiced cider. The `christmas wood` panel lists every kind, what was found, what
+hangs, what is in the bag, and reads the whole thing aloud. One button tells the
+way out of the wood in steps — and **nothing in the game names the tree's
+location**: ask, and it says *"Nobody in the game will tell you where the Grand
+Christmas Tree is. It is found, not asked for."*
+
+**Quieter on arrival.** `quiet-opening-v798.js` gives the opening a budget of
+three: the place name, the way out and the roaming monsters are explained two or
+three times for a new player and then simply named. Combat mode is said once, not
+twice, and after a monster falls the game reports the death and explains nothing
+more.
+
+**Companions fight the whole encounter.** `companion-foes-v798.js` turns the
+companion's turn from "the enemy in front" into "every monster still standing":
+they strike, cast and heal against the others, and a monster that walks in as one
+of its group falls is met on the way in — *"Anu turns on the wolf as it comes in
+and hits it for 6 damage."*
+
+Tests: `tests/christmas-wood-v798.test.mjs` (20), `tests/quiet-opening-v798.test.mjs`
+(18), `tests/companion-foes-v798.test.mjs` (9). `npm run world:validate` passes
+with 1263 locations, 3306 directed exits and 875 reachable.
+
 ## Companions with the same attributes a hero has (7.97.0)
 
 A companion was a trade and a hit point bar. Now it is a character sheet.
