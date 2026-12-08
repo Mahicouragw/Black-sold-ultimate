@@ -171,7 +171,7 @@ test('"monsters roam here" is a tour: three times a hero, and then on request on
 });
 
 // ── 4. The gesture lectures ──────────────────────────────────────────────
-test('the combat lecture is spoken three times, then a fight is one word', () => {
+test('the combat lecture is spoken three times, and then nothing at all', () => {
     const { game, w, spoken } = world();
     game.continueGame();
     spoken.length = 0;
@@ -182,22 +182,20 @@ test('the combat lecture is spoken three times, then a fight is one word', () =>
         w.AudioManager.playVoice(lecture);
     }
     assert.equal(spoken.filter(line => line.startsWith('Combat mode.')).length, 3, 'the lecture is heard three times');
-    const short = spoken.filter(line => line === 'Combat.');
-    assert.equal(short.length, 3, 'after that the mode is a word, and only the word');
+    assert.equal(spoken.length, 3, 'and after that the mode is not named at all');
 });
 
-test('a mode word is never said twice in a row', () => {
+test('a mode changed four times in a breath is not named four times', () => {
     const { game, w, spoken } = world();
     game.continueGame();
     spoken.length = 0;
     const lecture = 'Combat mode. Up right attacks, up left casts the chosen spell, down right defends, down left heals.';
     for (let i = 0; i < 3; i++) w.AudioManager.playVoice(lecture);   // the three lectures
     for (let i = 0; i < 4; i++) w.AudioManager.playVoice(lecture);   // four changes in a breath
-    const words = spoken.filter(line => line === 'Combat.');
-    assert.equal(words.length, 1, 'four mode changes in a breath are one word');
+    assert.equal(spoken.length, 3, 'nothing more is said once the three tellings are spent');
 });
 
-test('the exploration lecture after a monster falls is spoken three times, then "Exploring."', () => {
+test('the exploration lecture after a monster falls is spoken three times, and then not at all', () => {
     const { game, w, spoken } = world();
     game.continueGame();
     spoken.length = 0;
@@ -207,7 +205,7 @@ test('the exploration lecture after a monster falls is spoken three times, then 
         w.AudioManager.playVoice('Combat mode. Up right attacks, up left casts the chosen spell, down right defends, down left heals.');
     }
     assert.equal(spoken.filter(line => line.startsWith('Exploration mode.')).length, 3);
-    assert.ok(spoken.includes('Exploring.'), 'after the third fight it is one word');
+    assert.ok(!spoken.includes('Exploring.'), 'after the third fight the mode is not named at all');
 });
 
 test('the combat menu the game opens by itself is read three times, and then not at all', () => {
@@ -221,7 +219,7 @@ test('the combat menu the game opens by itself is read three times, and then not
     assert.equal(spoken.filter(line => line.startsWith('Combat actions.')).length, 3);
 });
 
-test('"Combat started" is a lecture too: three times, then "Combat."', () => {
+test('"Combat started" is a lecture too: three times, and then nothing', () => {
     const { game, w, spoken } = world();
     game.continueGame();
     spoken.length = 0;
@@ -231,7 +229,7 @@ test('"Combat started" is a lecture too: three times, then "Combat."', () => {
         w.AudioManager.playVoice(started);
     }
     assert.equal(spoken.filter(line => line.startsWith('Combat started.')).length, 3);
-    assert.ok(spoken.includes('Combat.'), 'a fourth fight is one word');
+    assert.equal(spoken.length, 3, 'a fourth fight is not named at all');
 });
 
 // ── 5. The end of a fight ────────────────────────────────────────────────

@@ -102,6 +102,71 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## One turn each, in order (7.99.0)
+
+The owner's rules, now enforced by `combat-round-v799.js`:
+
+- **one action each per round** — hero, companion, monster;
+- the hero's action is said first, then the companions', then the monsters';
+- a monster falling must not restart the fight, and the monsters still standing
+  say how much health they have;
+- a companion at low health says so, and so does the hero.
+
+**The round.** `state.__combatRound` is a number in the saved fight. Every
+combatant carries the round in which it last acted (`__actedRound`), and a second
+attempt in the same round is dropped. The round opens with the hero's action, so
+the order hero → companions → monsters is true by construction. Every door to a
+hero action opens it: `playerAttack`, `castSpell`, `defend`, the quick buttons,
+and the spell system itself (`GameSpellSystem.cast*`, reached through a Proxy, so
+even a cast that never passes through `Game.castSpell` — Shock, healing, opening
+doors — starts a round for the monsters).
+
+**What was actually broken.**
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Combat started" on every death | `startCombat()` runs again for each promoted monster, and `gesture-accessibility.js` announced on every call | the announcement is skipped when a fight was already running or the monster is `queued` |
+| a monster swung twice in a round | `playerAttack` runs the monster turn, then `resolveSurvivorTurn` runs another | the per-round token; a promoted monster is a new object and still gets its turn |
+| a killing spell skipped the companions | `castSpell` went from `enemyDefeated()` straight to `enemyAttack()` | the spell's monster turn is *held*, the companions act, then the held turn lands |
+| a blow heard twice | the professional timeline narrates through `emitGameEvent` and the base through `addNarrative` | one gate on both roads: the same sentence twice in a row (800 ms, same but for the final mark) is said once — and only for blows, so two monsters of the same name falling are still two pieces of news |
+
+**After a kill.** One line, facts only: *"2 still standing: root goblin 12 of 20,
+snow wolf 30 of 30."* plus *"You are at 20 of 80 health."* and *"Anu is at 8 of 40
+health."* when they are under 35 %. Said once per round, never when the fight is
+over. Telugu and Hindi included.
+
+**The modes stop at three.** After three tellings, `quiet-opening-v798.js` no
+longer says "Combat." or "Exploring." at all — the owner's words: *"తరువాత నుంచి
+ఏం చెప్పకూడదు"*. A menu that opened by itself is not read after the third time
+either.
+
+## Companions who care, and what they wear (7.99.0)
+
+`companion-care-v799.js`. A companion with healing magic mends the most wounded
+member of the party — itself, the hero, or the companion beside it — before it
+reaches for a blade: *"Anu heals Bela for 8 HP."* No magic, no mana, or a party in
+good health, and the turn is spent fighting instead.
+
+Equipment now has four places: **head, shoulders, chest, legs**. `give iron
+helmet to Anu` puts a helmet on the head; a better helmet replaces the old one
+and the old one goes back in the bag; a companion's guard is the sum of what it
+is wearing. `what is Anu wearing` reads the four places in one line. Slots are
+read from the item's name (helm, hood, pauldrons, mantle, mail, robe, boots,
+greaves …), so the world's own item table needs no new column.
+
+## A double tap means nothing to a sighted player (7.99.0)
+
+`panel-touch-v799.js`. In the sighted interface the second half of a double press
+is swallowed in the capture phase, before any control sees it, and a double click
+on a panel is cancelled — no narration panel opens by itself. A fast player who
+presses Attack twice still attacks twice, because those are two separate presses
+(`detail` 1), not the two halves of one double click. In the gesture interface
+nothing changes: there a double tap is the gesture layer's word for "choose".
+
+Tests: `tests/combat-round-v799.test.mjs` (15), `tests/combat-round-runtime-v799.test.mjs`
+(2, the real page), `tests/companion-care-v799.test.mjs` (11),
+`tests/panel-touch-v799.test.mjs` (6).
+
 ## The Christmas Wood, and a quieter game (7.98.0)
 
 **Fifteen places north of the city.** `christmas-wood-v798.js` builds a wood that

@@ -268,6 +268,32 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**7.99.0 — one turn each, in order.** `combat-round-v799.js` makes a fight a
+round: the hero acts, then the companions, then the monsters, and a combatant
+that has acted cannot act again in the same round (`state.__combatRound` plus a
+token on each combatant). Every door to a hero action opens a round, including
+the spell system reached through a Proxy, so a Shock cast that never passes
+through `Game.castSpell` still gives the monsters their turn — once. A killing
+spell no longer skips the companions: the monster's turn is held while the spell
+resolves, the companions move, and the held turn lands last. A monster's death no
+longer says "Combat started" again (`gesture-accessibility.js` now announces only
+when a fight was not already running and the monster is not `queued`), and the
+monsters still standing say their health in one line, with the hero and any
+companion under 35 % — once per round, never after the fight. A blow that two
+systems narrate (professional timeline through `emitGameEvent`, base through
+`addNarrative`) is said once, and only blows are folded. The mode reading now
+stops at three: no "Combat." or "Exploring." afterwards. `companion-care-v799.js`
+lets a companion with healing magic mend the most wounded member of the party
+(hero, itself or the companion beside it) before striking, and gives companions
+four equipment slots — head, shoulders, chest, legs — with the guard summed from
+what is worn, replaced pieces returned to the bag, and `what is <name> wearing` to
+read them. `panel-touch-v799.js` makes a double tap do nothing for a sighted
+player (the second press is swallowed before the control sees it) while the
+gesture interface keeps its own double tap. Tests:
+`tests/combat-round-v799.test.mjs` (15), `tests/combat-round-runtime-v799.test.mjs`
+(2), `tests/companion-care-v799.test.mjs` (11), `tests/panel-touch-v799.test.mjs`
+(6); suite 1272 tests, 1271 pass, 1 skip.
+
 **7.98.0 — the Christmas Wood, and a quieter game.** `christmas-wood-v798.js`
 opens fifteen walkable places north of Christmas City's North Watch gate — a gate
 with no door, deer tracks, quiet pines, a reindeer glade, an old fir, a frost
