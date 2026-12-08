@@ -1117,19 +1117,26 @@ test('(80) the monster turn runs and can damage the hero', async t => {
     // asserting "damage every time" is wrong. What must be true is that the
     // monster turn RUNS and that damage lands across repeated turns. Anything
     // else means monsters are not acting at all - the bug this guards.
-    const before = G.state.player.hp;
+    //
+    // Since 7.99.0 a combatant acts once per round, so each pass here is the
+    // monster's turn in a fresh round opened by the hero, not a second turn in
+    // the last one. The hero is put back to full health each pass so a guard
+    // fight cannot end in a death and take `state.enemy` away with it.
+    window.document.getElementById('narrative').innerHTML = '';
     let narrated = 0;
-    for (let i = 0; i < 60 && G.state.player.hp >= before; i++) {
-        window.document.getElementById('narrative').innerHTML = '';
+    let hurt = false;
+    for (let i = 0; i < 60 && !hurt && G.state.inCombat && G.state.enemy; i++) {
+        G.state.player.hp = G.state.player.maxHp;
         G.state.enemy.braceTurns = 0;
         G.state.enemy.hp = G.state.enemy.maxHp;
-        G.enemyGroupTurn();
-        await wait(20);
+        window.CombatRound?.Round?.begin?.(G);
+        try { G.enemyAttack(); } catch { break; }
+        await wait(40);
         if (/hits you|misses you|blocks|casts/i.test(narrative(window))) narrated++;
+        hurt = G.state.player.hp < G.state.player.maxHp;
     }
     assert.ok(narrated > 0, 'the monster turn must actually execute and narrate');
-    assert.ok(G.state.player.hp < before,
-        `damage must land within 60 monster turns (hp ${before} -> ${G.state.player.hp})`);
+    assert.ok(hurt, 'damage must land within 60 monster turns');
 });
 
 test('(80b) a level 1 monster survives the first hit, so it gets a turn', async t => {
