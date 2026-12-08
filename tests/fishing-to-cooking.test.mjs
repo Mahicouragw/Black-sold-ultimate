@@ -18,21 +18,23 @@ const herbKit = () => [
 ];
 
 for (const burns of [false, true]) {
-    test(`a fish is caught at the pier and ${burns ? 'burned' : 'cooked'} with its herbs using only gameplay controls`, async t => {
+    test(`a fish is caught on the river and ${burns ? 'burned' : 'cooked'} with its herbs using only gameplay controls`, async t => {
         const { window, dom } = await createRuntime();
         t.after(() => dom.window.close());
         const { Game, document } = window;
         for (let i = 0; !Game.goCooking && i < 20; i += 1) await wait(15);
         Game.bindEvents();
         Game.save = () => {};
-        Game.state.location = 'seabreeze_ferry';
+        // Silver River water, where the trout the kitchen's first dish wants is the
+        // commonest fish on the line.
+        Game.state.location = 'silver_river_3';
         Game.state.inventory = [
             { name: 'Bread', type: 'food', quantity: 2 },
             { id: 'fishing rod', quantity: 1 }, { id: 'fishing bait', quantity: 2 }
         ];
         const quantity = name => Game.state.inventory.filter(i => i.name === name).reduce((n, i) => n + i.quantity, 0);
         const clickCommand = cmd => document.querySelector(`button[data-cmd="${cmd}"]`).click();
-        window.Math.random = () => 0.8; // Ordinary pier catch: Silver Trout.
+        window.Math.random = () => 0.05; // First ticket on the river table: Silver Trout.
         clickCommand('cast fishing line');
         assert.equal(quantity('Silver Trout'), 1);
         Game.state.inventory.push(...herbKit());

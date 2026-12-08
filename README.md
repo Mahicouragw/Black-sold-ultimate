@@ -102,6 +102,87 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## Sets pay on the body that earned them (8.01.0)
+
+`set-bonus-v801.js`. The four sets were counted from six old fields — `weapon`,
+`armor`, `helmet`, `gloves`, `boots`, `accessory` — and a helmet that went on
+through the body model paid nothing at all: its own strength and health were
+dropped, and its set with them. Counting is done from what is *worn*, in one
+place, for the hero and every companion:
+
+- each authored set piece pays what it carries while it is worn;
+- **2 pieces** pay +20 to strength, dexterity, intelligence and wisdom;
+- **4 pieces** add +100 health and +100 magic;
+- **6 pieces** add +50 more to every attribute and +150 to both;
+- a companion wearing set pieces is counted on its own body;
+- taking a piece off takes exactly its own share away, and an old save carrying
+  the previous totals has them taken off before anything is counted.
+
+A set reaching a mark says so once: *"Iron Guard — 2 of 6 worn: +20 strength,
+dexterity, intelligence and wisdom."* Examining a set piece says whose set it is
+and what a set pays.
+
+## The woods get their own words (8.01.0)
+
+`forest-words-v801.js`. Two hundred forest places shared one paragraph — *"You
+reach the wilds of Moonwood, a land of silver leaves and watchful ancient
+trees."* — with one noun changed. Each wood is now written from its own ground:
+a bank of sixteen images (light through the canopy, what crosses the moss, what
+the air smells of, what is watching) and five road lines, three images and a road
+to a place, chosen by a hash of the place's own name. Neighbours differ, the same
+place always reads the same way, and every image exists in **English, Telugu and
+Hindi** — the wood is read in the language chosen in Settings.
+
+## The Christmas map fights back (8.01.0)
+
+`christmas-foes-v801.js`. Its wilds carried one monster at twelve health.
+
+| foe | health | blow | where |
+| --- | --- | --- | --- |
+| Glass-frost Stalker | 110 | 14 | the near wild blocks |
+| Ribbon Wraith | 150 | 18 | the middle blocks, the wood |
+| Mistletoe Marauder | 190 | 22 | the wood's deeper rows |
+| Frostbell Revenant | 240 | 26 | the wood, the far snow |
+| Aurora Wyrm | 300 | 32 | the deep wood only |
+
+Health is the 100–300 asked for. Their blows are not 300: a hero of fifty to a
+hundred and twenty health would be ended in a single turn and no fight would be
+played.
+
+## Every water has its own fish (8.01.0)
+
+`fishing-catch-v801.js`. The cast was chosen from the *name of the place*, so
+almost every water gave a Silver Trout forever — the reported bug at the Christmas
+pond. Each water now has a hand-written table: the Ribbon Ice Pond gives frost
+perch, ribbon char, snow pike, lantern eel, silver-fin trout and the rare
+midwinter sturgeon; the Silver River gives trout, dace, loach, bass, pearl shells
+and the golden carp; island water gives mackerel, wrasse, cod, storm tuna and the
+storm marlin; flooded tunnels give cave eel, blind loach, underground trout and
+pale lobster. Fishing skill tilts the table toward the better fish, and a bad cast
+can still land an old boot. The game's own cast keeps bait, cooldown, the skill
+count and the save; only the fish is chosen here, and it is still said as
+*"Fishing catch: … Bait remaining: … Fishing skill …; total catches …."*
+
+## A market with three shelves (8.01.0)
+
+`economy-v801.js`.
+
+| shelf | what is on it | rupees |
+| --- | --- | --- |
+| cheap | bread, water, herbs, seed, decorations | 2 – 20 |
+| middle | potions, bait, tools, keys, materials | 20 – 150 |
+| dear | weapons, armour, rings, set pieces | 120 – 8,000 |
+| heirloom | legendary and named end-game gear | 8,000 – 20,000 |
+
+A price already sitting on the right shelf is left exactly as the world wrote it;
+only the absurd ones are moved, and a fish keeps the price its water gave it.
+Shops quote their own shelf with their own margin — the relic dealer asks a third
+more than the provision shop. **No price on the thing in your hand**: examining,
+detailing or using an item no longer says what it is worth; a shop still says the
+price of what it sells, and the number is there when it is sold.
+
+Tests: `tests/sets-forests-market-v801.test.mjs` (20).
+
 ## The whole body (8.00.0)
 
 `gear-v800.js`. Sixteen places instead of two hands and a chest, for the hero and
