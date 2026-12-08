@@ -268,6 +268,25 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.01.0 — sets that pay, woods with their own words, a Christmas map that
+fights, every water's own fish, and a market with shelves.** `set-bonus-v801.js`
+counts the four equipment sets from what is worn rather than from six old fields,
+so a helmet put on through the body model pays its own strength and health and its
+set with them; two pieces pay +20 to every attribute, four add +100 health and
+magic, six add +50 more and +150 to both, a companion is counted on its own body,
+and an old save's previous totals are taken off first. `forest-words-v801.js`
+rewrites the two hundred formulaic forest descriptions from a bank of sixteen
+images and five road lines, three images to a place chosen by a hash of its name,
+in English, Telugu and Hindi. `christmas-foes-v801.js` gives the Christmas city
+and wood five monsters of 110 to 300 health with blows of 14 to 32.
+`fishing-catch-v801.js` gives each water its own catch table — the Christmas pond
+no longer yields only Silver Trout — with skill tilting toward the better fish,
+while bait, cooldown, skill and save stay with the game's own cast.
+`economy-v801.js` prices things by what they do in four shelves, leaves a price
+that is already sane alone, gives each shop its own margin, and takes the price
+off examining, detailing and using an item, leaving it where a merchant says it:
+in the shop. Tests: `tests/sets-forests-market-v801.test.mjs` (20).
+
 **8.00.0 — the whole body, one tree, and a Use on every row.** `gear-v800.js`
 gives the hero and every companion sixteen places to wear something: head, face,
 eyes, ears, neck, shoulders, chest, back, arms, hands, fingers, waist, legs, feet

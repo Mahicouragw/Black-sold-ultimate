@@ -46,9 +46,10 @@ test('marked-water receipt names the catch and counts usable bait across stacks,
     Game.state.location='seabreeze_ferry';Game.state.fishing={lastAttempt:0,catches:4,skill:1};
     Game.state.inventory=[{id:'fishing rod',quantity:1}, ...[1,1,0].map(quantity=>({id:'fishing bait',quantity}))];
     Game.processCommand('cast fishing line');
-    assert.match(lines.at(-1),/^Fishing catch: Silver Trout\. Bait remaining: 1\. Fishing skill 2; total catches 5\.$/);
+    // Any fish this water grows, but the same words a catch has always used.
+    assert.match(lines.at(-1),/^Fishing catch: .+\. Bait remaining: 1\. Fishing skill 2; total catches 5\.$/);
     Game.state.fishing.lastAttempt=0;Game.processCommand('cast fishing line');
-    assert.match(lines.at(-1),/Silver Trout\. Bait remaining: 0\. Buy more bait at a provision shop/);
+    assert.match(lines.at(-1),/Bait remaining: 0\. Buy more bait at a provision shop/);
     Game.processCommand('cast fishing line');assert.match(lines.at(-1),/Missing: fishing bait/);
     assert.equal(lines.filter(line=>line.startsWith('Fishing catch:')).length,2);
     assert.equal(Game.state.fishing.catches,6);
