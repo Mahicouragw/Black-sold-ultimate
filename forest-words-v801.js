@@ -124,7 +124,10 @@
         of(id, location) {
             if (!location || !this.isForest(location)) return null;
             if (location.__words) return location.__words;
-            const seed = clean(id) || clean(location.name);
+            const base = clean(id) || clean(location.name);
+            // A place keeps its own words; the salt only moves a place whose three
+            // images happened to match another's, so no two woods read alike.
+            const seed = base + (location.__salt ? `#${location.__salt}` : '');
             const image = index => IMAGES[(hash(seed, 11 + index * 37) % IMAGES.length)];
             const first = image(0);
             let second = image(1);
@@ -156,10 +159,20 @@
             const locations = window.WorldData?.locations;
             if (!locations) return 0;
             let changed = 0;
-            for (const [id, location] of Object.entries(locations)) {
+            const said = new Set();
+            const order = Object.keys(locations).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+            for (const id of order) {
+                const location = locations[id];
                 if (!this.isForest(location)) continue;
-                const words = this.of(id, location);
+                let words = this.of(id, location);
                 if (!words) continue;
+                const body = text => text.slice(text.indexOf('. ') + 2);
+                for (let salt = 1; salt <= 40 && said.has(body(words.en)); salt++) {
+                    Object.defineProperty(location, '__salt', { value: salt, enumerable: false, configurable: true, writable: true });
+                    delete location.__words;
+                    words = this.of(id, location);
+                }
+                said.add(body(words.en));
                 if (location.description !== words.en) {
                     location.descriptionOld = location.description;
                     location.description = words.en;

@@ -31,6 +31,14 @@
             line: 'You lay the trout on the mountain flower and the swamp herb, wrap it in clay and set it in the embers.'
         },
         {
+            // The Christmas fish: the pond behind the bell court gives perch, and a
+            // perch under the same herbs makes a dish of its own for the fair.
+            id: 'herb_perch', name: 'Herb Perch', skill: 1,
+            needs: [['frost perch', 1], ['mountain flower', 1], ['swamp herb', 1]],
+            makes: { id: 'cooked herb perch', name: 'Cooked Herb Perch', effect: 'heal', power: 50, value: 44, desc: 'An ice-pond perch baked in clay with two herbs. Eat it to restore health.' },
+            line: 'You lay the perch on the mountain flower and the swamp herb, wrap it in clay and set it in the embers.'
+        },
+        {
             id: 'hunters_broth', name: 'Hunter’s Broth', skill: 1,
             needs: [['cave eel', 1], ['forest ration', 1], ['swamp herb', 1]],
             makes: { id: 'cooked hunters broth', name: 'Cooked Hunter’s Broth', effect: 'heal', power: 50, value: 44, desc: 'A dark broth with eel in it. Eat it to restore health.' },

@@ -268,6 +268,19 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.02.0 — twenty-five streets, twenty-five doors, a quest fish you can catch,
+and a quiet voice panel.** `christmas-streets-v802.js` gives every one of the
+twenty-five blocks of Christmas City its own description and every one of the
+twenty-five Advent Row doors its own face, in English, Telugu and Hindi, read in
+whichever language is set in Settings; the calendar still says whether a door's
+night has come. `fishing-catch-v801.js` puts silver trout back
+in the Ribbon Ice Pond, so the fair's Herb Trout can be cooked and Rhea's door can
+be finished, and `kitchen-v777.js` adds Herb Perch for the pond's own fish.
+`forest-words-v801.js` re-draws any wood whose three images matched another's, so
+all 202 forests and every other place in the world now read differently. The voice
+panel no longer writes or announces "Listening…", "Heard: …" or "Executed: …".
+Tests: `tests/christmas-streets-v802.test.mjs` (8).
+
 **8.01.0 — sets that pay, woods with their own words, a Christmas map that
 fights, every water's own fish, and a market with shelves.** `set-bonus-v801.js`
 counts the four equipment sets from what is worn rather than from six old fields,

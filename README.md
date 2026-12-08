@@ -102,6 +102,63 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## Twenty-five streets, twenty-five doors (8.02.0)
+
+`christmas-streets-v802.js`. The district was laid out with one paragraph and a
+street name swapped into it. All twenty-five blocks of Christmas City carried
+*"Follow the brass stars set into the snowy pavement."*, and all twenty-five
+Advent Row doors carried the same *"in front of the door numbered N… sealed."*
+Both are now written place by place:
+
+| Block | What the player reads |
+| --- | --- |
+| Carolers' Arch `0_0` | a stone arch spanning the street, the choir under it out of the wind |
+| Parcel Office `0_1` | parcels in twine and brown paper, a clerk who stamps each twice |
+| Pinecone Exchange `0_2` | baskets of pinecones weighed against a brass scale |
+| … 22 more | each its own corner of the city, from Toymaker Lane to Northern Lights Pier |
+
+Each Advent door has its own face too — wet boots on the step, a knocker shaped
+like an iron hand, a brass plate worn down to three letters — and each still ends
+with whether its night has come. The calendar keeps its own record of the door's
+state: the module reads `AdventCalendar.doorState(day)` when it exists and only
+falls back to the words otherwise.
+
+All fifty texts exist in **English, Telugu and Hindi**, and are read in whichever
+language is set in Settings; the module writes English into the world and swaps
+the description for the length of one `look`, so saves and map lines stay stable.
+
+## The quest fish can be caught again (8.02.0)
+
+Rhea's door asked for a fish, and the fair's kitchen offers **Herb Trout**, which
+needs `silver trout` — but after 8.01 gave every water its own table, no water in
+Christmas City produced one, so the dish could never be cooked and the door's
+quest hung open. Two changes, both small:
+
+- the **Ribbon Ice Pond** table now carries `silver trout` (weight 14 of 100,
+  behind its frost perch, silver-fin trout and ribbon char);
+- a new dish, **Herb Perch**, cooks the pond's own fish — `frost perch`,
+  `mountain flower`, `swamp herb` — and restores 50 health.
+
+The ice still gives its own fish first: perch, silver-fin trout, ribbon char,
+snow pike, lantern eel and the rare midwinter sturgeon.
+
+## The forests finish the job (8.02.0)
+
+Eight woods still shared a paragraph with another wood, because two places could
+draw the same three images. `forest-words-v801.js` now keeps a list of the bodies
+it has already said and re-draws (up to forty times, salted by the place's own
+id) until the words are its own. Checked across the whole world: **202 forests,
+202 different descriptions, no duplicate place text anywhere.**
+
+## The voice panel stops transcribing (8.02.0)
+
+While the microphone was open, the game wrote *"Listening…"* on the button and
+*"Listening for one game command…"*, then *"Heard: … Command: …"*, then
+*"Executed: …"* — and a screen reader read every line out over the world. The
+game now listens silently and lets the world answer: the button keeps its own
+label, nothing is announced on start, an empty or unheard order costs no words,
+and a genuine "no speech" error says nothing at all.
+
 ## Sets pay on the body that earned them (8.01.0)
 
 `set-bonus-v801.js`. The four sets were counted from six old fields — `weapon`,

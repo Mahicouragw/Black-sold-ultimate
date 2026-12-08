@@ -3990,7 +3990,7 @@ const Game = {
 
     executeVoiceCommand(text) {
         const result = document.getElementById('voice-command-result');
-        if (!text || !text.trim()) { if (result) result.textContent = 'Please type a command first.'; return; }
+        if (!text || !text.trim()) { if (result) result.textContent = 'Nothing was said.'; return; }
         const cmd = text.trim().toLowerCase();
         // Map voice-style commands to game commands
         let gameCmd = cmd;
@@ -4006,8 +4006,10 @@ const Game = {
         }
         // Close voice panel and execute
         document.getElementById('voice-command-panel')?.classList.add('hidden');
+        // The world answers in its own words; a line repeating the command back
+        // is one more thing to hear twice.
+        if (result) result.textContent = '';
         this.processCommand(gameCmd);
-        if (result) result.textContent = `Executed: "${gameCmd}"`;
     },
 
     createCombatGroup(name, description) {

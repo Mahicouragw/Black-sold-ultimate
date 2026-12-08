@@ -52,7 +52,9 @@
     /* What lives where: [id, weight]. Weight is a plain number of chances. */
     const TABLE = [
         { test: /ribbon ice pond|starlight|christmas|snow|frost|ice/i,
-          fish: [['frost perch', 34], ['silver-fin trout', 26], ['ribbon char', 18], ['snow pike', 12], ['lantern eel', 6], ['midwinter sturgeon', 2], ['old boot', 2]] },
+          // The ice gives its own fish, and a trout as well: the kitchen's herb
+          // trout is made from trout, and the fair's cook must be able to cook.
+          fish: [['frost perch', 30], ['silver-fin trout', 22], ['ribbon char', 16], ['silver trout', 14], ['snow pike', 10], ['lantern eel', 5], ['midwinter sturgeon', 2], ['old boot', 2]] },
         { test: /underground|cave|tunnel|mine/i,
           fish: [['cave eel', 30], ['blind loach', 28], ['underground trout', 22], ['pale lobster', 8], ['water weed', 10], ['old boot', 2]] },
         { test: /island|sea|shore|dock|ferry|harbour|harbor|pier|ocean|tide/i,
