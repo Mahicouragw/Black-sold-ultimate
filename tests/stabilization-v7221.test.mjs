@@ -1119,10 +1119,15 @@ test('(80) the monster turn runs and can damage the hero', async t => {
     // else means monsters are not acting at all - the bug this guards.
     //
     // Since 7.99.0 a combatant acts once per round, so each pass here is the
-    // monster's turn in a fresh round opened by the hero, not a second turn in
-    // the last one. The hero is put back to full health each pass so a guard
-    // fight cannot end in a death and take `state.enemy` away with it.
-    window.document.getElementById('narrative').innerHTML = '';
+    // monster's turn in a fresh round opened by the hero. The lines are caught
+    // as they are written rather than read back from the log, so the assertion
+    // does not depend on how quickly the narration panel paints; and the hero is
+    // put back to full health each pass so the guard fight cannot end in a death
+    // and take `state.enemy` away with it.
+    const said = [];
+    const write = G.addNarrative.bind(G);
+    G.addNarrative = (text, type) => { said.push(String(text ?? '')); return write(text, type); };
+
     let narrated = 0;
     let hurt = false;
     for (let i = 0; i < 60 && !hurt && G.state.inCombat && G.state.enemy; i++) {
@@ -1130,12 +1135,13 @@ test('(80) the monster turn runs and can damage the hero', async t => {
         G.state.enemy.braceTurns = 0;
         G.state.enemy.hp = G.state.enemy.maxHp;
         window.CombatRound?.Round?.begin?.(G);
+        const from = said.length;
         try { G.enemyAttack(); } catch { break; }
-        await wait(40);
-        if (/hits you|misses you|blocks|casts/i.test(narrative(window))) narrated++;
+        await wait(20);
+        if (said.slice(from).some(line => /hits you|misses you|blocks|casts/i.test(line))) narrated++;
         hurt = G.state.player.hp < G.state.player.maxHp;
     }
-    assert.ok(narrated > 0, 'the monster turn must actually execute and narrate');
+    assert.ok(narrated > 0, `the monster turn must actually execute and narrate (${narrated} of the turns narrated)`);
     assert.ok(hurt, 'damage must land within 60 monster turns');
 });
 
