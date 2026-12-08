@@ -720,7 +720,7 @@
                 panel.classList.remove('hidden');
                 const input = $('voice-command-input');
                 if (input) { input.value = ''; input.focus(); }
-                speak('Voice and text commands opened. Type or speak a command like chat hello, eat cheese, drink potion, or attack.');
+                speak('The order page is open. Say or type an order, such as go north, attack, drink potion, or eat cheese, and it is done.');
                 // Opening the panel is the player asking to speak: the microphone
                 // starts by itself, so there is no second control to hunt for.
                 setTimeout(() => {

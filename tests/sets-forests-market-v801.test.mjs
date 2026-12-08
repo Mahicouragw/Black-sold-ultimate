@@ -184,14 +184,18 @@ test('examining a set piece says which set it is and what a set pays', () => {
 });
 
 // ── 2. Every water has its own fish ────────────────────────────────────
-test('the Christmas pond grows its own fish and never a silver trout', () => {
+test('the Christmas pond grows its own fish, and a trout the fair’s kitchen can cook', () => {
     const pond = { id: 'starlight_pond', name: 'Ribbon Ice Pond', region: 'Christmas City' };
     const { w } = world({ locations: { starlight_pond: pond } });
     w.eval(sources.fishing);
     const table = w.FishingTable.Fishing.tableFor(pond).map(([id]) => id);
     assert.ok(table.includes('frost perch'));
     assert.ok(table.includes('ribbon char'));
-    assert.ok(!table.includes('silver trout'), 'the ice pond is not the Silver River');
+    assert.ok(table.includes('lantern eel'), 'the ice has fish of its own');
+    // From 8.02 the pond also gives a trout, because the fair cooks herb trout and
+    // a quest sent players to this pond for it.
+    assert.ok(table.includes('silver trout'), 'the pond can be fished for the kitchen');
+    assert.ok(table.indexOf('silver trout') > 1, 'and it is not the commonest thing in the water');
 });
 
 test('a cast puts a fish from this water in the bag, once, and says it once', () => {
