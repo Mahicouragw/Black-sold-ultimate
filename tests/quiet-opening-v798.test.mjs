@@ -195,16 +195,16 @@ test('a mode changed four times in a breath is not named four times', () => {
     assert.equal(spoken.length, 3, 'nothing more is said once the three tellings are spent');
 });
 
-test('the exploration lecture after a monster falls is spoken three times, and then not at all', () => {
+test('the exploration lecture after a monster falls is spoken five times, and then not at all', () => {
     const { game, w, spoken } = world();
     game.continueGame();
     spoken.length = 0;
     const lecture = 'Exploration mode. Swipe up to walk, left and right to turn, two finger left or right to hear what is nearby.';
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
         w.AudioManager.playVoice(lecture);
         w.AudioManager.playVoice('Combat mode. Up right attacks, up left casts the chosen spell, down right defends, down left heals.');
     }
-    assert.equal(spoken.filter(line => line.startsWith('Exploration mode.')).length, 3);
+    assert.equal(spoken.filter(line => line.startsWith('Exploration mode.')).length, 5, 'walking is explained five times');
     assert.ok(!spoken.includes('Exploring.'), 'after the third fight the mode is not named at all');
 });
 

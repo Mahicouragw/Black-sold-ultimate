@@ -102,6 +102,75 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## The whole body (8.00.0)
+
+`gear-v800.js`. Sixteen places instead of two hands and a chest, for the hero and
+for every companion:
+
+| Place | What goes there |
+| --- | --- |
+| head | helmet, helm, hood, hat, cap, circlet, crown, coif |
+| face | mask, visor, veil, faceguard |
+| eyes | goggles, lenses, spectacles |
+| ears | earrings, hoops, earcuffs |
+| neck | necklace, amulet, torc, pendant, collar |
+| shoulders | pauldrons, mantle |
+| chest | mail, cuirass, breastplate, robe, tunic, vest |
+| back | cloak, cape, shawl |
+| arms | bracers, vambraces, armguards |
+| hands | gloves, gauntlets, mittens |
+| fingers | ring, signet, band |
+| waist | belt, girdle, sash |
+| legs | greaves, leggings, trousers, cuisses |
+| feet | boots, shoes, sandals, slippers |
+| right hand · left hand | weapon, shield |
+
+A piece goes where its own `slot` names it, or where its name names it, so the
+world's item table needs no new column. **What it gives** is added once, when it
+goes on, and taken off exactly when it comes off: strength, dexterity,
+intelligence, wisdom, health, magic, guard and damage. Only fields that mean a
+bonus are read — an item's bare `str`/`dex`/… are the shrine's offering values,
+not something a body gains, and they are never counted.
+
+**What it asks.** A piece may name `requireStr` / `requireDex` / `requireLevel`,
+or a `requires` block. With none named, a heavy weapon still asks for the arm
+behind it: damage 20 or more wants `str ≈ damage/5`, or `dex ≈ damage/4` for a
+bow, dagger or thrown blade. A refusal names the piece and both numbers: *"Great
+Maul wants 20 strength. You have 8 strength and 12 dexterity."*
+
+Two hands are still two hands: a greatsword held in both hands refuses a shield,
+and taking one up puts the shield away.
+
+`what am I wearing`, `worn`, `gear`, `equipment` reads the body place by place
+with the bonuses; `what is Anu wearing` does the same for a companion. Examining
+any piece in the bag adds one line: *"Iron Helm — head. gives +3 guard, +1
+strength. It wants 8 strength."*
+
+## One tree, both dressings (8.00.0)
+
+`tree-hang-v800.js`. The reindeer's ornaments (`christmas-wood-v798.js`) and the
+rune shop's pieces (`christmas-decor-v772.js`) were two dressings that never met:
+`use christmas tree` asked only the shop, so a string of lights from the wood was
+answered with *"You carry no decorations."* They are one tree now. `use christmas
+tree` hangs everything carried, from either side; `hang string of lights` hangs
+that one piece; a bare bag still hears the shop's own list of what the tree wants,
+piece by piece. Away from the tree the shop's own line still says where it stands.
+
+## Every row in the bag has a Use (8.00.0)
+
+`item-use-v800.js`. Use asks what the thing is for: a decoration is hung if the
+tree is here and otherwise told where it belongs, a wearable piece is put on, food
+and drink and potions are swallowed, a key is tried on the door in front of the
+hero, and everything else does what it always did. Item values are untouched.
+
+## Walking is explained five times, fighting three (8.00.0)
+
+`quiet-opening-v798.js` keeps a per-mode count. The fight's instructions stop
+after three tellings and the walking instructions after five; after that neither
+is said again, and no gesture narration repeats at random.
+
+Tests: `tests/gear-tree-use-v800.test.mjs` (19).
+
 ## One turn each, in order (7.99.0)
 
 The owner's rules, now enforced by `combat-round-v799.js`:

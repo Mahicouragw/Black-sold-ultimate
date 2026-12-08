@@ -36,6 +36,9 @@
     /** How many times a hero is told a thing before the game assumes he knows it. */
     const LIMIT = 3;
 
+    /** Walking needs a little longer to settle than fighting does. */
+    const LIMITS = { combat: 3, exploration: 5, inventory: 3, object: 3, other: 3, combatMenu: 3 };
+
     const MODE_LECTURE = [
         { mode: 'combat', key: 'combat', short: 'Combat.', pattern: /^Combat mode\./ },
         { mode: 'exploration', key: 'exploration', short: 'Exploring.', pattern: /^Exploration mode\./ },
@@ -94,7 +97,7 @@
             const budget = this.of(game);
             const before = Number(budget.modes[key]) || 0;
             budget.modes[key] = before + 1;
-            return before < LIMIT;
+            return before < (LIMITS[key] || LIMIT);
         },
 
         reset(game = Game()) {
