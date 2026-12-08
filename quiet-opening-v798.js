@@ -167,10 +167,10 @@
             // "Combat started. One enemy (root goblin) is nearby. Up-right attacks…"
             const started = /^Combat started\./.exec(line);
             if (started) {
-                if (Budget.takeMode('combat', game)) return line;
-                // What the hero faces is already said by the encounter line; one
-                // word is all a fourth fight needs.
-                return this.shortFor('combat', 'Combat.');
+                // Three fights of instructions, and then nothing. Not "Combat." —
+                // the owner's words: "తరువాత నుంచి ఏం చెప్పకూడదు", say nothing
+                // at all once the explaining is done.
+                return Budget.takeMode('combat', game) ? line : '';
             }
 
             const entry = MODE_LECTURE.find(candidate => candidate.pattern.test(line));
@@ -179,14 +179,17 @@
                 // is the inventory saying goodbye. Keep the goodbye, short the mode.
                 const closed = /^Inventory closed\. (Combat|Exploration) mode\.$/.exec(line);
                 if (closed) {
+                    // The goodbye is the inventory's; the mode after it is the
+                    // lecture, and after three of them it is not said.
                     const mode = closed[1] === 'Combat' ? 'combat' : 'exploration';
-                    const short = mode === 'combat' ? 'Combat.' : 'Exploring.';
-                    return Budget.takeMode(mode, game) ? line : `Inventory closed. ${short}`;
+                    return Budget.takeMode(mode, game) ? line : 'Inventory closed.';
                 }
                 return line;
             }
+            // Three tellings of a mode, then the mode's name only — and after that
+            // nothing, because a player who knows a mode does not need it named.
             if (Budget.takeMode(entry.key, game)) return line;
-            return this.shortFor(entry.key, entry.short);
+            return '';
         },
 
         /** A short mode word, never twice in a row, so a fight does not say it twice. */

@@ -1656,8 +1656,13 @@
     const oldStartCombat = G.startCombat?.bind(G);
     if (oldStartCombat) {
         G.startCombat = function (name, queued) {
+            // A monster stepping out of the queue into a fight already running is
+            // not a new fight. Announcing "Combat started" for it was the reason
+            // every monster that fell appeared to start the battle again.
+            const alreadyFighting = !!this.state?.inCombat;
             oldStartCombat(name, queued);
             if (!this.state.inCombat) return;
+            if (alreadyFighting || queued) return;
             const count = (this.aliveEncounterTargets?.() || []).length;
             const enemy = count === 1 ? `One enemy (${this.state.enemy?.name || name}) is nearby.` : `${count} enemies are nearby.`;
             speak(`Combat started. ${enemy} Up-right attacks, up-left casts, down-right defends or dodges, down-left heals.`, true, 'combat');
