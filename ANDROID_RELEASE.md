@@ -268,6 +268,30 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.00.0 — the whole body, one tree, and a Use on every row.** `gear-v800.js`
+gives the hero and every companion sixteen places to wear something: head, face,
+eyes, ears, neck, shoulders, chest, back, arms, hands, fingers, waist, legs, feet
+and the two hands. A piece goes where its `slot` or its name says, so no new item
+column is needed, and what it carries — strength, dexterity, intelligence,
+wisdom, health, magic, guard, damage — is added once when it goes on and taken off
+exactly when it comes off; bare `str`/`dex`/… on an item are the shrine's offering
+values and are never read as bonuses. A piece may ask for strength, dexterity or a
+level, with `requireStr`/`requires` or, failing that, an arm behind a heavy blade
+(`damage/5`, or `dexterity/4` for a bow, dagger or thrown weapon); a refusal names
+the piece and both numbers. Two hands stay two hands: a greatsword refuses a
+shield, and taking one up puts the shield back in the bag. `what am I wearing` and
+`what is <name> wearing` read the body place by place, and examining a piece adds
+one line of what it gives and what it wants. `tree-hang-v800.js` joins the two
+Christmas-tree dressings — the reindeer's ornaments and the rune shop's pieces —
+so `use christmas tree` hangs everything carried and `hang string of lights`
+hangs that one piece; a bare bag still hears the shop's own list. That is the
+reported bug fixed: the tree no longer says there are no decorations while a
+string of lights is in the bag. `item-use-v800.js` gives every row in the bag a
+Use button that knows what the thing is for — decoration, wearable, food, potion,
+key, or its old effect — and item values are untouched. `quiet-opening-v798.js`
+now explains walking five times and fighting three, and then says nothing.
+Tests: `tests/gear-tree-use-v800.test.mjs` (19).
+
 **7.99.0 — one turn each, in order.** `combat-round-v799.js` makes a fight a
 round: the hero acts, then the companions, then the monsters, and a combatant
 that has acted cannot act again in the same round (`state.__combatRound` plus a
