@@ -102,6 +102,56 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## A sighted skin: the game looks like the game (8.04.0)
+
+`sighted-skin-v804.js` and a scoped block at the end of `styles.css`. The owner's
+words were that the site should wear "sighted skin" — that a player who can see
+it should be looking at a game, not at the screen reader's plain lists. Nothing
+was taken from the spoken interface to pay for it.
+
+**Who wears it.** `stabilization-v7211.js` still owns the choice
+(`html[data-interface-mode]`). The skin module only sets `html[data-skin="sighted"]`
+and `body.skin-sighted` when the mode is not `blind`, and it listens for
+`black-sword-interface-change`, so switching modes repaints at once without a
+reload. With `blind` set, the block is not applied at all: plain type, the ASCII
+scene, every font size as it was. Every rule in the skin is written under
+`html[data-skin="sighted"]`, and a test proves it.
+
+**The hero plate.** A crest, the hero's name in small caps, a level chip, and
+three thin bars under the numbers in the HUD — health, magic, experience. The
+bars are a `MutationObserver` over `#hp`, `#mp`, `#xp`: they are a picture of the
+same text a screen reader reads, so they can never disagree with it. At a quarter
+or less the bar pulses; below nothing it stays empty. The whole plate is
+`aria-hidden` and speaks nothing.
+
+**The painted place.** `#location-art` keeps its text — the blind interface still
+reads it — but for a sighted player it becomes a 176-pixel painting chosen from
+the region and the name: `snow`, `forest`, `cave`, `water`, `city`, `temple`,
+`sand`, `fire`, `wild`. Each is drawn with layered gradients in CSS, so the game
+still loads nothing but itself.
+
+**The spell book.** The old `#spell-panel` lives inside the permanently hidden
+`#combat-panel`, so the skin brings its own `#spellbook-panel`, opened by
+**📖 Spell Book** beside ✨ Spells and by the command `spellbook`. Cards come from
+`Game.getSpellEfficiency`: element mark, name, type, the price in magic after the
+efficiency discount, and the rank. Pressing a card casts that spell and closes the
+book. A spell the hero cannot afford is dimmed and says so in its label, never
+removed — the world is still allowed to refuse, in its own words. Escape closes.
+
+**Panels.** All `41` of them take the same leather-and-gold frame. The three that
+belong at the side now open from it — notifications and the voice panel from the
+right, the Social Hub from the left — and fall back to the centre on a narrow
+screen. Inventory, quests, the map and settings take the widths their content
+needs. The bag reads as cards, quests as parchment with a ribbon, the maker of a
+hero as chosen cards.
+
+**Banners.** A treasure or a level raises a gold banner at the top right for four
+seconds, `aria-hidden`, because the story log has already said it. Nothing else
+is celebrated, and nothing is spoken by the skin.
+
+`prefers-reduced-motion: reduce` stills every animation and transition in the
+skin. Tests: `tests/sighted-skin-v804.test.mjs` (16).
+
 ## The Bell Book: finding a person, then choosing a thing (8.03.0)
 
 `bell-book-v803.js`. Sending a trade, a gift or a friend request used to begin

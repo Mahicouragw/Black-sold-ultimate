@@ -386,6 +386,7 @@
                     <button class="action-btn" data-cmd="map">🗺️ Map</button>
                     <button class="action-btn" data-cmd="quests">📜 Quests</button>
                     <button class="action-btn" data-cmd="spells">✨ Spells</button>
+                    <button class="action-btn" id="btn-spellbook" type="button" aria-label="Spell book">📖 Spell Book</button>
                     <button class="action-btn chat-action" data-cmd="chat rooms">💬 Chat Rooms</button>
                     <button class="action-btn" data-cmd="chat">🤝 Friends & Direct Chat</button>
                     <button class="action-btn" data-cmd="online heroes">👥 Online Heroes</button>
@@ -533,6 +534,14 @@
             </div>
 
             <!-- Guild -->
+            <!-- Spell book: the sighted skin's own cards for magic the hero knows. -->
+            <div id="spellbook-panel" class="panel hidden" role="dialog" aria-modal="true" aria-label="Spell book">
+                <h3>📖 Spell Book</h3>
+                <p id="spellbook-summary" class="settings-note" aria-live="polite"></p>
+                <div id="spellbook-list" class="spellbook-list"></div>
+                <button class="menu-btn close-btn" type="button">Close</button>
+            </div>
+
             <!-- Notifications Panel (diagonal down-right) -->
             <div id="notifications-panel" class="panel hidden" aria-label="Notifications">
                 <h3>🔔 Notifications</h3>
@@ -837,7 +846,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.03.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.04.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -1216,6 +1225,7 @@
 <script defer src="economy-v801.js"></script>
 <script defer src="christmas-streets-v802.js"></script>
 <script defer src="bell-book-v803.js"></script>
+<script defer src="sighted-skin-v804.js"></script>
 <script defer src="say-again-v796.js"></script>
 <script defer src="danger-sense-v796.js"></script>
 </body>
