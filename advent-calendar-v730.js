@@ -690,5 +690,31 @@
     if (typeof process === 'undefined') schedule();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
+    /* The brass lever is a thing a hand can take, not only a typed phrase: the
+     * lever stands on Candy Cane Lane until it has been pulled, and the place's
+     * own action list offers it beside the door actions. 8.05.0. */
+    const offerLever = () => {
+        const game = w.Game;
+        if (!game?.updateContextActions || game._leverOffered) return;
+        game._leverOffered = true;
+        const old = game.updateContextActions.bind(game);
+        game.updateContextActions = function () {
+            old();
+            try {
+                if (this.state.location !== lane || journal(this).lever || !festivalOpen()) return;
+                const box = document.getElementById('context-actions');
+                if (!box || box.querySelector('[data-lever]')) return;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.dataset.lever = '1';
+                button.textContent = 'Pull the brass lever';
+                button.addEventListener('click', () => this.processCommand('christmas pull lever'));
+                box.appendChild(button);
+            } catch { /* the lane is not open; nothing to offer */ }
+        };
+        if (game.state?.location) game.updateContextActions();
+    };
+    offerLever();
+
     w.AdventCalendar = { sync, handle, days: DAYS, santaGift, battleDrop, doorOpen, doorState, statusLine, stopStory, questHint, finishQuest, giftFor, journal };
 })();

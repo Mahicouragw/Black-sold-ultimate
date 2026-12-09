@@ -268,6 +268,20 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.05.0 — a hand on the world: walk, turn, interact.**
+`field-controls-v805.js` answers the question the button wall raised. The hero
+now has a facing (kept with the save): Forward walks it, Back retreats, Turn
+left / Turn right quarter-turn and say what lies that way; the compass pad is
+still there beneath. One **Interact** control does whatever the place offers —
+door, brass lever, prayer, rest, shop, fishing — named on the button before it
+is pressed, and taking the first blow in battle. The long list of place buttons
+folds into an *All actions* drawer (nothing removed, compass outside it), keys
+↑↓←→ / W A S D / F are wired in the capture phase so the old absolute mapping
+cannot double-fire, and the words *forward, back, turn left, turn right,
+interact* work typed or spoken. English, Telugu and Hindi throughout; nothing is
+built while the spoken interface is chosen. Version code 78. Tests:
+`tests/field-controls-v805.test.mjs` (18).
+
 **8.04.0 — sighted skin: the game looks like the game.**
 `sighted-skin-v804.js` plus a scoped sheet at the end of `styles.css` dress the
 interface a player can see: a hero plate in the HUD (name, level, health / magic /

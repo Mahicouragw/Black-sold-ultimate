@@ -102,6 +102,50 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## A hand on the world: walk, turn, interact (8.05.0)
+
+`field-controls-v805.js`. The skin made the game look like a game; the owner's
+next question was the plainer one — with a wall of named buttons, how does a
+person actually *act*? Walk forward, turn, pull a lever, open a door, close it?
+
+**A body that faces.**
+
+- The hero has a `facing`, kept in `Game.state` (north until they turn, and it
+  survives a reload).
+- **Forward** walks that way, **Back** steps the opposite way, **Turn left** and
+  **Turn right** quarter-turn them — north → east → south → west — and say what
+  lies there: *"You turn to face east. East leads to Kaliwasch — East Street."*
+  A diagonal face (reached from the compass) turns out onto the next cardinal in
+  the same direction.
+- The eight-way compass pad is untouched and stays on the field, so absolute
+  directions are still one press away.
+- Keys: ↑/W forward, ↓/S back, ←/A turn left, →/D turn right, F interact. The
+  handler runs in the capture phase and stops the event, so the older
+  W/A/S/D = north/west/south/east mapping cannot fire twice; in battle the keys
+  are left entirely to the fight.
+
+**One Interact.** It presses the first thing the place offers in its own
+`#context-actions` list — the door, the brass lever, the prayer, the rest, the
+shop, the fishing line — and its label names that thing before it is pressed
+(`Interact — Open Door`). With nothing to hand it looks around again; in battle
+it takes the first blow; while a panel is open it does nothing at all. The
+advent calendar now offers its brass lever as a button on Candy Cane Lane, so a
+lever is a thing a hand can take rather than a phrase to remember.
+
+**One drawer.** The long tail of place buttons folds into `<details id="skin-actions">`
+labelled *All actions (n)*. Nothing is deleted or disabled: the buttons move
+into the drawer, the compass and the pad stay outside it, and switching to the
+blind interface puts every node back in its original order.
+
+**Words.** `forward`, `back`, `turn left`, `turn right`, `interact` are handled
+in a wrapper around `Game.processCommand`, in every interface mode (they are
+additions — `left` on its own still means west). Every new line exists in
+English, Telugu and Hindi through `Narration.add`, labels included.
+
+**What the spoken interface keeps.** With `data-interface-mode="blind"` there is
+no pad, no drawer, no key is intercepted, and the action buttons never move.
+Tests: `tests/field-controls-v805.test.mjs` (18).
+
 ## A sighted skin: the game looks like the game (8.04.0)
 
 `sighted-skin-v804.js` and a scoped block at the end of `styles.css`. The owner's
