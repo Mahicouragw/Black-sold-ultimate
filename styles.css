@@ -1070,3 +1070,36 @@ html[data-interface-mode="blind"] .pulse { animation:none; }
 #gesture-interface :focus-visible, #gesture-launch:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 
 .dir-btn, #road-step { touch-action: none; user-select: none; }
+
+/* 8.03.0 — the Bell Book. Finding a person by name and by voice, laying a trade
+   out on the cloth, and giving a present: the same search, three times over. */
+.book-steps { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; padding:0; list-style:none; counter-reset:step; }
+.book-steps li { padding:4px 10px; font-size:.78rem; color:var(--text-dim); background:var(--bg-dark); border:1px solid var(--border); border-radius:999px; }
+.book-steps li.done { color:var(--success); border-color:var(--success); }
+.book-steps li.current { color:var(--bg-dark); background:var(--accent); border-color:var(--accent); font-weight:600; }
+.search-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+.search-row input { width:100%; }
+.voice-btn { white-space:nowrap; }
+.filter-row { display:flex; gap:8px; margin:8px 0; }
+.chip { padding:6px 12px; border-radius:999px; }
+.chip[aria-pressed="true"], .chip.primary { color:var(--bg-dark); background:var(--accent); border-color:var(--accent); }
+.people-list, .thing-list { display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto; padding:4px; background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; }
+.people-list:empty, .thing-list:empty { display:none; }
+.person, .thing { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; width:100%; padding:9px 10px; text-align:left; color:var(--text); background:var(--bg-medium); border:1px solid var(--border); border-radius:5px; cursor:pointer; }
+.person:hover, .person:focus, .thing:hover, .thing:focus { border-color:var(--accent); }
+.person small, .thing small { color:var(--text-dim); }
+.picked { margin:8px 0; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.chip span, .chips .chip { display:inline-flex; align-items:center; gap:6px; }
+.chips button[data-drop], .chips button[data-unask] { padding:0 6px; color:var(--danger, #e05d5d); background:transparent; border:0; font-size:1rem; line-height:1; cursor:pointer; }
+.offer-list { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+.offer-list .offer { padding:8px 10px; background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; }
+.offer-list .offer.incoming { border-color:var(--accent); }
+.offer-list .offer p { margin:0 0 6px; }
+.trade-summary { padding:10px; background:var(--bg-dark); border:1px solid var(--accent); border-radius:6px; }
+.trade-rows p { display:flex; justify-content:space-between; gap:10px; margin:4px 0; }
+.trade-rows span { color:var(--text-dim); }
+.share-row { display:grid; gap:4px; margin-bottom:12px; }
+.share-row input { font-family:ui-monospace,monospace; }
+.sweet-row { margin:8px 0; }
+.sweet-row .chips .chip { color:var(--text); background:var(--bg-medium); border:1px solid var(--border); }

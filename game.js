@@ -988,22 +988,6 @@ const Game = {
             this.createCombatGroup(name, desc);
         });
 
-        // Trade send
-        document.getElementById('btn-trade-send')?.addEventListener('click', () => {
-            const target = document.getElementById('trade-target')?.value || '';
-            const gold = parseInt(document.getElementById('trade-offer-gold')?.value) || 0;
-            const item = document.getElementById('trade-offer-item')?.value || '';
-            this.sendTradeRequest(target, gold, item);
-        });
-
-        // Gift send
-        document.getElementById('btn-gift-send')?.addEventListener('click', () => {
-            const target = document.getElementById('gift-target')?.value || '';
-            const gold = parseInt(document.getElementById('gift-gold')?.value) || 0;
-            const item = document.getElementById('gift-item')?.value || '';
-            this.sendGift(target, gold, item);
-        });
-
         // Voice command execute
         document.getElementById('btn-voice-execute')?.addEventListener('click', () => {
             const input = document.getElementById('voice-command-input');
