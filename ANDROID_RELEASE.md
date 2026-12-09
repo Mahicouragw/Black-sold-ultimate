@@ -268,6 +268,20 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.04.0 — sighted skin: the game looks like the game.**
+`sighted-skin-v804.js` plus a scoped sheet at the end of `styles.css` dress the
+interface a player can see: a hero plate in the HUD (name, level, health / magic /
+experience bars driven by the same `#hp`, `#mp`, `#xp` text a screen reader reads),
+a painted scene in place of the ASCII letters — snow, forest, cave, water, city,
+temple, sand, fire or wild, chosen from the region — a spell book of real cards
+(element, discounted price in magic, rank, cast strip), leather-and-gold panels
+with the three side sheets opening from their own side, parchment quests, and a
+gold banner for a treasure or a level. Everything is scoped to
+`html[data-skin="sighted"]`, which is never set while the interface mode is
+`blind`; the spoken interface keeps its plain type, its ASCII scene and every
+control. The skin adds no speech, and honours `prefers-reduced-motion`. Version
+code 77. Tests: `tests/sighted-skin-v804.test.mjs` (16).
+
 **8.03.0 — the Bell Book: find the person first, then choose the thing.**
 `bell-book-v803.js` rebuilds the three social flows the owner could not use.
 Trade, gift and friendship all open one search — typed or spoken (🎙 button, using

@@ -1103,3 +1103,843 @@ html[data-interface-mode="blind"] .pulse { animation:none; }
 .share-row input { font-family:ui-monospace,monospace; }
 .sweet-row { margin:8px 0; }
 .sweet-row .chips .chip { color:var(--text); background:var(--bg-medium); border:1px solid var(--border); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   8.04.0 — THE SIGHTED SKIN
+   A picture of a game rather than a form. Everything here is scoped to
+   html[data-skin="sighted"], which the skin module only sets when the interface
+   mode is not "blind", so the spoken interface keeps its own plain layout,
+   its font sizes and its ASCII scene. No rule in this block removes a control,
+   a label, an aria-live region or a focus ring.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html[data-skin="sighted"] {
+    --ink: #07080c;
+    --stone: #0f1118;
+    --stone-2: #161a24;
+    --stone-3: #202634;
+    --gold: #d9b45f;
+    --gold-soft: #9d8552;
+    --parchment: #efe3c8;
+    --parchment-dim: #b9ae97;
+    --blood: #c0392b;
+    --mana: #5d8fd6;
+    --leaf: #77c08b;
+    --skin-shadow: 0 26px 70px rgba(0, 0, 0, .7);
+    --ui-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --prose-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    color-scheme: dark;
+}
+
+html[data-skin="sighted"] body {
+    font-family: var(--prose-font);
+    color: var(--parchment);
+    background:
+        radial-gradient(1100px 640px at 50% -12%, #1c2434 0%, transparent 62%),
+        radial-gradient(900px 560px at 92% 108%, #2a1b22 0%, transparent 58%),
+        linear-gradient(180deg, #06070a 0%, #0a0c12 42%, #06070a 100%);
+    background-attachment: fixed;
+}
+
+/* A sky over the whole page: stars, faint and unmoving. */
+html[data-skin="sighted"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .55;
+    background-image:
+        radial-gradient(1.6px 1.6px at 12% 18%, rgba(255, 246, 214, .9), transparent 60%),
+        radial-gradient(1.2px 1.2px at 28% 8%, rgba(255, 246, 214, .7), transparent 60%),
+        radial-gradient(1.8px 1.8px at 46% 22%, rgba(214, 232, 255, .8), transparent 60%),
+        radial-gradient(1.2px 1.2px at 63% 12%, rgba(255, 246, 214, .6), transparent 60%),
+        radial-gradient(1.5px 1.5px at 78% 26%, rgba(255, 246, 214, .75), transparent 60%),
+        radial-gradient(1.1px 1.1px at 88% 6%, rgba(214, 232, 255, .6), transparent 60%),
+        radial-gradient(1.3px 1.3px at 8% 42%, rgba(255, 246, 214, .5), transparent 60%),
+        radial-gradient(1.4px 1.4px at 94% 46%, rgba(255, 246, 214, .5), transparent 60%);
+}
+
+html[data-skin="sighted"] #game-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    padding: 18px 20px 34px;
+}
+
+html[data-skin="sighted"] .screen.active { animation: skinScreenIn .45s cubic-bezier(.2, .9, .2, 1); }
+
+/* ── the title: a name over the dark, not a box of letters ──────────────── */
+html[data-skin="sighted"] .title-banner { margin: 26px 0 8px; text-align: center; }
+html[data-skin="sighted"] .title-banner pre {
+    /* The letters stay in the page for a screen reader; the eye gets a title card. */
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+}
+html[data-skin="sighted"] .title-banner::before {
+    content: "⚔";
+    display: block;
+    font-size: 1.9rem;
+    color: #e8cd86;
+    text-shadow: 0 0 34px rgba(217, 180, 95, .55);
+    margin-bottom: 8px;
+}
+html[data-skin="sighted"] .title-banner::after {
+    content: "The Black Sword Chronicles\A Ultimate Edition";
+    white-space: pre;
+    display: block;
+    font-family: var(--prose-font);
+    font-size: clamp(1.7rem, 4.6vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: .03em;
+    background: linear-gradient(180deg, #fff6d8 0%, #e8c67e 52%, #a87f34 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 8px 26px rgba(0, 0, 0, .75));
+}
+html[data-skin="sighted"] .tagline {
+    font-family: var(--prose-font);
+    font-style: italic;
+    color: #d9c9a4;
+    letter-spacing: .02em;
+}
+
+/* ── headings and prose ─────────────────────────────────────────────────── */
+html[data-skin="sighted"] h1,
+html[data-skin="sighted"] h2,
+html[data-skin="sighted"] h3,
+html[data-skin="sighted"] h4 {
+    font-family: var(--prose-font);
+    letter-spacing: .02em;
+    color: #f4e7c6;
+}
+html[data-skin="sighted"] h2 { font-size: 1.7rem; }
+html[data-skin="sighted"] #game-screen h3 { font-size: 1.05rem; }
+html[data-skin="sighted"] .settings-note,
+html[data-skin="sighted"] label,
+html[data-skin="sighted"] small {
+    font-family: var(--ui-font);
+}
+
+/* ── the HUD: a hero plate over the numbers that matter ─────────────────── */
+html[data-skin="sighted"] #hud {
+    position: relative;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 14px 14px 4px 4px;
+    border: 1px solid rgba(217, 180, 95, .5);
+    background:
+        linear-gradient(180deg, rgba(48, 40, 26, .96) 0%, rgba(22, 19, 14, .97) 55%, rgba(14, 13, 11, .98) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 200, .16), 0 14px 34px rgba(0, 0, 0, .5);
+}
+html[data-skin="sighted"] #hud::after {
+    content: "";
+    position: absolute;
+    left: 14px; right: 14px; bottom: 4px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217, 180, 95, .55), transparent);
+}
+html[data-skin="sighted"] .skin-plate {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 230px;
+    flex-wrap: wrap;
+}
+html[data-skin="sighted"] .skin-crest {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    font-size: .95rem;
+    color: #2a2113;
+    background: radial-gradient(circle at 34% 28%, #f6e3a8, #d9b45f 55%, #8f6f2c 100%);
+    box-shadow: 0 0 0 1px rgba(255, 245, 210, .5), 0 0 18px rgba(217, 180, 95, .45);
+}
+html[data-skin="sighted"] .skin-name {
+    font-family: var(--prose-font);
+    font-variant: small-caps;
+    letter-spacing: .07em;
+    font-size: 1.02rem;
+    color: #f6ead0;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+html[data-skin="sighted"] .skin-level {
+    font-family: var(--ui-font);
+    font-size: .68rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #201a10;
+    background: linear-gradient(180deg, #e8cd86, #b9944a);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+html[data-skin="sighted"] .skin-bars {
+    display: grid;
+    gap: 3px;
+    width: 168px;
+    margin-left: auto;
+}
+html[data-skin="sighted"] .skin-bar {
+    position: relative;
+    display: block;
+    height: 7px;
+    border-radius: 999px;
+    background: #08090c;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+html[data-skin="sighted"] .skin-bar b {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width .55s cubic-bezier(.2, .9, .2, 1);
+}
+html[data-skin="sighted"] .skin-bar em { display: none; }
+html[data-skin="sighted"] .skin-plate[hidden] { display: none; }
+html[data-skin="sighted"] .skin-bar.hp b { background: linear-gradient(90deg, #6f1c1c, #e2503f); }
+html[data-skin="sighted"] .skin-bar.mp b { background: linear-gradient(90deg, #26406e, #6ea4ea); }
+html[data-skin="sighted"] .skin-bar.xp b { background: linear-gradient(90deg, #3c6b45, #8ede9c); }
+html[data-skin="sighted"] .skin-bar.low b { animation: skinLowPulse 1.5s ease-in-out infinite; }
+html[data-skin="sighted"] #location-name {
+    font-family: var(--prose-font);
+    font-variant: small-caps;
+    letter-spacing: .12em;
+    font-size: 1.02rem;
+    color: #f6e3ad;
+    background: transparent;
+    border: 0;
+    padding: 2px 6px;
+    text-shadow: 0 0 18px rgba(217, 180, 95, .35);
+}
+html[data-skin="sighted"] .stat {
+    font-family: var(--ui-font);
+    font-size: .86rem;
+    letter-spacing: .02em;
+    color: #e6dcc4;
+}
+html[data-skin="sighted"] .hud-left, html[data-skin="sighted"] .hud-right { gap: 12px; }
+
+/* ── the painted place, in place of drawn letters ───────────────────────── */
+html[data-skin="sighted"] .ascii-art {
+    position: relative;
+    height: 176px;
+    margin: 0 0 14px;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    border: 1px solid rgba(217, 180, 95, .32);
+    box-shadow: inset 0 0 70px rgba(0, 0, 0, .78), 0 14px 32px rgba(0, 0, 0, .45);
+    background: #0a0d14;
+}
+html[data-skin="sighted"] .ascii-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(120% 80% at 50% 120%, rgba(0, 0, 0, .55), transparent 60%),
+        linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 30%, transparent 70%, rgba(0, 0, 0, .55));
+}
+html[data-skin="sighted"] .ascii-art[data-scene="snow"] {
+    background:
+        radial-gradient(80px 26px at 22% 88%, rgba(255, 255, 255, .5), transparent 70%),
+        radial-gradient(120px 30px at 72% 92%, rgba(255, 255, 255, .42), transparent 70%),
+        linear-gradient(180deg, #0a1524 0%, #132133 42%, #263a52 66%, #7794b3 74%, #d9e8f5 74.5%, #f2f8fd 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="forest"] {
+    background:
+        radial-gradient(70px 130px at 14% 108%, #08130c 62%, transparent 63%),
+        radial-gradient(54px 150px at 30% 108%, #0a180f 62%, transparent 63%),
+        radial-gradient(66px 120px at 48% 108%, #07110b 62%, transparent 63%),
+        radial-gradient(58px 148px at 67% 108%, #0a170f 62%, transparent 63%),
+        radial-gradient(74px 128px at 86% 108%, #08120b 62%, transparent 63%),
+        radial-gradient(90px 90px at 50% 22%, rgba(160, 214, 140, .22), transparent 70%),
+        linear-gradient(180deg, #07120c 0%, #0d2216 52%, #14301d 74%, #0a1a11 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="cave"] {
+    background:
+        radial-gradient(60px 110px at 18% 0%, #1b2230 60%, transparent 61%),
+        radial-gradient(48px 140px at 38% 0%, #151b26 60%, transparent 61%),
+        radial-gradient(70px 96px at 62% 0%, #1a2130 60%, transparent 61%),
+        radial-gradient(52px 130px at 84% 0%, #131923 60%, transparent 61%),
+        radial-gradient(160px 90px at 50% 108%, rgba(94, 143, 214, .18), transparent 70%),
+        linear-gradient(180deg, #080a10 0%, #10141d 60%, #070910 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="water"] {
+    background:
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, .10) 0 1px, transparent 1px 9px),
+        radial-gradient(180px 40px at 30% 72%, rgba(255, 236, 190, .35), transparent 70%),
+        linear-gradient(180deg, #0b1626 0%, #123049 46%, #1d5273 60%, #0d2b40 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="city"] {
+    background:
+        linear-gradient(180deg, transparent 58%, rgba(255, 196, 96, .22) 58.5%, transparent 60%),
+        repeating-linear-gradient(90deg, rgba(255, 205, 120, .18) 0 4px, transparent 4px 22px),
+        radial-gradient(60px 70px at 22% 100%, #14131a 60%, transparent 61%),
+        radial-gradient(80px 96px at 50% 100%, #101019 60%, transparent 61%),
+        radial-gradient(56px 64px at 76% 100%, #15141c 60%, transparent 61%),
+        linear-gradient(180deg, #100f1a 0%, #1d1a2b 58%, #2a2338 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="temple"] {
+    background:
+        radial-gradient(70px 130px at 20% 108%, #22242e 60%, transparent 61%),
+        radial-gradient(70px 130px at 80% 108%, #22242e 60%, transparent 61%),
+        radial-gradient(120px 60px at 50% 82%, rgba(255, 226, 160, .42), transparent 70%),
+        linear-gradient(180deg, #14131c 0%, #23202c 60%, #0f0e14 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="sand"] {
+    background:
+        linear-gradient(180deg, transparent 62%, rgba(255, 226, 168, .22) 63%, transparent 78%),
+        radial-gradient(220px 50px at 30% 96%, #6a4d29 55%, transparent 58%),
+        radial-gradient(180px 40px at 78% 90%, #7d5c31 55%, transparent 58%),
+        linear-gradient(180deg, #2a1c10 0%, #6b4a26 46%, #c9a468 78%, #e6c893 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="fire"] {
+    background:
+        radial-gradient(50px 14px at 30% 88%, rgba(255, 180, 90, .8), transparent 70%),
+        radial-gradient(70px 18px at 66% 92%, rgba(255, 140, 70, .7), transparent 70%),
+        radial-gradient(120px 70px at 50% 110%, rgba(255, 96, 40, .35), transparent 70%),
+        linear-gradient(180deg, #1a0c08 0%, #3a1409 56%, #070403 100%);
+}
+html[data-skin="sighted"] .ascii-art[data-scene="wild"] {
+    background:
+        radial-gradient(1.5px 1.5px at 18% 24%, rgba(255, 250, 230, .8), transparent 60%),
+        radial-gradient(1.5px 1.5px at 34% 14%, rgba(255, 250, 230, .6), transparent 60%),
+        radial-gradient(1.5px 1.5px at 58% 22%, rgba(220, 236, 255, .7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 76% 16%, rgba(255, 250, 230, .6), transparent 60%),
+        linear-gradient(180deg, #0a0f1a 0%, #131c2b 60%, #0a0f16 100%);
+}
+
+/* ── the chronicle: what happened, written on a page ────────────────────── */
+html[data-skin="sighted"] #game-area {
+    position: relative;
+    border-radius: 4px 4px 14px 14px;
+    border: 1px solid rgba(217, 180, 95, .28);
+    background: linear-gradient(180deg, rgba(18, 20, 26, .96) 0%, rgba(11, 12, 16, .98) 100%);
+    box-shadow: var(--skin-shadow);
+    padding: 16px 18px 18px;
+}
+html[data-skin="sighted"] .narrative {
+    max-height: 320px;
+    font-size: 1.02rem;
+    line-height: 1.72;
+    padding-right: 6px;
+}
+html[data-skin="sighted"] .narrative p {
+    border-radius: 8px;
+    animation: skinLineIn .28s ease;
+}
+html[data-skin="sighted"] .narrative .system { color: #90897c; }
+html[data-skin="sighted"] .narrative .location {
+    color: #f7e8b8;
+    font-weight: 600;
+    background: linear-gradient(90deg, rgba(217, 180, 95, .16), rgba(217, 180, 95, .02));
+    border-left: 3px solid rgba(217, 180, 95, .75);
+}
+html[data-skin="sighted"] .narrative .treasure {
+    background: linear-gradient(90deg, rgba(217, 180, 95, .22), rgba(217, 180, 95, .04));
+    border-left: 3px solid var(--gold);
+    box-shadow: inset 0 0 26px rgba(217, 180, 95, .12);
+}
+html[data-skin="sighted"] .narrative .combat {
+    background: linear-gradient(90deg, rgba(192, 57, 43, .24), rgba(192, 57, 43, .04));
+    border-left: 3px solid #e0543f;
+}
+html[data-skin="sighted"] .narrative .magic {
+    background: linear-gradient(90deg, rgba(125, 104, 214, .22), rgba(125, 104, 214, .03));
+    border-left: 3px solid #9b8ae6;
+}
+html[data-skin="sighted"] .narrative .item {
+    background: linear-gradient(90deg, rgba(119, 192, 139, .18), rgba(119, 192, 139, .03));
+    border-left: 3px solid var(--leaf);
+}
+html[data-skin="sighted"] .narrative .npc { color: #ecd39a; }
+
+/* ── the command line: a sword's hilt, not a form field ─────────────────── */
+html[data-skin="sighted"] .command-section {
+    border-radius: 12px;
+    border: 1px solid rgba(217, 180, 95, .26);
+    background: linear-gradient(180deg, rgba(20, 19, 16, .95), rgba(10, 10, 13, .97));
+    padding: 9px;
+}
+html[data-skin="sighted"] #cmd-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .95rem;
+    color: #f2e8d2;
+    background: #08090d;
+    border: 1px solid rgba(217, 180, 95, .32);
+    border-radius: 9px;
+    padding: 12px 14px;
+}
+html[data-skin="sighted"] #cmd-input::placeholder { color: #6d6659; }
+
+/* ── buttons ────────────────────────────────────────────────────────────── */
+html[data-skin="sighted"] .action-btn,
+html[data-skin="sighted"] .menu-btn,
+html[data-skin="sighted"] .dir-btn,
+html[data-skin="sighted"] .submit-btn,
+html[data-skin="sighted"] .combat-action-btn,
+html[data-skin="sighted"] .race-btn,
+html[data-skin="sighted"] .class-btn,
+html[data-skin="sighted"] .spell-btn,
+html[data-skin="sighted"] .big-btn {
+    font-family: var(--ui-font);
+    letter-spacing: .015em;
+    border-radius: 10px;
+    color: #f0e6cf;
+    border: 1px solid rgba(217, 180, 95, .38);
+    background: linear-gradient(180deg, rgba(60, 52, 38, .92) 0%, rgba(28, 25, 19, .96) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 200, .12), 0 4px 14px rgba(0, 0, 0, .38);
+    transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+html[data-skin="sighted"] .action-btn:hover,
+html[data-skin="sighted"] .menu-btn:hover,
+html[data-skin="sighted"] .dir-btn:hover,
+html[data-skin="sighted"] .combat-action-btn:hover,
+html[data-skin="sighted"] .race-btn:hover,
+html[data-skin="sighted"] .class-btn:hover,
+html[data-skin="sighted"] .spell-btn:hover,
+html[data-skin="sighted"] .submit-btn:hover {
+    border-color: rgba(240, 208, 130, .75);
+    background: linear-gradient(180deg, rgba(84, 70, 44, .96) 0%, rgba(38, 33, 24, .97) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 246, 214, .2), 0 8px 22px rgba(0, 0, 0, .45), 0 0 18px rgba(217, 180, 95, .22);
+    transform: translateY(-1px);
+}
+html[data-skin="sighted"] .action-btn:active,
+html[data-skin="sighted"] .menu-btn:active,
+html[data-skin="sighted"] .dir-btn:active,
+html[data-skin="sighted"] .submit-btn:active { transform: translateY(1px); }
+html[data-skin="sighted"] .menu-btn.primary,
+html[data-skin="sighted"] .big-btn.primary,
+html[data-skin="sighted"] .submit-btn {
+    color: #241c0d;
+    font-weight: 600;
+    border-color: #f0d488;
+    background: linear-gradient(180deg, #f2d894 0%, #d3aa52 58%, #b08a38 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 22px rgba(0, 0, 0, .45);
+}
+html[data-skin="sighted"] .menu-btn.primary:hover,
+html[data-skin="sighted"] .submit-btn:hover { background: linear-gradient(180deg, #ffe6a6 0%, #e2b95f 58%, #bd9540 100%); }
+
+/* ── the field: a chronicle on the left, a console on the right ─────────── */
+html[data-skin="sighted"] #game-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(330px, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    align-items: start;
+}
+html[data-skin="sighted"] #hud { grid-column: 1 / -1; grid-row: 1; }
+html[data-skin="sighted"] #game-area { grid-column: 1; grid-row: 2 / span 2; }
+html[data-skin="sighted"] #action-bar,
+html[data-skin="sighted"] .action-bar { grid-column: 2; grid-row: 2; }
+html[data-skin="sighted"] .command-section { grid-column: 2; grid-row: 3; }
+
+/* ── the field console: compass, walk, actions ──────────────────────────── */
+html[data-skin="sighted"] .action-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+    border-radius: 14px;
+    border: 1px solid rgba(217, 180, 95, .2);
+    background: linear-gradient(180deg, rgba(19, 20, 25, .94) 0%, rgba(9, 10, 13, .97) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 200, .06), 0 16px 40px rgba(0, 0, 0, .4);
+    padding: 14px;
+}
+html[data-skin="sighted"] .dpad {
+    border-radius: 50%;
+    border: 1px solid rgba(217, 180, 95, .35);
+    background:
+        radial-gradient(circle at 50% 50%, rgba(217, 180, 95, .16) 0%, transparent 62%),
+        radial-gradient(circle at 50% 50%, #12141a 0%, #08090d 100%);
+    box-shadow: inset 0 0 34px rgba(0, 0, 0, .8), 0 10px 26px rgba(0, 0, 0, .4);
+    padding: 12px;
+}
+html[data-skin="sighted"] .dpad-center {
+    color: var(--gold);
+    font-size: 1rem;
+    text-shadow: 0 0 14px rgba(217, 180, 95, .85);
+}
+html[data-skin="sighted"] .dir-btn { border-radius: 8px; font-size: .78rem; }
+html[data-skin="sighted"] .action-btns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 8px;
+}
+html[data-skin="sighted"] .action-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: .84rem;
+}
+html[data-skin="sighted"] .action-bar .dpad { grid-column: 1 / -1; justify-self: center; }
+html[data-skin="sighted"] .action-bar > .action-btn { text-align: center; min-height: 42px; }
+html[data-skin="sighted"] .action-bar details { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+html[data-skin="sighted"] .action-bar details > summary { grid-column: 1 / -1; }
+html[data-skin="sighted"] .action-bar details .action-btn { text-align: center; min-height: 38px; margin: 0; }
+html[data-skin="sighted"] details {
+    border: 1px solid rgba(217, 180, 95, .18);
+    border-radius: 10px;
+    padding: 4px 10px;
+    background: rgba(8, 9, 12, .55);
+}
+html[data-skin="sighted"] summary {
+    font-family: var(--ui-font);
+    font-size: .84rem;
+    letter-spacing: .04em;
+    color: #e3cf9c;
+    cursor: pointer;
+    padding: 6px 0;
+}
+html[data-skin="sighted"] summary:hover { color: #ffe9b5; }
+html[data-skin="sighted"] details[open] > summary { border-bottom: 1px solid rgba(217, 180, 95, .18); margin-bottom: 8px; }
+html[data-skin="sighted"] details .action-btn { margin: 4px 4px 4px 0; }
+
+/* ── panels: sheets of a book, each from its own side ───────────────────── */
+html[data-skin="sighted"] .panel {
+    border-radius: 16px;
+    border: 1px solid rgba(217, 180, 95, .55);
+    background:
+        radial-gradient(120% 90% at 50% -10%, rgba(217, 180, 95, .10), transparent 62%),
+        linear-gradient(180deg, rgba(28, 26, 21, .985) 0%, rgba(14, 13, 11, .995) 100%);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 240, 200, .14);
+    max-width: 620px;
+    max-height: 86vh;
+    padding: 26px 26px 20px;
+    animation: skinPanelIn .3s cubic-bezier(.2, .9, .2, 1);
+}
+html[data-skin="sighted"] .panel::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(217, 180, 95, .16);
+    border-radius: 11px;
+    pointer-events: none;
+}
+html[data-skin="sighted"] .panel h3 {
+    font-variant: small-caps;
+    letter-spacing: .1em;
+    font-size: 1.18rem;
+    color: #f8e9bd;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(217, 180, 95, .28);
+    text-align: left;
+}
+html[data-skin="sighted"] .panel h4 {
+    font-variant: small-caps;
+    letter-spacing: .08em;
+    color: #e4cd94;
+    margin: 16px 0 8px;
+}
+html[data-skin="sighted"] #notifications-panel,
+html[data-skin="sighted"] #voice-command-panel {
+    top: 96px;
+    right: 20px;
+    left: auto;
+    transform: none;
+    width: min(430px, 92vw);
+    max-height: 74vh;
+    animation: skinSheetRight .3s cubic-bezier(.2, .9, .2, 1);
+}
+html[data-skin="sighted"] #hub-panel {
+    top: 108px;
+    left: 20px;
+    right: auto;
+    transform: none;
+    width: min(440px, 92vw);
+    max-height: 74vh;
+    animation: skinSheetLeft .3s cubic-bezier(.2, .9, .2, 1);
+}
+html[data-skin="sighted"] #voice-command-panel { top: 72px; }
+html[data-skin="sighted"] .panel .close-btn {
+    font-family: var(--ui-font);
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    padding: 8px 22px;
+}
+
+/* ── the bag: things on a table ─────────────────────────────────────────── */
+html[data-skin="sighted"] .inv-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(217, 180, 95, .2);
+    background: linear-gradient(180deg, rgba(34, 31, 24, .9) 0%, rgba(16, 15, 13, .95) 100%);
+    font-family: var(--ui-font);
+}
+html[data-skin="sighted"] .inv-item > span:first-child {
+    font-family: var(--prose-font);
+    font-size: 1.02rem;
+    color: #f3e8cd;
+}
+html[data-skin="sighted"] .inv-item small {
+    color: #9c9384;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    font-size: .64rem;
+}
+html[data-skin="sighted"] .inv-item button {
+    font-family: var(--ui-font);
+    font-size: .72rem;
+    letter-spacing: .06em;
+    padding: 5px 9px;
+    margin-left: 4px;
+    border-radius: 7px;
+    color: #f0e6cf;
+    border: 1px solid rgba(217, 180, 95, .34);
+    background: rgba(20, 19, 16, .9);
+    cursor: pointer;
+}
+html[data-skin="sighted"] .inv-item button:hover { border-color: var(--gold); background: rgba(52, 44, 30, .95); }
+
+/* ── quests: parchment ──────────────────────────────────────────────────── */
+html[data-skin="sighted"] .quest-item {
+    position: relative;
+    margin: 12px 0;
+    padding: 16px 18px 14px 20px;
+    border-radius: 6px 12px 12px 6px;
+    color: #2b2114;
+    background:
+        radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, .5), transparent 55%),
+        linear-gradient(180deg, #f0e4c8 0%, #e0cfa8 100%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .45), inset 0 0 40px rgba(140, 108, 60, .18);
+}
+html[data-skin="sighted"] .quest-item::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    border-radius: 6px 0 0 6px;
+    background: linear-gradient(180deg, #b8342c, #7d1f1a);
+}
+html[data-skin="sighted"] .quest-item .quest-name,
+html[data-skin="sighted"] .quest-item h4 {
+    color: #4a3413;
+    font-variant: small-caps;
+    letter-spacing: .06em;
+    font-size: 1.05rem;
+}
+html[data-skin="sighted"] .quest-item .quest-desc { color: #4b3d29; }
+html[data-skin="sighted"] .quest-item .quest-progress { color: #5c4a2f; }
+html[data-skin="sighted"] .quest-item li::marker { color: #a9762b; }
+
+/* ── the spell book ─────────────────────────────────────────────────────── */
+html[data-skin="sighted"] #spellbook-panel { max-width: 660px; }
+html[data-skin="sighted"] .spellbook-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+    gap: 10px;
+    margin: 14px 0 4px;
+}
+html[data-skin="sighted"] .spell-card {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #f0e6cf;
+    border: 1px solid rgba(217, 180, 95, .26);
+    background: linear-gradient(180deg, rgba(32, 29, 38, .95) 0%, rgba(13, 12, 17, .98) 100%);
+    box-shadow: inset 3px 0 0 rgba(143, 124, 214, .9), 0 6px 18px rgba(0, 0, 0, .35);
+    transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+}
+html[data-skin="sighted"] .spell-card:hover,
+html[data-skin="sighted"] .spell-card:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(240, 208, 130, .7);
+    box-shadow: inset 3px 0 0 rgba(143, 124, 214, 1), 0 12px 26px rgba(0, 0, 0, .5), 0 0 22px rgba(143, 124, 214, .28);
+}
+html[data-skin="sighted"] .spell-sigil {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    font-size: .95rem;
+    background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .28), rgba(0, 0, 0, .55));
+    border: 1px solid rgba(255, 255, 255, .18);
+}
+html[data-skin="sighted"] .spell-text strong {
+    display: block;
+    font-family: var(--prose-font);
+    font-size: 1rem;
+    color: #f6ecd6;
+}
+html[data-skin="sighted"] .spell-text small {
+    display: block;
+    margin-top: 2px;
+    color: #a99e8a;
+    font-family: var(--ui-font);
+    font-size: .7rem;
+    letter-spacing: .03em;
+}
+html[data-skin="sighted"] .spell-cast {
+    font-family: var(--ui-font);
+    font-size: .64rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #241c0d;
+    background: linear-gradient(180deg, #eed48c, #c39a3f);
+    padding: 4px 8px;
+    border-radius: 999px;
+}
+html[data-skin="sighted"] .spell-card.short { opacity: .6; }
+html[data-skin="sighted"] .spell-card.short .spell-cast { color: #cfc4e6; background: #35303f; }
+html[data-skin="sighted"] .spell-card.fire { box-shadow: inset 3px 0 0 #d65832, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.ice { box-shadow: inset 3px 0 0 #6fb6d8, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.storm { box-shadow: inset 3px 0 0 #e8d06a, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.holy { box-shadow: inset 3px 0 0 #f2e3a8, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.nature { box-shadow: inset 3px 0 0 #7fc08b, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.heal { box-shadow: inset 3px 0 0 #79c9a8, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.steel { box-shadow: inset 3px 0 0 #b9bec9, 0 6px 18px rgba(0, 0, 0, .35); }
+html[data-skin="sighted"] .spell-card.arcane { box-shadow: inset 3px 0 0 #8f7cd6, 0 6px 18px rgba(0, 0, 0, .35); }
+
+/* ── the maker of a hero: cards, not a questionnaire ────────────────────── */
+html[data-skin="sighted"] .race-grid,
+html[data-skin="sighted"] .class-grid { gap: 8px; }
+html[data-skin="sighted"] .race-btn,
+html[data-skin="sighted"] .class-btn {
+    min-height: 86px;
+    border-radius: 12px;
+    font-size: 1.3rem;
+    line-height: 1.15;
+    color: #f4e9d0;
+}
+html[data-skin="sighted"] .race-btn small,
+html[data-skin="sighted"] .class-btn small {
+    font-size: .68rem;
+    letter-spacing: .04em;
+    color: #c9bda4;
+}
+html[data-skin="sighted"] .race-btn.selected,
+html[data-skin="sighted"] .class-btn.selected {
+    border-color: #f0d488;
+    box-shadow: inset 0 0 0 1px rgba(240, 212, 136, .55), 0 0 24px rgba(217, 180, 95, .35);
+    background: linear-gradient(180deg, rgba(96, 78, 44, .98), rgba(44, 36, 22, .98));
+}
+html[data-skin="sighted"] .class-summary {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(217, 180, 95, .22);
+    background: rgba(10, 11, 14, .7);
+    font-family: var(--ui-font);
+    font-size: .84rem;
+    color: #e2d6bd;
+}
+
+/* ── what the world hands you: banners ──────────────────────────────────── */
+html[data-skin="sighted"] .skin-toasts {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+html[data-skin="sighted"] .skin-toast {
+    max-width: min(340px, 84vw);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(217, 180, 95, .6);
+    background: linear-gradient(180deg, rgba(54, 44, 26, .98), rgba(22, 19, 12, .98));
+    color: #f8ecc8;
+    font-size: .9rem;
+    line-height: 1.4;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 200, .2);
+    animation: skinToastIn .34s cubic-bezier(.2, .9, .2, 1);
+}
+html[data-skin="sighted"] .skin-toast.gone { opacity: 0; transform: translateY(-8px); transition: opacity .7s ease, transform .7s ease; }
+
+/* ── the shared rows of lists (notifications, trade offers, social) ─────── */
+html[data-skin="sighted"] .shop-row,
+html[data-skin="sighted"] .person,
+html[data-skin="sighted"] .thing {
+    border-radius: 10px;
+}
+html[data-skin="sighted"] #notifications-content h4 { border-bottom: 1px solid rgba(217, 180, 95, .2); padding-bottom: 6px; }
+
+/* ── movement: gentle, and only where a player wants it ─────────────────── */
+@keyframes skinScreenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes skinPanelIn { from { opacity: 0; transform: translate(-50%, -46%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes skinSheetRight { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes skinSheetLeft { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+@keyframes skinLineIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes skinToastIn { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes skinLowPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.55); } }
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-skin="sighted"] *,
+    html[data-skin="sighted"] *::before,
+    html[data-skin="sighted"] *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}
+
+@media (max-width: 980px) {
+    html[data-skin="sighted"] #game-screen { display: flex; flex-direction: column; gap: 12px; }
+    html[data-skin="sighted"] #game-area { order: 2; }
+    html[data-skin="sighted"] .action-bar { order: 3; }
+    html[data-skin="sighted"] .command-section { order: 4; }
+}
+
+@media (max-width: 760px) {
+    html[data-skin="sighted"] #game-container { padding: 10px 10px 26px; }
+    html[data-skin="sighted"] .ascii-art { height: 132px; }
+    html[data-skin="sighted"] .skin-bars { width: 132px; }
+    html[data-skin="sighted"] .panel { padding: 20px 16px 16px; max-height: 88vh; }
+    html[data-skin="sighted"] #notifications-panel,
+    html[data-skin="sighted"] #voice-command-panel,
+    html[data-skin="sighted"] #hub-panel {
+        left: 50%;
+        right: auto;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 94vw;
+        animation: skinPanelIn .3s cubic-bezier(.2, .9, .2, 1);
+    }
+    html[data-skin="sighted"] .action-btns { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+}
+
+/* panel widths: a bag is narrow, a quest log and a map want room */
+html[data-skin="sighted"] #inventory-panel,
+html[data-skin="sighted"] #shop-panel,
+html[data-skin="sighted"] #stats-panel { width: min(520px, 92vw); }
+html[data-skin="sighted"] #quests-panel,
+html[data-skin="sighted"] #map-panel,
+html[data-skin="sighted"] #settings-panel { width: min(720px, 94vw); }
+html[data-skin="sighted"] #settings-panel input,
+html[data-skin="sighted"] #settings-panel select,
+html[data-skin="sighted"] #settings-panel textarea {
+    font-family: var(--ui-font);
+    background: #08090d;
+    color: var(--parchment);
+    border: 1px solid rgba(217, 180, 95, .3);
+    border-radius: 8px;
+}
