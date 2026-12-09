@@ -573,9 +573,11 @@
                     <div id="hub-trade">
                         <button id="btn-hub-send-trade" class="menu-btn">Send Trade Request</button>
                         <button id="btn-hub-send-gift" class="menu-btn">Send Gift</button>
+                        <button id="btn-hub-share" class="menu-btn">Tell a Friend</button>
                     </div>
                     <h4>🤝 Social</h4>
                     <div id="hub-social">
+                        <button id="btn-hub-add-friend" class="menu-btn">Ask for Friendship</button>
                         <button id="btn-hub-friends" class="menu-btn">Friend Requests</button>
                         <button id="btn-hub-chat-rooms" class="menu-btn">Chat Rooms</button>
                         <button id="btn-hub-players-online" class="menu-btn">Players Online</button>
@@ -608,44 +610,153 @@
                 <button class="menu-btn close-btn">Close</button>
             </div>
 
-            <!-- Trade Dialog -->
-            <div id="trade-dialog" class="panel hidden" role="dialog" aria-modal="true" aria-label="Send trade request">
-                <h3>💰 Send Trade Request</h3>
-                <div class="social-compose">
-                    <label for="trade-target">Trade with (hero name)</label>
-                    <input id="trade-target" type="text" maxlength="40" placeholder="Hero name" aria-label="Trade recipient">
-                </div>
-                <div class="social-compose">
-                    <label for="trade-offer-gold">Your gold offer</label>
-                    <input id="trade-offer-gold" type="number" min="0" value="0" aria-label="Gold to offer">
-                </div>
-                <div class="social-compose">
-                    <label for="trade-offer-item">Item you want</label>
-                    <input id="trade-offer-item" type="text" maxlength="40" placeholder="Item name (optional)" aria-label="Item to request">
-                </div>
-                <div id="trade-status" class="settings-note" aria-live="polite"></div>
-                <button id="btn-trade-send" class="menu-btn primary">Send Trade Request</button>
-                <button class="menu-btn close-btn">Cancel</button>
+            <!-- Trade Dialog: the cloth. Find the hero, lay out what you give,
+                 name what you ask, seal it. Nothing is typed blind. -->
+            <div id="trade-dialog" class="panel hidden" role="dialog" aria-modal="true" aria-label="Send a trade request">
+                <h3>💰 A Trade</h3>
+                <ol class="book-steps" aria-label="Four steps">
+                    <li data-trade-step="1">Hero</li>
+                    <li data-trade-step="2">You give</li>
+                    <li data-trade-step="3">You ask</li>
+                    <li data-trade-step="4">Seal it</li>
+                </ol>
+                <div id="trade-line" class="settings-note" role="status" aria-live="polite"></div>
+
+                <section id="trade-offers-wrap" aria-label="Offers waiting for you">
+                    <h4>Waiting at your door</h4>
+                    <div id="trade-offers" class="offer-list" aria-live="polite"></div>
+                    <button id="trade-refresh" class="menu-btn small" type="button">Look again</button>
+                </section>
+
+                <section id="trade-step-hero" aria-label="Step one, the hero">
+                    <label for="trade-search">Whose door do you knock on?</label>
+                    <div class="search-row">
+                        <input id="trade-search" type="search" maxlength="40" placeholder="Hero name" aria-label="Search heroes by name" autocomplete="off">
+                        <button id="trade-voice" class="menu-btn voice-btn" type="button" aria-label="Say a hero name">🎙 Speak</button>
+                    </div>
+                    <div class="filter-row" role="group" aria-label="Where to look">
+                        <button id="trade-filter-friends" class="menu-btn chip" type="button" aria-pressed="false">Friends</button>
+                        <button id="trade-filter-all" class="menu-btn chip primary" type="button" aria-pressed="true">Everyone</button>
+                    </div>
+                    <div id="trade-people" class="people-list" role="listbox" aria-label="Heroes found"></div>
+                </section>
+
+                <section id="trade-step-offer" class="hidden" aria-label="Step two, what you give">
+                    <p id="trade-chosen" class="settings-note"></p>
+                    <label for="trade-offer-search">What do you lay on the cloth?</label>
+                    <div class="search-row">
+                        <input id="trade-offer-search" type="search" maxlength="40" placeholder="Search your bag" aria-label="Search your bag for something to give" autocomplete="off">
+                        <button id="trade-offer-voice" class="menu-btn voice-btn" type="button" aria-label="Say the name of a thing you carry">🎙 Speak</button>
+                    </div>
+                    <div id="trade-offer-results" class="thing-list" role="listbox" aria-label="Things in your bag"></div>
+                    <div id="trade-offer-picked" class="picked" aria-live="polite"></div>
+                    <div class="social-compose">
+                        <label for="trade-gold">Gold to add</label>
+                        <input id="trade-gold" type="number" min="0" step="1" value="0" aria-label="Gold to offer">
+                    </div>
+                    <p id="trade-give-line" class="settings-note"></p>
+                    <button id="trade-next-offer" class="menu-btn primary" type="button">Next: what you ask for</button>
+                </section>
+
+                <section id="trade-step-ask" class="hidden" aria-label="Step three, what you ask for">
+                    <label for="trade-ask-search">What do you ask in return?</label>
+                    <div class="search-row">
+                        <input id="trade-ask-search" type="search" maxlength="40" placeholder="A thing the world can name" aria-label="Search the world for the thing you want" autocomplete="off">
+                        <button id="trade-ask-voice" class="menu-btn voice-btn" type="button" aria-label="Say the name of the thing you want">🎙 Speak</button>
+                    </div>
+                    <div id="trade-ask-results" class="thing-list" role="listbox" aria-label="Things you could ask for"></div>
+                    <div id="trade-ask-picked" class="picked" aria-live="polite"></div>
+                    <p id="trade-ask-line" class="settings-note"></p>
+                    <button id="trade-next-ask" class="menu-btn primary" type="button">Next: seal it</button>
+                </section>
+
+                <section id="trade-step-seal" class="hidden" aria-label="Step four, seal the offer">
+                    <div id="trade-summary" class="trade-summary" aria-live="polite"></div>
+                    <button id="btn-trade-send" class="menu-btn primary" type="button">Send Trade Request</button>
+                </section>
+
+                <button id="trade-back" class="menu-btn" type="button">Back</button>
+                <button class="menu-btn close-btn" type="button">Cancel</button>
             </div>
 
             <!-- Gift Dialog -->
-            <div id="gift-dialog" class="panel hidden" role="dialog" aria-modal="true" aria-label="Send gift">
-                <h3>🎁 Send Gift</h3>
-                <div class="social-compose">
-                    <label for="gift-target">Send to (hero name)</label>
-                    <input id="gift-target" type="text" maxlength="40" placeholder="Hero name" aria-label="Gift recipient">
+            <div id="gift-dialog" class="panel hidden" role="dialog" aria-modal="true" aria-label="Send a gift">
+                <h3>🎁 A Gift</h3>
+                <ol class="book-steps" aria-label="Three steps">
+                    <li data-gift-step="1">Hero</li>
+                    <li data-gift-step="2">The present</li>
+                    <li data-gift-step="3">Wrap it</li>
+                </ol>
+                <div id="gift-line" class="settings-note" role="status" aria-live="polite"></div>
+
+                <section id="gift-step-hero" aria-label="Step one, the hero">
+                    <label for="gift-search">Who is it for?</label>
+                    <div class="search-row">
+                        <input id="gift-search" type="search" maxlength="40" placeholder="Hero name" aria-label="Search heroes by name" autocomplete="off">
+                        <button id="gift-voice" class="menu-btn voice-btn" type="button" aria-label="Say a hero name">🎙 Speak</button>
+                    </div>
+                    <div class="filter-row" role="group" aria-label="Where to look">
+                        <button id="gift-filter-friends" class="menu-btn chip" type="button" aria-pressed="false">Friends</button>
+                        <button id="gift-filter-all" class="menu-btn chip primary" type="button" aria-pressed="true">Everyone</button>
+                    </div>
+                    <div id="gift-people" class="people-list" role="listbox" aria-label="Heroes found"></div>
+                </section>
+
+                <section id="gift-step-item" class="hidden" aria-label="Step two, the present">
+                    <p id="gift-chosen" class="settings-note"></p>
+                    <label for="gift-item-search">What do you give them?</label>
+                    <div class="search-row">
+                        <input id="gift-item-search" type="search" maxlength="40" placeholder="Search your bag" aria-label="Search your bag for the present" autocomplete="off">
+                        <button id="gift-item-voice" class="menu-btn voice-btn" type="button" aria-label="Say the name of the present">🎙 Speak</button>
+                    </div>
+                    <div id="gift-sweets" class="sweet-row"></div>
+                    <div id="gift-item-results" class="thing-list" role="listbox" aria-label="Things in your bag"></div>
+                </section>
+
+                <section id="gift-step-seal" class="hidden" aria-label="Step three, wrap it">
+                    <div id="gift-summary" class="trade-summary" aria-live="polite"></div>
+                    <button id="btn-gift-send" class="menu-btn primary" type="button">Give it</button>
+                </section>
+
+                <button id="gift-back" class="menu-btn" type="button">Back</button>
+                <button class="menu-btn close-btn" type="button">Cancel</button>
+            </div>
+
+            <!-- Friend request: a name in the book, never an account mark -->
+            <div id="friend-dialog" class="panel hidden" role="dialog" aria-modal="true" aria-label="Send a friend request">
+                <h3>🤝 Ask for Friendship</h3>
+                <label for="friend-search">Whose name do you write?</label>
+                <div class="search-row">
+                    <input id="friend-search" type="search" maxlength="40" placeholder="Hero name" aria-label="Search heroes by name" autocomplete="off">
+                    <button id="friend-voice" class="menu-btn voice-btn" type="button" aria-label="Say a hero name">🎙 Speak</button>
                 </div>
-                <div class="social-compose">
-                    <label for="gift-gold">Gold amount</label>
-                    <input id="gift-gold" type="number" min="0" value="0" aria-label="Gold to gift">
+                <div class="filter-row" role="group" aria-label="Where to look">
+                    <button id="friend-filter-friends" class="menu-btn chip" type="button" aria-pressed="false">Friends</button>
+                    <button id="friend-filter-all" class="menu-btn chip" type="button" aria-pressed="true">Everyone</button>
                 </div>
-                <div class="social-compose">
-                    <label for="gift-item">Item from inventory</label>
-                    <input id="gift-item" type="text" maxlength="40" placeholder="Item name (optional)" aria-label="Item to gift">
+                <div id="friend-people" class="people-list" role="listbox" aria-label="Heroes found"></div>
+                <p id="friend-chosen" class="settings-note">No hero chosen yet.</p>
+                <div id="friend-status" class="settings-note" aria-live="polite"></div>
+                <button id="btn-friend-send" class="menu-btn primary" type="button" disabled>Send Friend Request</button>
+                <button class="menu-btn close-btn" type="button">Cancel</button>
+            </div>
+
+            <!-- Tell another player where the game is -->
+            <div id="share-panel" class="panel hidden" role="dialog" aria-modal="true" aria-label="Tell a friend">
+                <h3>📜 Tell a Friend</h3>
+                <p class="settings-note">Copy a line and send it to whoever you want beside you in the world.</p>
+                <div class="share-row">
+                    <label for="share-link-play">The game in a browser</label>
+                    <input id="share-link-play" type="text" readonly aria-label="Link to the game in a browser">
+                    <button id="share-copy-play" class="menu-btn primary" type="button">Copy</button>
                 </div>
-                <div id="gift-status" class="settings-note" aria-live="polite"></div>
-                <button id="btn-gift-send" class="menu-btn primary">Send Gift</button>
-                <button class="menu-btn close-btn">Cancel</button>
+                <div class="share-row">
+                    <label for="share-link-app">The Android app</label>
+                    <input id="share-link-app" type="text" readonly aria-label="Link to the Android app">
+                    <button id="share-copy-app" class="menu-btn primary" type="button">Copy</button>
+                </div>
+                <div id="share-status" class="settings-note" aria-live="polite"></div>
+                <button class="menu-btn close-btn" type="button">Close</button>
             </div>
 
             <div id="guild-panel" class="panel hidden" aria-label="Guild and combat group">
@@ -726,7 +837,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.02.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.03.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -1104,6 +1215,7 @@
 <script defer src="forest-words-v801.js"></script>
 <script defer src="economy-v801.js"></script>
 <script defer src="christmas-streets-v802.js"></script>
+<script defer src="bell-book-v803.js"></script>
 <script defer src="say-again-v796.js"></script>
 <script defer src="danger-sense-v796.js"></script>
 </body>

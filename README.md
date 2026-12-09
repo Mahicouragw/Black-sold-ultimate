@@ -102,6 +102,56 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## The Bell Book: finding a person, then choosing a thing (8.03.0)
+
+`bell-book-v803.js`. Sending a trade, a gift or a friend request used to begin
+with a blank box wanting an exact hero name, and the rest of the flow was three
+more blank boxes. The owner's report was that nobody could find anybody, and that
+the hundreds of things in a bag had to be typed exactly. All three flows now open
+the same book.
+
+**Finding a hero.** A search box with a 🎙 **Speak** button beside it (the same
+WordRecognition path the game already uses, and silent while it listens), and two
+rooms: **Friends** (accepted requests only) and **Everyone**. Suggestions appear
+as cards — the name, the level, whether they are walking the world just now, and
+where they stand. **No account mark of any kind is ever shown or requested**; IDs,
+player codes and emails are never selected from the server.
+
+**Forgiving search.** `score()` ranks exact, prefix, word-start, substring and
+token matches, then falls back to edit distance on the opening of each word, so
+`ravn` → *Raven*, `longswrod` → *Longsword*, `perch` → *Frost Perch*, `gems` →
+*Ruby Gem*. When a name search returns fewer than three rows the game asks again
+with a shorter prefix and ranks what comes back, so a typo costs nothing.
+
+**A trade, in four steps** (`Trade`, on the server's own `create_trade_offer`):
+
+1. **Hero** — search, or pick from the suggestions.
+2. **You give** — the bag, searched by name or voice; tap to add, tap × to take
+   back, and a gold field clamped to the purse.
+3. **You ask** — search across everything `WorldData.items` can name.
+4. **Seal it** — a summary of both sides, then send. The offer holds ten minutes.
+
+Offers waiting at the player's own door are listed at the top of the same panel
+with **Accept**, **Decline** and **Withdraw** beside each, so a trade can be
+settled without knowing a command. Acceptance is server-authoritative and pulls
+the hero back down afterwards.
+
+**A gift** (`Gift`) is the same search, then any item in the bag — with the sweet
+things (*chocolate, candy cane, gingerbread, cider*) offered as one-press chips —
+wrapped and sent through the same sealed-offer road the gift counter uses.
+
+**Friendship** (`Friend`) is the search and nothing else: choose a hero, press
+**Send Friend Request**.
+
+**Tell a Friend** (`Share`) shows the two addresses, each with a Copy button:
+`https://mahicouragw.github.io/Black-sold-ultimate/` and the APK release link.
+
+The command path kept up: `trade want <thing>` names what you ask for in the
+command-driven draft, `gift to <hero>`, `friend <hero>`, `share`, and
+`bell <name>` (which reads out the matches) all lead to the same places.
+
+Tests: `tests/bell-book-v803.test.mjs` (22).
+
 ## Twenty-five streets, twenty-five doors (8.02.0)
 
 `christmas-streets-v802.js`. The district was laid out with one paragraph and a

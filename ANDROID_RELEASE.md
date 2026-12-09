@@ -268,6 +268,22 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.03.0 — the Bell Book: find the person first, then choose the thing.**
+`bell-book-v803.js` rebuilds the three social flows the owner could not use.
+Trade, gift and friendship all open one search — typed or spoken (🎙 button, using
+the same recognition path, silent while it listens), among accepted friends or
+everyone — with suggestions showing a hero's name, level, presence and place and
+never any account mark. Search forgives spelling: `ravn` finds Raven, `longswrod`
+finds Longsword. A trade walks hero → you give (bag search, gold clamped to the
+purse) → you ask (the whole item catalogue) → seal, and offers waiting at the
+player's door carry Accept / Decline / Withdraw in the panel itself. Gifts pick
+any bag item with the sweet counter one press away; friend requests are a search
+and a button; Tell a Friend copies the site and APK links. Server RPCs do every
+settlement (`create_trade_offer`, `list_trade_offers`, `accept_trade_offer`,
+`respond_trade_offer`); offline, the road is simply closed. Commands kept up:
+`trade want`, `gift to`, `friend`, `share`, `bell`. Tests:
+`tests/bell-book-v803.test.mjs` (22).
+
 **8.02.0 — twenty-five streets, twenty-five doors, a quest fish you can catch,
 and a quiet voice panel.** `christmas-streets-v802.js` gives every one of the
 twenty-five blocks of Christmas City its own description and every one of the
