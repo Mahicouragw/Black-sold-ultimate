@@ -1,8 +1,8 @@
 {
-  "version_name": "8.05.0",
-  "version_code": 78,
+  "version_name": "8.05.1",
+  "version_code": 79,
   "title": "Update to the latest version",
-  "changelog": "Walking now works the way a person walks. The hero faces a direction — north until you turn — and the field has four controls for it: Forward walks the way you face, Back steps away, Turn left and Turn right quarter-turn you and say what lies that way. The eight-way compass is still underneath for anyone who thinks in absolute directions. The arrow keys, W A S D and F do the same from a keyboard, and the words forward, back, turn left, turn right and interact are understood when spoken or typed.\n\nThe rest is one control: Interact. It does whatever the place offers — opens the door of the house you stand at, pulls the brass lever on Candy Cane Lane, kneels at a temple, rests at an inn, opens a shop, casts a line where fish rise — and its label names what it will do before you press it. In battle it takes the first blow.\n\nThe long list of place buttons is folded into one All actions drawer, closed until you want it. Nothing was removed: every button is still in the page and still reachable by keyboard and screen reader once the drawer is open.\n\nAll of it is written in English, Telugu and Hindi, and none of it is built while the spoken interface is chosen: there the keys stay exactly the game's own.",
+  "changelog": "The new controls are written down where a player already looks for help: Help now carries Moving and acting — Forward, Back, Turn left, Turn right and Interact, with the keys that do the same and where the compass and the All actions drawer sit. In English, Telugu and Hindi, and only for the sighted interface.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

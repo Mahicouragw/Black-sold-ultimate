@@ -102,6 +102,15 @@ sender — "Close the game and it will still arrive."
 Tests: `tests/push-sender-793.test.mjs` (31) and `tests/push-account-793.test.mjs`
 (8).
 
+## The controls, written down (8.05.1)
+
+`field-controls-v805.js` adds **Moving and acting** to the Help panel for the
+sighted interface: what Forward, Back, Turn left, Turn right and Interact do,
+the keys that do the same (↑↓←→ / W A S D, F), and where the compass and the
+*All actions* drawer sit. English, Telugu and Hindi through `Narration.add`;
+removed again the moment the spoken interface is chosen. Tests:
+`tests/field-controls-v805.test.mjs` (20).
+
 ## A hand on the world: walk, turn, interact (8.05.0)
 
 `field-controls-v805.js`. The skin made the game look like a game; the owner's

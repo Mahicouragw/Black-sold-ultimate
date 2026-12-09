@@ -45,7 +45,13 @@
         'field.facing': ['Facing {dir}', '{dir} వైపు', '{dir} की ओर'],
         'field.turn': ['You turn to face {dir}.', 'మీరు {dir} వైపు తిరుగుతారు.', 'आप {dir} की ओर मुड़ते हैं।'],
         'field.turnLeads': ['{Dir} leads to {place}.', '{Dir} {place} కు దారి తీస్తుంది.', '{Dir} {place} की ओर जाता है।'],
-        'field.turnNothing': ['Nothing lies {dir} of here.', 'ఇక్కడి నుండి {dir} వైపు ఏమీ లేదు.', 'यहाँ से {dir} की ओर कुछ नहीं है।']
+        'field.turnNothing': ['Nothing lies {dir} of here.', 'ఇక్కడి నుండి {dir} వైపు ఏమీ లేదు.', 'यहाँ से {dir} की ओर कुछ नहीं है।'],
+        'field.helpTitle': ['🎮 Moving and acting', '🎮 నడక మరియు చర్య', '🎮 चलना और क्रिया'],
+        'field.helpBody': [
+            'Forward (↑ or W) steps the way you face; Back (↓ or S) steps away; Turn left (← or A) and Turn right (→ or D) quarter-turn you and say what lies that way. Interact (F) does what the place offers — a door, a lever, a prayer, a shop. The compass beside them walks absolute directions, and All actions holds every other button.',
+            'ముందుకు (↑ లేదా W) మీరు చూస్తున్న వైపు నడుస్తుంది; వెనుకకు (↓ లేదా S) వెనక్కి నడుస్తుంది; ఎడమవైపు తిరగండి (← లేదా A) మరియు కుడివైపు తిరగండి (→ లేదా D) మీరు నాలుగింటా ఒక వంతు తిరిగి, ఆ వైపు ఏమి ఉందో చెబుతాయి. ఇక్కడి చర్య (F) ఈ చోటు ఇచ్చే పని చేస్తుంది — తలుపు, లివర్, ప్రార్థన, దుకాణం. పక్కనున్న దిక్కుల చక్రం స్థిర దిక్కులకు, "అన్ని చర్యలు" మిగిలిన ప్రతి బటన్‌ను ఉంచుతుంది.',
+            'आगे (↑ या W) आपके मुख की ओर चलता है; पीछे (↓ या S) पीछे हटता है; बाएँ मुड़ें (← या A) और दाएँ मुड़ें (→ या D) आपको एक चौथाई घुमाते हैं और बताते हैं उस ओर क्या है। यहाँ की क्रिया (F) वह करती है जो यह स्थान देता है — दरवाज़ा, लीवर, प्रार्थना, दुकान। पास का दिशा-चक्र स्थिर दिशाओं के लिए है, और "सभी क्रियाएँ" बाकी हर बटन रखती है।'
+        ]
     };
     try { w.Narration?.add?.(ROWS); } catch { /* the narrator is optional in a bare page */ }
 
@@ -259,6 +265,25 @@
             return box;
         },
 
+        /** The controls, written down where a player already looks for help. */
+        help() {
+            const panel = el('help-panel');
+            if (!panel || el('skin-controls-help')) return false;
+            const box = doc.createElement('details');
+            box.id = 'skin-controls-help';
+            box.className = 'skin-controls-help';
+            const summary = doc.createElement('summary');
+            summary.textContent = t('field.helpTitle');
+            const words = doc.createElement('p');
+            words.className = 'settings-note';
+            words.textContent = t('field.helpBody');
+            box.append(summary, words);
+            const close = panel.querySelector('.close-btn');
+            if (close) panel.insertBefore(box, close);
+            else panel.appendChild(box);
+            return true;
+        },
+
         /* ── keyboard ────────────────────────────────────────────────────── */
         keys() {
             if (this._keysBound) return false;
@@ -323,6 +348,7 @@
             this._started = true;
             this.build();
             this.drawer();
+            this.help();
             this.keys();
             this.words();
             this.labels();
@@ -335,6 +361,7 @@
             const pad = el('skin-controls');
             const box = el('skin-actions');
             el('skin-actions')?.remove();
+            el('skin-controls-help')?.remove();
             pad?.remove();
             if (bar && this._originals) {
                 const extras = [...bar.children].filter(child => child.id !== 'skin-controls' && child.id !== 'skin-actions');

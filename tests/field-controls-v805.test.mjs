@@ -287,3 +287,23 @@ test('nothing in the pad speaks on its own', () => {
     assert.equal(d.getElementById('skin-facing').getAttribute('aria-hidden'), 'true');
     assert.equal(pad.querySelector('.skin-cross').getAttribute('role'), 'group');
 });
+
+// ── 9. Written down ────────────────────────────────────────────────────
+test('the controls are written down in the game’s own help, in all three languages', () => {
+    const { d, rows } = world();
+    const box = d.getElementById('skin-controls-help');
+    assert.ok(box, 'help carries the controls');
+    assert.ok(d.getElementById('help-panel').contains(box), 'inside the help panel');
+    assert.equal(box.tagName, 'DETAILS');
+    assert.match(box.querySelector('summary').textContent, /Moving and acting/);
+    assert.match(box.querySelector('p').textContent, /Forward .*Interact/);
+    assert.equal(rows['field.helpBody'].length, 3);
+    assert.match(rows['field.helpBody'][1], /[\u0C00-\u0C7F]/);
+    assert.match(rows['field.helpBody'][2], /[\u0900-\u097F]/);
+    assert.equal(box.querySelector('[aria-live]'), null, 'it is read when a player opens help, not shouted');
+});
+
+test('a blind player’s help never grows a page about controls they do not have', () => {
+    const blind = world({ mode: 'blind' });
+    assert.equal(blind.d.getElementById('skin-controls-help'), null);
+});

@@ -1637,6 +1637,29 @@ html[data-skin="sighted"] .skin-actions[open] > summary {
 html[data-skin="sighted"] .skin-actions > .action-btn { text-align: center; min-height: 40px; margin: 0; }
 html[data-skin="sighted"] .skin-actions > details { grid-column: 1 / -1; }
 
+/* The controls, written down inside Help. */
+html[data-skin="sighted"] #help-panel { width: min(760px, 94vw); }
+html[data-skin="sighted"] .skin-controls-help {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(217, 180, 95, .26);
+    background: rgba(8, 9, 12, .55);
+}
+html[data-skin="sighted"] .skin-controls-help > summary {
+    font-family: var(--ui-font);
+    font-size: .84rem;
+    letter-spacing: .05em;
+    color: #e9d7a4;
+    cursor: pointer;
+    padding: 4px 0;
+}
+html[data-skin="sighted"] .skin-controls-help[open] > summary {
+    border-bottom: 1px solid rgba(217, 180, 95, .2);
+    margin-bottom: 8px;
+}
+html[data-skin="sighted"] .skin-controls-help p { margin: 6px 0 2px; color: #e2d6bd; line-height: 1.6; }
+
 /* What this place offers a hand, named. */
 html[data-skin="sighted"] #context-actions {
     display: flex;
