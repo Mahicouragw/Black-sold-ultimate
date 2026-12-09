@@ -268,6 +268,13 @@ only after the answer is already on its way. An address Google calls dead is
 deleted. Settings → Test now proves it end to end. Tests:
 `tests/push-sender-793.test.mjs`, `tests/push-account-793.test.mjs`.
 
+**8.05.1 — the controls, written down.** Help carries a *Moving and acting*
+page for the sighted interface: Forward / Back / Turn left / Turn right /
+Interact, the keys that do the same (↑↓←→, W A S D, F), and where the compass
+and the *All actions* drawer sit — English, Telugu and Hindi, absent in the
+spoken interface. Version code 79. Tests: `tests/field-controls-v805.test.mjs`
+(20).
+
 **8.05.0 — a hand on the world: walk, turn, interact.**
 `field-controls-v805.js` answers the question the button wall raised. The hero
 now has a facing (kept with the save): Forward walks it, Back retreats, Turn
