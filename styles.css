@@ -634,6 +634,63 @@ kbd {
     margin: 15px auto 0;
 }
 
+/* 8.06.0 — the way out of the sign-in panel, at the corner where it is looked
+   for. The Cancel button stays at the foot for anyone who reads downwards. */
+.panel-close-x {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px;
+    color: var(--text);
+    background: var(--bg-light);
+    border: 1px solid var(--secondary);
+    border-radius: 8px;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.panel-close-x:hover,
+.panel-close-x:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* The notice doctor: one row per step, each marked for the eye as well as named. */
+.notices-doctor-out {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notices-doctor-out:empty {
+    display: none;
+}
+
+.notices-doctor-out .notice-step {
+    padding: 7px 9px;
+    border-left: 3px solid var(--secondary);
+    border-radius: 5px;
+    background: var(--bg-dark);
+    font-size: .92rem;
+}
+
+.notices-doctor-out .notice-step.ok {
+    border-color: var(--success);
+}
+
+.notices-doctor-out .notice-step.warn {
+    border-color: var(--accent);
+}
+
+.notices-doctor-out .notice-step.bad {
+    border-color: var(--danger);
+}
+
 /* Combat Panel */
 #combat-panel {
     border-color: var(--danger);

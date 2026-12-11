@@ -1836,3 +1836,24 @@ always, Multiple Strike for both spellbook names, group fights recognised).
 Say `guide` for the six-chapter spoken guide (directions, inventory, chests and
 doors, board games, combat, menus) and `check controls` for a truthful self check.
 Details: [`reports/gesture-button-repair-v765.md`](reports/gesture-button-repair-v765.md).
+
+## v8.06.0 Notices with the game closed, and one spoken language
+
+**Notices.** Settings → **Check notices** walks the way a notice travels — the
+phone's permission, Google's address for this phone, the account keeping it, the
+sender posting it — and names the step that is missing, in English, Telugu and
+Hindi. The test button no longer promises "close the game and it will still
+arrive" unless the sender really took the notice. The three server-side steps,
+and what each missing one looks like, are in
+[`ANDROID_RELEASE.md`](ANDROID_RELEASE.md#6b-notices-when-the-game-is-closed-8060).
+
+**One language.** With Telugu or Hindi chosen, every spoken line is in that
+language: lines with an authored translation were already right; a line without
+one is translated once and remembered; the opening story and the palace
+announcements speak their words in the chosen language instead of playing the
+English recording. The labels on the way in — Continue with Google, Close,
+Cancel — are written in all three.
+
+**The way out of sign-in.** The Google panel has a close button at its corner,
+and Escape closes it. The player lands back on the title with the Google button
+in focus, never in a dead end.

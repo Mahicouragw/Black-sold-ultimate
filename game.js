@@ -797,7 +797,22 @@ const Game = {
         document.getElementById('btn-google-signin').addEventListener('click', () => {
             OnlineSystem.signInGoogle();
         });
-        document.getElementById('btn-close-google-login').addEventListener('click', () => document.getElementById('google-login-panel').classList.add('hidden'));
+        const closeGoogleLogin = () => {
+            const panel = document.getElementById('google-login-panel');
+            if (!panel) return;
+            panel.classList.add('hidden');
+            // The close button puts the player back on the title, not in a dead end.
+            document.getElementById('btn-google-signin')?.focus?.({ preventScroll: true });
+        };
+        document.getElementById('btn-close-google-login').addEventListener('click', closeGoogleLogin);
+        document.getElementById('btn-close-google-login-x')?.addEventListener('click', closeGoogleLogin);
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const panel = document.getElementById('google-login-panel');
+            if (!panel || panel.classList.contains('hidden')) return;
+            event.preventDefault();
+            closeGoogleLogin();
+        });
         // Google is not the only way in. The settings card already signs a player
         // in with their Player ID and PIN, so the panel offers it in one tap
         // instead of leaving a phone that will not open Google on a dead end.

@@ -108,6 +108,38 @@
      * stop request all end cleanly — the sequence never hangs.
      */
     function playLine(line) {
+        // 8.06.0 — the recordings are in English. With Telugu or Hindi chosen the
+        // same words are spoken in that language instead, by the game's one
+        // narrator, so a Telugu story is a Telugu story rather than an English
+        // voice under a Telugu screen.
+        const chosen = String(window.Narration?.lang?.() || 'en').slice(0, 2).toLowerCase();
+        if (chosen !== 'en' && window.SayLanguage?.speak) {
+            if (state.cancelled) return Promise.resolve(false);
+            state.lastCue = line.cue;
+            let settled = false;
+            const done = played => {
+                if (settled) return played;
+                settled = true;
+                if (state.finishLine === stopSpoken) state.finishLine = null;
+                state.played.push({ cue: line.cue, src: `spoken:${chosen}`, played });
+                return played;
+            };
+            const stopSpoken = () => done(false);
+            state.finishLine = stopSpoken;
+            return Promise.resolve(window.SayLanguage.speak(line.text))
+                .then(played => done(Boolean(played)), () => done(false))
+                .then(played => {
+                    // The last resort is the recording: a silent story is worse
+                    // than an English one.
+                    if (played || state.cancelled) return played;
+                    return playRecordedLine(line);
+                });
+        }
+        return playRecordedLine(line);
+    }
+
+    /** The recorded line, which is the English narration. */
+    function playRecordedLine(line) {
         return new Promise(resolve => {
             if (state.cancelled) return resolve(false);
             const src = sourceFor(line.cue);
