@@ -22,37 +22,39 @@ function withHero(window, { room = 'kaliwasch' } = {}) {
     window.Game.state.screen = 'title-screen';
     window.Game.state.location = room;
     window.__bsuResumeDone = false;
-    return id;
+}
+
+function withoutHero(window) {
+    const roster = window.Game.getRoster();
+    roster.activeHeroId = null;
+    roster.heroes = {};
+    window.localStorage.setItem(window.Game.state.rosterKey, JSON.stringify(roster));
+    window.Game.state.screen = 'title-screen';
+    window.__bsuResumeDone = false;
 }
 
 test('a hero in a room is put back in that room instead of the start screen', async t => {
     const { window, dom } = await createRuntime();
     t.after(() => dom.window.close());
     withHero(window);
-    const resumed = window.ResumeOnOpen.resume(window, { force: true });
-    assert.equal(resumed, true);
+    assert.equal(window.ResumeOnOpen.resume(window, { force: true }), true);
     assert.equal(window.Game.state.screen, 'game-screen');
 });
 
-test('a window with no hero stays on the start screen', async t => {
+test('nothing to resume stays where it is: no hero, no room, already in the game', async t => {
     const { window, dom } = await createRuntime();
     t.after(() => dom.window.close());
-    const roster = window.Game.getRoster();
-    roster.activeHeroId = null;
-    window.localStorage.setItem(window.Game.state.rosterKey, JSON.stringify(roster));
-    window.Game.state.screen = 'title-screen';
-    window.__bsuResumeDone = false;
+    withoutHero(window);
     assert.equal(window.ResumeOnOpen.resume(window, { force: true }), false);
     assert.equal(window.Game.state.screen, 'title-screen');
-});
 
-test('a hero who has never left the start does not force the game screen open', async t => {
-    const { window, dom } = await createRuntime();
-    t.after(() => dom.window.close());
     withHero(window, { room: '' });
-    window.Game.state.screen = 'title-screen';
-    window.__bsuResumeDone = false;
     assert.equal(window.ResumeOnOpen.resume(window, { force: true }), false);
+
+    withHero(window);
+    window.Game.state.screen = 'game-screen';
+    assert.equal(window.ResumeOnOpen.resume(window, { force: true }), false, 'already playing');
+    assert.equal(window.Game.state.screen, 'game-screen');
 });
 
 test('an open panel is never interrupted', async t => {
@@ -67,11 +69,12 @@ test('an open panel is never interrupted', async t => {
     assert.equal(window.Game.state.screen, 'title-screen');
 });
 
-test('a hero already in the game is not resumed twice', async t => {
+test('the settled-page timer belongs to a real page, never to an automated one', async t => {
     const { window, dom } = await createRuntime();
     t.after(() => dom.window.close());
+    assert.equal(window.ResumeOnOpen.realPage(window), false, 'a test DOM is not a player');
     withHero(window);
-    window.Game.state.screen = 'game-screen';
-    assert.equal(window.ResumeOnOpen.resume(window, { force: true }), false);
-    assert.equal(window.Game.state.screen, 'game-screen');
+    window.ResumeOnOpen.begin(window);
+    assert.equal(window.__bsuResumeScheduled, undefined, 'no timer is left running');
+    assert.equal(window.Game.state.screen, 'title-screen');
 });

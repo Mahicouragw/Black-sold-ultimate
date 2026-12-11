@@ -31,13 +31,25 @@ jobs:
 
       - name: Build and verify
         run: |
-          npm test
+          set -o pipefail
+          npm test 2>&1 | tee npm-test.log
           npm run validate
           npm run security
           npm run pwa:check
           npm run build
         continue-on-error: false
         timeout-minutes: 10
+
+      # 8.08.1 — when a test fails on a runner, the name of that test is the only
+      # thing anybody needs, and the job log is not always downloadable. The log
+      # is kept as an artifact so a failure here can be read instead of guessed.
+      - name: Keep the test log when something fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: npm-test-log
+          path: npm-test.log
+          if-no-files-found: ignore
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa

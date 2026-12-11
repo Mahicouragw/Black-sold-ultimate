@@ -1858,6 +1858,15 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.08.1 The timer stays out of a test, and a failed run keeps its log
+
+Two lines of housekeeping on top of 8.08.0. The start-up timer that puts a
+returning hero back in his room now runs only on a real page — an automated DOM
+is not a player, and a timer firing a second and a half later has no business
+landing in the middle of a test. The Pages and Release workflows keep the test
+log as an artifact when the suite fails, because the name of the failing test is
+the only thing anybody needs and the job log cannot always be downloaded.
+
 ## v8.08.0 The game speaks now, and the start screen stops asking
 
 **What waited, goes.** The speech queue kept twelve lines and read them one after
