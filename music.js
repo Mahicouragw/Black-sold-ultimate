@@ -1249,6 +1249,9 @@ class AudioManagerController {
                 priority: critical ? 'critical' : priority ? 'high' : 'normal',
                 pitch: Math.max(0.5, Math.min(1.5, Number(pitch) || 1)),
                 rate: Math.max(0.6, Math.min(1.6, Number(rate) || 1)),
+                // 8.08.0 — when this line was offered. A line that has waited too
+                // long is no longer news; the player wants what is happening now.
+                enqueuedAt: now,
                 resolve, cancelled: false, cancelSpeech: null, cancelEffect: null
             };
             while (this.speechQueue.length >= 12) {
@@ -1319,8 +1322,48 @@ class AudioManagerController {
         return true;
     }
 
+    /**
+     * 8.08.0 — forget what is no longer happening.
+     *
+     * <p>A fight, a room description and a handful of actions can put ten lines in
+     * the queue in a second. Read one after another, the last of them is a minute
+     * behind the game, and the player hears what happened instead of what is
+     * happening. Any line that has waited longer than `staleAfter` is dropped
+     * before the freshest one is read — a critical line is never dropped, and
+     * when the whole queue is old the newest line is still said, so silence is
+     * never the answer.
+     *
+     * <p>Returns how many lines were dropped, which is what the tests count.
+     */
+    dropStale(now = Date.now(), staleAfter = 3000) {
+        const queue = this.speechQueue;
+        if (!queue.length) return 0;
+        const stale = item => item.priority !== 'critical' && item.enqueuedAt && now - item.enqueuedAt > staleAfter;
+        // The freshest ordinary line still matters, even if the whole queue is
+        // old — one sentence about the moment beats silence. A critical line
+        // (a fall, a death, a notice the player must hear) is never dropped.
+        let keepIndex = -1;
+        queue.forEach((item, index) => {
+            if (item.priority !== 'critical' && !stale(item)) keepIndex = index;
+        });
+        if (keepIndex < 0) keepIndex = queue.length - 1;
+        if (keepIndex === 0) return 0;
+        const dropped = [];
+        this.speechQueue = queue.filter((item, index) => {
+            if (index >= keepIndex || !stale(item)) return true;
+            dropped.push(item);
+            return false;
+        });
+        for (const item of dropped) {
+            item.cancelled = true;
+            try { item.resolve?.(false); } catch { /* already answered */ }
+        }
+        return dropped.length;
+    }
+
     async processVoiceQueue() {
         if (this.voiceProcessing || this.voicePaused || this.pageSuspended || this.isDocumentHidden() || !this.speechQueue.length) return;
+        this.dropStale();
         const item = this.speechQueue.shift();
         if (!item || item.cancelled) { if (this.speechQueue.length) queueMicrotask(() => this.processVoiceQueue()); return; }
         this.voiceProcessing = true;

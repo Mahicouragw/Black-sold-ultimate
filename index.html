@@ -57,12 +57,17 @@
             </div>
             <p class="tagline">"The legendary Black Sword awaits in the depths..."</p>
 
+            <!-- 8.08.0 — the owner's order of doors: Google first and it opens Google,
+                 then the Player ID and PIN a player already has on paper, then a new
+                 adventure. A returning hero does not read this list at all: the game
+                 puts him back in his room before the screen is shown. -->
             <div class="menu-buttons">
-                <button id="btn-new" class="menu-btn primary">🎮 New Adventure</button>
-                <button id="btn-continue" class="menu-btn" disabled>📜 Continue Active Hero</button>
+                <button id="btn-google-signin" class="menu-btn google-btn"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>
+                <button id="btn-id-login" class="menu-btn">🔑 Login with Player ID</button>
+                <button id="btn-new" class="menu-btn primary">🎮 Continue to new adventure</button>
+                <button id="btn-continue" class="menu-btn" disabled>📜 Back to my hero</button>
                 <button id="btn-heroes" class="menu-btn">🧙 My Heroes</button>
                 <button id="btn-multi" class="menu-btn">👥 Multiplayer</button>
-                <button id="btn-google-signin" class="menu-btn google-btn"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>
                 <button id="btn-tutorial" class="menu-btn">🎓 Game Tutorial</button>
                 <button id="btn-help" class="menu-btn">📖 How to Play</button>
                 <button id="btn-install-app" class="menu-btn" hidden>Install App</button>
@@ -847,7 +852,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.07.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.08.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -1193,6 +1198,7 @@
 <script defer src="narration-v755.js"></script>
 <script defer src="speak-selected-v806.js"></script>
 <script defer src="narrate-selected-v807.js"></script>
+<script defer src="resume-on-open-v808.js"></script>
 <script defer src="bsu-server.js"></script>
 <script defer src="survival-v755.js"></script>
 <script defer src="palace-rooms-v755.js"></script>

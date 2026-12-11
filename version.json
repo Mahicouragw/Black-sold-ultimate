@@ -1,8 +1,8 @@
 {
-  "version_name": "8.07.0",
-  "version_code": 81,
+  "version_name": "8.08.0",
+  "version_code": 82,
   "title": "Update to the latest version",
-  "changelog": "The games room is switched on: Ludo, Snakes & Ladders, Carrom and Blackjack can be played with another player, with the invitation, the dice and the moves kept in step. Settings, Check online games, asks the online home, the games room and the Google sign-in in turn and says which part is missing, in English, Telugu and Hindi. The lines the game writes into the log are now in the chosen language too, not only the voice, so decorating a tree or playing a board game is spoken in Telugu or Hindi.",
+  "changelog": "The game speaks the moment, not the queue: a line that waited more than three seconds is dropped, so a fast round of tree decorating or a fight no longer ends in a backlog read out over what is happening now. A full health bar is no longer read aloud after every blow — the monster's health is, and a companion's strike now names the monster it hit. Continue with Google opens Google in the same tap on the phone, and the Player ID and PIN sign-in sits beside it. Opening the game with a hero already in a room goes straight back into that room, instead of the start screen.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

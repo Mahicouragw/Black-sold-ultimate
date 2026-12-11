@@ -1858,6 +1858,37 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.08.0 The game speaks now, and the start screen stops asking
+
+**What waited, goes.** The speech queue kept twelve lines and read them one after
+another, so a fast round of decorating the tree — the bell, the dog, a ribbon —
+could leave the last line a minute behind the game, and the phone read out what
+had already happened. Every queued line now carries the moment it was offered,
+and anything older than three seconds is dropped before the next line is read.
+A critical line (a fall, a death, a notice) is never dropped, and the newest line
+is always said: one sentence about the moment beats a backlog.
+
+**The numbers that are news.** After every blow the fight read out the hero's
+health and magic — full bars included — and the monster's health, the one number
+that had changed, was buried in it. A full pool is no longer said; a pool that is
+down is; the monster's health is always said while the fight is on. A companion's
+strike now names the monster it hit (`Arun strikes Goblin for 7 damage!`), so a
+round with two monsters up no longer leaves the player guessing whose health
+moved.
+
+**Continue with Google opens Google.** One tap on the title, and the account list
+is on the screen: on the phone — the installed app, Android's account sheet, a
+redirect — the sign-in starts inside that same tap, with the panel waiting behind
+it. A plain browser keeps the panel because a popup needs its own tap, and the
+panel is also where the second door lives: **Login with Player ID**, the ID and
+PIN card the player already has on paper, one tap from the title.
+
+**Opening the game puts you back in the game.** A hero who is already in a room
+belongs in that room, not behind a menu offering to continue a story that was
+never stopped. `resume-on-open-v808.js` asks `Game.autoResumeIfActive()` once,
+after the page settles, and only while the title is still the screen and no panel
+is covering it. It never speaks a room twice and never interrupts a panel.
+
 ## v8.07.0 Board games with a friend, and the log in your language
 
 **The games room is switched on.** Ludo, Snakes & Ladders, Carrom and Blackjack
