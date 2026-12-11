@@ -74,14 +74,27 @@
         return Game.state?.screen === 'game-screen';
     }
 
+    /**
+     * Is this a page a player is really looking at?
+     *
+     * <p>A test drives the same scripts inside an automated DOM, where a timer
+     * that fires a second and a half later lands in the middle of somebody else's
+     * assertion. The timer is for a real page; the tests call `resume()` directly.
+     */
+    function realPage(win) {
+        const agent = String(win.navigator?.userAgent || '');
+        return agent !== '' && !/jsdom|node\.js|headless/i.test(agent);
+    }
+
     /** Wait for the page to settle, then ask once. */
     function begin(win = window) {
         if (win.__bsuResumeScheduled) return;
+        if (!realPage(win)) return;
         win.__bsuResumeScheduled = true;
         win.setTimeout(() => { resume(win); }, SETTLE_MS);
     }
 
-    const api = { resume, begin, panelOpen, onTitle, heroOpen, SETTLE_MS };
+    const api = { resume, begin, panelOpen, onTitle, heroOpen, realPage, SETTLE_MS };
     if (typeof window !== 'undefined') {
         window.ResumeOnOpen = api;
         if (window.document?.readyState === 'loading') {
