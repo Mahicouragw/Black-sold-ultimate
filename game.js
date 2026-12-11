@@ -823,6 +823,13 @@ const Game = {
             box?.scrollIntoView({ block: 'center' });
             document.getElementById('settings-login-id')?.focus();
         });
+        // 8.08.0 — the title's own "Login with Player ID" button opens the same
+        // card: a player who has their ID on paper should not have to find it.
+        document.getElementById('btn-id-login')?.addEventListener('click', () => {
+            OnlineSystem.showSettings();
+            document.getElementById('settings-pin-login')?.scrollIntoView({ block: 'center' });
+            document.getElementById('settings-login-id')?.focus();
+        });
 
         // Music controls
         document.getElementById('btn-music').addEventListener('click', () => {
@@ -2401,14 +2408,14 @@ const Game = {
                     await this._pro.healingSpell(applied, this.state.player.hp);
                 } else {
                     MusicSystem.playSFX('heal');
-                    this.addNarrative(`Your magic restores ${applied} health. ${this.battleStatusText()}`, 'magic');
+                    this.addNarrative(`Your magic restores ${applied} health. ${this.battleStatusText()}`.trim(), 'magic');
                 }
             } else if (key === 'mass heal') {
                 const healAmount = damage;
                 this.state.player.hp = Math.min(this.state.player.maxHp, this.state.player.hp + healAmount);
                 this.state.companions.forEach(c => { c.hp = Math.min(c.maxHp, c.hp + healAmount); });
                 MusicSystem.playSFX('heal');
-                this.addNarrative(`Your magic restores ${healAmount} health to your whole battle group. ${this.battleStatusText()}`, 'magic');
+                this.addNarrative(`Your magic restores ${healAmount} health to your whole battle group. ${this.battleStatusText()}`.trim(), 'magic');
             } else if (key === 'multi strike') {
                 const hits = [0, 1, 2].map(() => Math.max(1, Math.floor(damage / 3) + Math.floor(Math.random() * 5)));
                 const total = this.state.enemy ? hits.reduce((a, b) => a + b, 0) : 0;
@@ -2423,7 +2430,7 @@ const Game = {
                 this.state.player.hp = Math.min(this.state.player.maxHp, this.state.player.hp + 20);
                 this.state.player.mp = Math.min(this.state.player.maxMp, this.state.player.mp + 20);
                 MusicSystem.playSFX('blessing');
-                this.addNarrative(`A blessing restores your body and magic. ${this.battleStatusText()}`, 'magic');
+                this.addNarrative(`A blessing restores your body and magic. ${this.battleStatusText()}`.trim(), 'magic');
             } else {
                 MusicSystem.playSFX('magic');
                 this.applyEnemyDamage(damage, `You cast ${spell} for {damage} damage!`);
@@ -2573,12 +2580,23 @@ const Game = {
 
     // Alexa-style spoken battle status: lets blind players compare HP/MP
     // with the monster after every action. No dice jargon, just numbers.
+    /**
+     * 8.08.0 — the numbers that matter, and only those.
+     *
+     * <p>The owner's complaint: after every blow the game read out "you have 60 of
+     * 60 health and 30 of 30 magic" — a full pool is not news, and hearing it after
+     * every monster's turn buried the one number he wanted: how much the monster
+     * has left. A full pool is now left unsaid; a pool that is down is said; the
+     * monster's health is always said while the fight is on.
+     */
     battleStatusText() {
         const p = this.state.player, e = this.state.enemy;
         if (!p) return '';
-        let text = `You have ${p.hp} of ${p.maxHp} health and ${p.mp} of ${p.maxMp} magic.`;
-        if (this.state.inCombat && e && e.hp > 0) text += ` ${e.name} has ${e.hp} of ${e.maxHp} health.`;
-        return text;
+        const parts = [];
+        if (Number(p.hp) < Number(p.maxHp)) parts.push(`You have ${p.hp} of ${p.maxHp} health.`);
+        if (Number(p.mp) < Number(p.maxMp)) parts.push(`You have ${p.mp} of ${p.maxMp} magic.`);
+        if (this.state.inCombat && e && e.hp > 0) parts.push(`${e.name} has ${e.hp} of ${e.maxHp} health.`);
+        return parts.join(' ');
     },
 
     playerAttack() {
@@ -2701,7 +2719,11 @@ const Game = {
                 } else {
                     const damage = Math.max(1, companion.attack + Math.floor(Math.random() * 5));
                     const applied = this.applyEnemyDamage(damage, null);
-                    this.addNarrative(`${companion.name} strikes for ${applied} damage!`, 'combat');
+                    // 8.08.0 — who hit whom. "strikes for 9 damage" never said
+                    // which monster took the blow, and with two monsters up the
+                    // player could not tell whose health had moved.
+                    const foe = this.state.enemy?.name;
+                    this.addNarrative(foe ? `${companion.name} strikes ${foe} for ${applied} damage!` : `${companion.name} strikes for ${applied} damage!`, 'combat');
                     MusicSystem.playSFX('attack');
                 }
                 this.updateHUD();
@@ -2784,7 +2806,10 @@ const Game = {
             if (p.hp <= 0) {
                 this.gameOver();
             } else if (!this._pro) {
-                this.addNarrative(this.battleStatusText(), 'system');
+                // Nothing worth saying when every pool is full and the monster has
+                // already been named by the blow itself.
+                const status = this.battleStatusText();
+                if (status) this.addNarrative(status, 'system');
             }
         });
     },

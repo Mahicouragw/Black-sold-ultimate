@@ -547,7 +547,23 @@ const OnlineSystem = {
         // Signed in, but the database did not answer when the game started: try again.
         if(this.linked&&!this.ready){this.status='Connecting…';this.updateIndicators();await this.init();return;}
         if(this.linked){localStorage.setItem('black_sword_google_login_requested','true');this.status=`Restoring ${this.profile?.display_name||'your Google account'} heroes…`;this.updateIndicators();await this.cacheCloudSave(true);return;}
-        this.openGoogleDialog(this.shouldMergeGuestHeroes());
+        // 8.08.0 — the owner's rule: one tap on Continue with Google opens Google,
+        // with nothing to read in between. A popup needs the tap itself, so the
+        // panel stays the route in a plain browser; on the phone — the installed
+        // app, Android's account sheet, or a full-page redirect — the account list
+        // opens here and now, and the panel waits behind it with the Player-ID
+        // door and a retry in case the phone cannot answer.
+        const merge = this.shouldMergeGuestHeroes();
+        this.openGoogleDialog(merge);
+        const redirectFlow = this.nativeSignInAvailable() || this.isAppMode()
+            || String(window.BLACK_SWORD_BACKEND_CONFIG?.authMode || '') === 'redirect';
+        if (redirectFlow && !this.isOffline() && this.linked !== true) {
+            try {
+                await this.startGoogleRedirect(merge);
+            } catch (error) {
+                console.warn('Google sign-in did not open:', error?.message || error);
+            }
+        }
     },
 
     // App mode: the APK wrapper loads the game with ?source=app. In app mode we
