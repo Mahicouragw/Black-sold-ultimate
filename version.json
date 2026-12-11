@@ -1,8 +1,8 @@
 {
-  "version_name": "8.06.0",
-  "version_code": 80,
+  "version_name": "8.07.0",
+  "version_code": 81,
   "title": "Update to the latest version",
-  "changelog": "Check notices walks the way a notice travels — the phone's permission, Google's address, the account keeping it, the sender posting it — and names the step that is missing, in English, Telugu and Hindi. The test button no longer promises a notice with the game closed unless the sender really took it. The chosen language is now the spoken language everywhere, including the opening story and the palace announcements, which speak in Telugu or Hindi instead of playing the English recording. The sign-in panel has a close button at its corner, and Escape closes it.",
+  "changelog": "The games room is switched on: Ludo, Snakes & Ladders, Carrom and Blackjack can be played with another player, with the invitation, the dice and the moves kept in step. Settings, Check online games, asks the online home, the games room and the Google sign-in in turn and says which part is missing, in English, Telugu and Hindi. The lines the game writes into the log are now in the chosen language too, not only the voice, so decorating a tree or playing a board game is spoken in Telugu or Hindi.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

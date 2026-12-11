@@ -39,7 +39,18 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
     'hall.setup.snakes': ['Snakes and Ladders. Choose the number of players, then play against the computer or invite friends.', 'పాములు నిచ్చెనలు. ఆటగాళ్ల సంఖ్యను ఎంచుకోండి. తర్వాత కంప్యూటర్‌తో ఆడండి లేదా స్నేహితులను ఆహ్వానించండి.', 'साँप सीढ़ी। खिलाड़ियों की संख्या चुनें, फिर कंप्यूटर के साथ खेलें या दोस्तों को बुलाएँ।'],
     'hall.setup.chess': ['Chess. Choose your side and the computer level, or invite a friend.', 'చదరంగం. మీ వైపు మరియు కంప్యూటర్ స్థాయిని ఎంచుకోండి, లేదా స్నేహితుడిని ఆహ్వానించండి.', 'शतरंज। अपना पक्ष और कंप्यूटर का स्तर चुनें, या किसी दोस्त को बुलाएँ।'],
     'hall.practice': ['Online play cannot be reached, so this is a practice game. The rules are the same, but no rewards are given.', 'ఆన్‌లైన్ ఆట అందుబాటులో లేదు, కాబట్టి ఇది సాధన ఆట. నియమాలు అవే, కానీ బహుమతులు ఉండవు.', 'ऑनलाइन खेल उपलब्ध नहीं है, इसलिए यह अभ्यास खेल है। नियम वही हैं, पर इनाम नहीं मिलेगा।'],
+    // 8.07.0 — the truth instead of "not available in this version": games with
+    // other players need the game server and a Google sign-in, and either one can
+    // be the part that is missing.
     'hall.needOnline': ['Games against other players are not available in this version. You can play against the computer.', 'ఇతర ఆటగాళ్లతో ఆటలు ఈ వెర్షన్‌లో అందుబాటులో లేవు. మీరు కంప్యూటర్‌తో ఆడవచ్చు.', 'दूसरे खिलाड़ियों के साथ खेल इस संस्करण में उपलब्ध नहीं हैं। आप कंप्यूटर के साथ खेल सकते हैं।'],
+    'hall.needSignIn': ['Games with other players need a Google sign-in. Sign in from the title screen, or play against the computer now.', 'ఇతర ఆటగాళ్లతో ఆటలకు గూగుల్ సైన్ ఇన్ కావాలి. టైటిల్ స్క్రీన్‌లో సైన్ ఇన్ చేయండి, లేదా ఇప్పుడు కంప్యూటర్‌తో ఆడండి.', 'दूसरे खिलाड़ियों के साथ खेल के लिए गूगल साइन इन चाहिए। टाइटल स्क्रीन से साइन इन करें, या अभी कंप्यूटर के साथ खेलें।'],
+    // 8.07.0 — which games can be played with a friend on another phone. The
+    // owner asked for Ludo, Carrom and Blackjack with a friend; those three are
+    // played on one phone for now, and saying so is better than silence.
+    'hall.onlyHere.ludo': ['Ludo is played with a friend on this phone: choose two to five players and start. A game with a friend on another phone is offered for Snakes & Ladders and Chess.', 'లూడో ఈ ఫోన్‌లోనే స్నేహితుడితో ఆడుతారు: రెండు నుండి ఐదు మంది ఆటగాళ్లను ఎంచుకుని మొదలుపెట్టండి. మరో ఫోన్‌లోని స్నేహితుడితో ఆట పాములు నిచ్చెనలు మరియు చదరంగానికి ఉంది.', 'लूडो इसी फ़ोन पर दोस्त के साथ खेला जाता है: दो से पाँच खिलाड़ी चुनें और शुरू करें। दूसरे फ़ोन पर दोस्त के साथ खेल साँप सीढ़ी और शतरंज के लिए है।'],
+    'hall.onlyHere.carrom': ['Carrom is played against the computer for now. A game with a friend on another phone is offered for Snakes & Ladders and Chess.', 'క్యారమ్ ఇప్పుడు కంప్యూటర్‌తో ఆడుతారు. మరో ఫోన్‌లోని స్నేహితుడితో ఆట పాములు నిచ్చెనలు మరియు చదరంగానికి ఉంది.', 'कैरम अभी कंप्यूटर के साथ खेला जाता है। दूसरे फ़ोन पर दोस्त के साथ खेल साँप सीढ़ी और शतरंज के लिए है।'],
+    'hall.onlyHere.blackjack': ['Blackjack is played against the dealer for now. A game with a friend on another phone is offered for Snakes & Ladders and Chess.', 'బ్లాక్‌జాక్ ఇప్పుడు డీలర్‌తో ఆడుతారు. మరో ఫోన్‌లోని స్నేహితుడితో ఆట పాములు నిచ్చెనలు మరియు చదరంగానికి ఉంది.', 'ब्लैकजैक अभी डीलर के साथ खेला जाता है। दूसरे फ़ोन पर दोस्त के साथ खेल साँप सीढ़ी और शतरंज के लिए है।'],
+    'hall.needServer': ['The online games room is not answering, so a match cannot be shared just now. You can play against the computer. Settings, Check online games, says which part is missing.', 'ఆన్‌లైన్ ఆటల గది సమాధానం ఇవ్వడం లేదు, కాబట్టి ఇప్పుడు మ్యాచ్ పంచుకోలేము. మీరు కంప్యూటర్‌తో ఆడవచ్చు. సెట్టింగ్‌లలో ఆన్‌లైన్ ఆటల తనిఖీ ఏ భాగం లేదో చెబుతుంది.', 'ऑनलाइन खेल कक्ष उत्तर नहीं दे रहा, इसलिए अभी मैच साझा नहीं हो सकता। आप कंप्यूटर के साथ खेल सकते हैं। सेटिंग्स में ऑनलाइन खेल जाँच बताती है कि कौन-सा हिस्सा नहीं है।'],
     'hall.pickFriend': ['Choose at least one player to invite.', 'ఆహ్వానించడానికి కనీసం ఒక ఆటగాడిని ఎంచుకోండి.', 'बुलाने के लिए कम से कम एक खिलाड़ी चुनें।'],
     'hall.nobody': ['No other players are in the game hall right now.', 'ప్రస్తుతం గేమ్ హాల్‌లో ఇతర ఆటగాళ్లు ఎవరూ లేరు.', 'अभी गेम हॉल में कोई और खिलाड़ी नहीं है।'],
     'hall.waiting': ['Match created. Waiting for the invited players to answer.', 'మ్యాచ్ సృష్టించబడింది. ఆహ్వానించిన ఆటగాళ్ల సమాధానం కోసం వేచి ఉన్నాం.', 'मैच बन गया। बुलाए गए खिलाड़ियों के जवाब का इंतज़ार है।'],
@@ -275,6 +286,13 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
     get mySeat() { return this.view ? this.view.my_seat : 0; },
     heroName() { return String(window.Game?.state?.player?.name || 'Hero').slice(0, 24); },
     serverReady() { return Boolean(window.BSUServer && window.BSUServer.canCall()); },
+    /** Which part of the way to another player is missing, in plain words. */
+    offlineReason() {
+      const Server = window.BSUServer;
+      if (!Server || !Server.url) return 'hall.needServer';
+      if (!Server.user?.()) return 'hall.needSignIn';
+      return 'hall.needServer';
+    },
     async call(action, args = {}) {
       if (this.local) return this.local.handle(action, args);
       if (!window.BSUServer) return { ok: false, error: 'offline' };
@@ -333,7 +351,7 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
       const box = $('h755-players'), invites = $('h755-invites');
       if (box) {
         const single = this.type === 'chess';
-        box.innerHTML = !this.serverReady() ? `<p>${esc(tr('hall.needOnline'))}</p>`
+        box.innerHTML = !this.serverReady() ? `<p>${esc(tr(this.offlineReason()))}</p>`
           : this.lobby.players.length ? this.lobby.players.map(p => `<label class="h755-friend"><input type="${single ? 'radio' : 'checkbox'}" name="h755-friend" value="${esc(p.pid)}" ${p.busy ? 'disabled' : ''}> ${esc(p.name)}${p.busy ? ' (in a game)' : ''}</label>`).join('')
           : `<p>${esc(tr('hall.nobody'))}</p>`;
         const create = $('h755-create'); if (create) create.disabled = !this.serverReady();
@@ -347,7 +365,7 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
       }
     },
     async refreshLobby({ speak = false } = {}) {
-      if (!this.serverReady() || this.local) { this.renderLobby(); if (speak) this.say(tr('hall.needOnline'), { wait: false }); return null; }
+      if (!this.serverReady() || this.local) { this.renderLobby(); if (speak) this.say(tr(this.offlineReason()), { wait: false }); return null; }
       const r = await window.BSUServer.call('hall_poll', { name: this.heroName() });
       if (!r || !r.ok) { if (speak) this.fail(r); return r; }
       const picked = new Set([...document.querySelectorAll('[name="h755-friend"]:checked')].map(el => el.value));
@@ -373,7 +391,7 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
       if (game === 'snakes') { args.seats = Number($('h755-seats')?.value) || 2; args.color = $('h755-color')?.value || 'Blue'; }
       else { args.side = $('h755-side')?.value || 'white'; args.ai_level = Number($('h755-level')?.value) || 2; }
       if (mode === 'online') {
-        if (!this.serverReady()) { this.sound('board-error'); return this.say(tr('hall.needOnline')); }
+        if (!this.serverReady()) { this.sound('board-error'); return this.say(tr(this.offlineReason())); }
         args.invite = [...document.querySelectorAll('[name="h755-friend"]:checked')].map(el => el.value);
         if (!args.invite.length) { this.sound('board-error'); return this.say(tr(this.lobby.players.length ? 'hall.pickFriend' : 'hall.nobody')); }
         if (game === 'snakes') args.seats = Math.max(2, Math.min(4, args.invite.length + 1));
@@ -793,7 +811,21 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
     Play.stopTimers(); Play.type = null; Play.view = null;
     for (const id of ['hall-setup', 'hall-help']) { const el = $(id); if (el) { el.classList.remove('hidden'); el.style.display = ''; } }
     legacySelect(type);
+    // 8.07.0 — the rules pane is written in English by the older hall. It is not
+    // a live region, so it can be given the chosen language as the answer arrives.
+    const help = $('hall-help');
+    const rules = help?.textContent || '';
+    const note = TEXT['hall.onlyHere.' + type];
+    if (rules && window.SayLanguage?.line && tr_raw_lang() !== 'en') {
+      Promise.resolve(window.SayLanguage.line(`${rules} ${note ? tr('hall.onlyHere.' + type) : ''}`.trim()))
+        .then(said => { if (said && help?.isConnected) help.textContent = said; }, () => {});
+    } else if (note) {
+      // English chosen: the note is simply added.
+      if (help) help.textContent = `${help.textContent} ${tr('hall.onlyHere.' + type)}`.trim();
+    }
   };
+  /** The chosen language, as Narration keeps it. */
+  const tr_raw_lang = () => String(window.Narration?.lang?.() || (document.documentElement.dataset.gameLanguage || 'en')).slice(0, 2).toLowerCase();
   // The old friend-match code spoke to tables that no longer exist. Snakes & Ladders
   // and Chess now go through the game server; the other games are played locally.
   hall.loadInvites = async () => {};

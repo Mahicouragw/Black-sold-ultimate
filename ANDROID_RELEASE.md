@@ -585,6 +585,54 @@ line is said it is instant. If no translation can be had at all the line stays
 English and is read by the English voice: a Telugu voice reading English words
 would be worse than an honest English line.
 
+## 6d. Games with other players (8.07.0)
+
+Ludo, Snakes & Ladders, Carrom and Blackjack are all playable against the
+computer without any of this. A match with **another player** needs the games
+room, and until 8.07.0 the game shipped with no games room address at all:
+
+```js
+// backend-config.js, before 8.07.0
+gameServerUrl: '',
+```
+
+With that empty string, `BSUServer.call()` answered `offline` for everything, the
+hall could only say *"not available in this version"*, no invitation could be
+sent, and a match could never stay in step. That is one sentence for six
+different causes, which is why it explained nothing.
+
+The address is now set:
+
+```
+https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/bsu-game
+```
+
+Deploy the games room itself once — it verifies the Firebase sign-in itself, so
+the gateway verification is off:
+
+```
+psql "$SUPABASE_DB_URL" -f server/sql/bsu_002_functions.sql
+supabase functions deploy bsu-game --no-verify-jwt
+```
+
+**Settings → Check online games** asks, in order: the online home (saves,
+friends, chat, notices), the Google sign-in the games room accepts, the games
+room itself, and then a real `hall_poll` in this hero's name. It names the part
+that is missing, in English, Telugu and Hindi, and never prints an address or a
+file name. The older **Check online connection** button still proves the saves
+and chat half only.
+
+Two safety nets came with the address:
+
+- **cloud saves fall back.** `BSUServer.flushCloud()` tries the games room first
+  and, if it will not take the save, asks the online home exactly as before — a
+  games room that is not deployed can never cost a player their cloud save.
+- **the hall tells the truth.** No sign-in says so; a games room that does not
+  answer says so, and points at Check online games.
+
+Guests keep every board game against the computer: the games room only ever
+accepts a Google sign-in, because a match has to name two people.
+
 ## 7. Admin tools stay with the owner
 
 Nothing in the app grants admin rights. The Owner tools panel and the Sound

@@ -169,9 +169,16 @@
             if (!G?.state?.player || !this.cloudReady() || Date.now() - state.lastCloudAt < 5000) return Promise.resolve(false);
             try {
                 const snapshot = JSON.parse(JSON.stringify(G.getCloudData()));
-                if (this.canCall()) return this.putSave(snapshot);
+                // 8.07.0 — the game server now has a real address, so it is tried
+                // first; but a games room that is not deployed must never cost the
+                // player their cloud save. If it will not take the save, the online
+                // home is asked instead, exactly as before.
+                const straight = () => Promise.resolve(window.OnlineSystem?.saveGame?.(snapshot)).then(saved => saved === true, () => false);
+                if (this.canCall()) {
+                    return this.putSave(snapshot).then(saved => (saved ? true : straight()), () => straight());
+                }
                 state.lastCloudAt = Date.now();
-                return Promise.resolve(window.OnlineSystem.saveGame(snapshot)).then(saved => saved === true, () => false);
+                return straight();
             } catch { return Promise.resolve(false); }
         }
     };

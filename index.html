@@ -847,12 +847,19 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.06.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.07.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
                     <button type="button" id="check-online-service" class="menu-btn">Check online connection</button>
                     <p id="service-check-result" role="status"></p>
+                    <!-- 8.07.0 — the board-game half of the online game: the games
+                         room and the sign-in it accepts. The connection check above
+                         only proves the saves, friends and chat half. -->
+                    <button type="button" id="btn-online-doctor" class="menu-btn" aria-describedby="online-doctor-help">Check online games</button>
+                    <p id="online-doctor-help" class="settings-note">A game with another player needs the online home, the games room and a Google sign-in. This asks each one, in order, and says which part is missing.</p>
+                    <ul id="online-doctor-out" class="notices-doctor-out" aria-live="polite"></ul>
+                    <p id="settings-online-status" class="settings-note" aria-live="polite"></p>
                     <p id="settings-account-note" class="settings-note">Player ID is private. Others see your hero name.</p>
                     <!-- Signing in again is offered right here in Settings, not only on
                          the title screen, so a player who signed out can come back
@@ -1110,6 +1117,7 @@
     <script src="welcome-v791.js"></script>
     <script src="push-v792.js"></script>
     <script defer src="notices-doctor-v806.js"></script>
+    <script defer src="online-doctor-v807.js"></script>
     <script defer src="npc-voices.js"></script>
     <script defer src="voice-pack-v758.js"></script>
     <script src="road-walking.js"></script>
@@ -1184,6 +1192,7 @@
 <script src="accessible-dialogs.js"></script>
 <script defer src="narration-v755.js"></script>
 <script defer src="speak-selected-v806.js"></script>
+<script defer src="narrate-selected-v807.js"></script>
 <script defer src="bsu-server.js"></script>
 <script defer src="survival-v755.js"></script>
 <script defer src="palace-rooms-v755.js"></script>
