@@ -528,6 +528,63 @@ it.
 `AndroidManifest.xml` declares the `TTS_SERVICE` query, without which Android 11
 and later hide the speech engine from the app.
 
+## 6b. Notices when the game is closed (8.06.0)
+
+A notice travels four steps, and every one of them has to be in place:
+
+1. **the phone** allows notifications for the app (`POST_NOTIFICATIONS` is
+   declared; the player grants it, or Android 13+ refuses silently);
+2. **Google** gives this app on this phone an address (`google-services.json`,
+   the Firebase project, `PushNotifications.register()`);
+3. **the account** keeps that address — `rpc_register_push`, from
+   [`server/sql/bsu_008_push_devices.sql`](server/sql/bsu_008_push_devices.sql);
+4. **the sender** posts the notice — the `bsu-push` function, deployed, with its
+   `FCM_SERVICE_ACCOUNT` secret set to a service account that may send messages
+   in the Firebase project.
+
+Steps 3 and 4 are server-side and are the ones that stop quietly: without the
+SQL the account has nowhere to keep the address, and without the secret the
+sender answers `ready: false`. Either way notices keep arriving while the game is
+open (the page posts them itself) and stop the moment it is closed.
+
+**Settings → Check notices** now walks the four steps in order and says which
+one is missing, in English, Telugu and Hindi. It never prints the phone's
+address and never asks for a password. When a test notice cannot be sent, the
+game says so instead of promising "close the game and it will still arrive".
+
+The three fixes, in order of how often they are the cause:
+
+```
+# 1. the account keeps the address
+psql "$SUPABASE_DB_URL" -f server/sql/bsu_008_push_devices.sql
+
+# 2. the sender exists
+supabase functions deploy bsu-push
+
+# 3. the sender has a Google account of its own
+supabase secrets set FCM_SERVICE_ACCOUNT="$(cat service-account.json)"
+```
+
+Then open the game once while signed in — the address is kept on that opening —
+and press Settings → Send a test notification. The notice must arrive with the
+game closed. If it does not, the phone is holding it back: Android's battery
+optimisation for this app is the remaining suspect, and Settings → Check notices
+says so in its last line.
+
+## 6c. The chosen language is the spoken language (8.06.0)
+
+Telugu or Hindi chosen means every spoken line is Telugu or Hindi, including the
+opening story and the palace announcements, whose recordings are English. The
+story therefore speaks the same words through Android's own text-to-speech when
+another language is chosen, and the recording is kept for English (and as the
+last resort, because a silent story is worse than an English one).
+
+A line with no authored translation is translated once, on the phone or through
+the game's translation door, and the result is kept — so the second time that
+line is said it is instant. If no translation can be had at all the line stays
+English and is read by the English voice: a Telugu voice reading English words
+would be worse than an honest English line.
+
 ## 7. Admin tools stay with the owner
 
 Nothing in the app grants admin rights. The Owner tools panel and the Sound

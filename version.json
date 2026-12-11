@@ -1,8 +1,8 @@
 {
-  "version_name": "8.05.1",
-  "version_code": 79,
+  "version_name": "8.06.0",
+  "version_code": 80,
   "title": "Update to the latest version",
-  "changelog": "The new controls are written down where a player already looks for help: Help now carries Moving and acting — Forward, Back, Turn left, Turn right and Interact, with the keys that do the same and where the compass and the All actions drawer sit. In English, Telugu and Hindi, and only for the sighted interface.",
+  "changelog": "Check notices walks the way a notice travels — the phone's permission, Google's address, the account keeping it, the sender posting it — and names the step that is missing, in English, Telugu and Hindi. The test button no longer promises a notice with the game closed unless the sender really took it. The chosen language is now the spoken language everywhere, including the opening story and the palace announcements, which speak in Telugu or Hindi instead of playing the English recording. The sign-in panel has a close button at its corner, and Escape closes it.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

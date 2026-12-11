@@ -82,6 +82,7 @@
 
         <!-- Google sign-in (Firebase popup) -->
         <div id="google-login-panel" class="panel hidden" aria-label="Google account sign in">
+            <button id="btn-close-google-login-x" class="panel-close-x" type="button" aria-label="Close">✕</button>
             <h3>Continue to Black Soul Multiplayer</h3>
             <p class="settings-note">Choose the Google account linked to your cloud heroes. Choose the account you play with. The game comes straight back to this screen by itself, with your heroes restored.</p>
             <div id="google-signin-render" class="google-render"></div>
@@ -846,7 +847,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.05.1</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.06.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -866,6 +867,9 @@
                         <input id="settings-notifications-time" type="time" value="09:00" aria-label="Hour of the daily reminder">
                         <button id="btn-notifications-test" class="menu-btn" type="button">Send a test notification</button>
                         <p id="settings-notifications-status" class="settings-note" aria-live="polite">Notifications tell you when another player is waiting for an answer, and once a day that your chest is ready.</p>
+                        <button id="btn-notices-doctor" class="menu-btn" type="button" aria-describedby="notices-doctor-help">Check notices</button>
+                        <p id="notices-doctor-help" class="settings-note">When a notice does not arrive with the game closed, this walks the whole way round — the phone, the account and the sender — and says which step is missing.</p>
+                        <ul id="notices-doctor-out" class="notices-doctor-out" aria-live="polite"></ul>
                         <p id="settings-push-status" class="settings-note" aria-live="polite">Notices arrive inside the game on this screen.</p>
                     </fieldset>
 
@@ -1105,6 +1109,7 @@
     <script src="notifications-v790.js"></script>
     <script src="welcome-v791.js"></script>
     <script src="push-v792.js"></script>
+    <script defer src="notices-doctor-v806.js"></script>
     <script defer src="npc-voices.js"></script>
     <script defer src="voice-pack-v758.js"></script>
     <script src="road-walking.js"></script>
@@ -1178,6 +1183,7 @@
     <script defer src="farm-v777.js"></script>
 <script src="accessible-dialogs.js"></script>
 <script defer src="narration-v755.js"></script>
+<script defer src="speak-selected-v806.js"></script>
 <script defer src="bsu-server.js"></script>
 <script defer src="survival-v755.js"></script>
 <script defer src="palace-rooms-v755.js"></script>

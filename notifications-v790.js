@@ -67,6 +67,10 @@
         phoneReady: false,
         /** The phone's address for notices, when it has one. */
         token: '',
+        /** Why the account refused the address last time, in the account's own words. */
+        lastTokenError: '',
+        /** What the sender answered the last time it was asked to post a notice. */
+        lastOutside: null,
         started: false,
         away: new Set(),
 
@@ -477,11 +481,17 @@
         async keepToken(value) {
             const client = window.OnlineSystem?.client;
             const me = window.OnlineSystem?.user;
-            if (!client || !me?.id) return false;
+            if (!client || !me?.id) { this.lastTokenError = 'Nobody is signed in on this phone yet.'; return false; }
             try {
                 const { error } = await client.rpc('register_push', { token: value, platform: 'android' });
+                // The account's own words: a refusal is the one thing that explains
+                // why a notice never arrives with the game closed.
+                this.lastTokenError = error ? String(error.message || error.code || error) : '';
                 return !error;
-            } catch { return false; }
+            } catch (thrown) {
+                this.lastTokenError = String(thrown?.message || thrown || 'The account could not be reached.');
+                return false;
+            }
         },
 
         /** A notice the player asked for, so they can see and hear it work. */
@@ -511,11 +521,20 @@
             } catch { /* reported through the status line below */ }
             // The same notice again, this time through the notice service, so the
             // player can close the game and watch it arrive with the game closed.
-            const away = await this.keepToken(this.token || readToken());
-            if (away) await this.testFromOutside();
-            const line = away
+            // A player who is not signed in gets the phone's own notice only: there
+            // is no account to post it from, and no promise to make about it.
+            const signedIn = Boolean(window.OnlineSystem?.user?.id);
+            const away = signedIn ? await this.keepToken(this.token || readToken()) : false;
+            const posted = away ? await this.testFromOutside() : false;
+            // Only promise a notice with the game closed when the sender really took
+            // it: the old wording promised it whenever the address was merely kept.
+            const line = posted
                 ? 'A test notification has been sent to your phone. Close the game and it will still arrive.'
-                : 'A test notification has been sent to your phone.';
+                : away
+                    ? `The phone is registered, but no notice could be sent from the game's server${this.lastOutside?.why ? ` — ${this.lastOutside.why}` : ''}. Notices will arrive while the game is open. Tap Check notices for the full way round.`
+                    : signedIn
+                        ? `This phone could not be registered for notices${this.lastTokenError ? ` — ${this.lastTokenError}` : ''}. Notices will arrive while the game is open. Tap Check notices for the full way round.`
+                        : 'A test notification has been sent to your phone.';
             if (status) status.textContent = line;
             this.say(line);
             return true;
@@ -525,11 +544,16 @@
         async testFromOutside() {
             const client = window.OnlineSystem?.client;
             const me = window.OnlineSystem?.user;
-            if (!client || !me?.id) return false;
+            if (!client || !me?.id) { this.lastOutside = { ok: false, why: 'Nobody is signed in.' }; return false; }
             try {
                 const { data, error } = await client.rpc('push_test', {});
-                return !error && data?.requested === true;
-            } catch { return false; }
+                const ok = !error && data?.requested === true;
+                this.lastOutside = { ok, why: error ? String(error.message || error.code || error) : ok ? '' : 'The sender did not take the request.' };
+                return ok;
+            } catch (thrown) {
+                this.lastOutside = { ok: false, why: String(thrown?.message || thrown || 'The account could not be reached.') };
+                return false;
+            }
         },
 
         /* ---------- keeping watch ---------- */
