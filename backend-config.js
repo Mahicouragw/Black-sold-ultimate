@@ -24,9 +24,15 @@ window.BLACK_SWORD_BACKEND_CONFIG = Object.freeze({
     },
     // Where the online data is read and written (see server/function/bsu-data.ts).
     dataUrl: 'https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/bsu-data',
-    // No separate game server: hunger, blessings, quests and board games against
-    // the computer are decided on the device.
-    gameServerUrl: '',
+    // The game server (Supabase Edge Function "bsu-game"): the clock, hunger,
+    // blessings, palace quests, rewards, and board games with other players —
+    // the hall, the invitations, the dice and the chess moves. Signed in with
+    // Google only; a guest keeps playing every one of those on the device.
+    //
+    // Empty would switch all of it off, and the hall would then say, truthfully,
+    // that games with other players are not available. Settings → Check online
+    // asks this address whether it is up.
+    gameServerUrl: 'https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/bsu-game',
     // The owner's sound studio gateway (Supabase Edge Function "bsu-audio").
     // Only the owner may publish; every player reads the published list.
     audioUrl: 'https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/bsu-audio',

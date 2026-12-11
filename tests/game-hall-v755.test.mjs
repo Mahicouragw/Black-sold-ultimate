@@ -309,12 +309,18 @@ test('Chess online: both players see and hear the same game; checkmate pays the 
 
 test('without the server: games against the computer still work as practice, with no rewards, and online play says why it cannot start', async t => {
     const a = await player(t, { server: null });
+    // 8.07.0 — the shipped game names a games room in its configuration. This
+    // test is the build with none: an old page, or a server switched off.
+    a.window.BSUServer.url = '';
     assert.equal(a.P.serverReady(), false);
     const goldBefore = a.Game.state.player.gold;
     a.hall.select('snakes');
-    assert.match(a.$('h755-players').textContent, /Games against other players are not available in this version/);
+    // 8.07.0 — the truth, not "not available in this version": a page with no
+    // Google sign-in is told which part is missing, because that is the part the
+    // player can fix from the title screen.
+    assert.match(a.$('h755-players').textContent, /not answering/);
     await a.P.createMatch('online');
-    assert.equal(a.said.at(-1), 'Games against other players are not available in this version. You can play against the computer.');
+    assert.match(a.said.at(-1), /^The online games room is not answering/);
     assert.equal(a.P.match, null);
 
     a.$('h755-seats').value = '2';
@@ -371,4 +377,22 @@ test('the hall files are shipped: script tag, recorded sounds, and no dead frien
     }
     const source = await readFile('game-hall-v755.js', 'utf8');
     assert.doesNotMatch(source, /game_hall_sessions|OnlineSystem\.client/);
+});
+
+test('8.07.0 — Ludo, Carrom and Blackjack say plainly that they are played on this phone, and which games a friend can join', async t => {
+    const a = await player(t, { server: null });
+    for (const [type, words] of [['ludo', /played with a friend on this phone/], ['carrom', /against the computer for now/], ['blackjack', /against the dealer for now/]]) {
+        a.hall.select(type);
+        assert.match(a.$('hall-help').textContent, words, `${type} says how it is played`);
+        assert.match(a.$('hall-help').textContent, /Snakes & Ladders and Chess/, 'and names the games a friend on another phone can join');
+    }
+});
+
+test('8.07.0 — the rules pane is given the chosen language when Telugu is selected', async t => {
+    const a = await player(t, { server: null });
+    a.window.Narration.setLang('te');
+    a.window.SayLanguage = { lang: () => 'te', line: async text => `తెలుగు: ${text.slice(0, 20)}` };
+    a.hall.select('carrom');
+    await wait(40);
+    assert.match(a.$('hall-help').textContent, /^తెలుగు: /, 'the rules are read in Telugu too');
 });

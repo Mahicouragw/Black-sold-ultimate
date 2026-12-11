@@ -1857,3 +1857,24 @@ Cancel — are written in all three.
 **The way out of sign-in.** The Google panel has a close button at its corner,
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
+
+## v8.07.0 Board games with a friend, and the log in your language
+
+**The games room is switched on.** Ludo, Snakes & Ladders, Carrom and Blackjack
+could only ever be played against the computer, because `gameServerUrl` was an
+empty string: every call answered `offline`, no invitation could be sent, and the
+hall fell back to "not available in this version" for six different causes. The
+address of the games room is now configured, and Settings → **Check online games**
+asks the online home, the Google sign-in, the games room, and a real hello in
+this hero's name — naming the part that is missing in English, Telugu and Hindi.
+Cloud saves fall back to the online home if the games room will not take them.
+The steps to deploy it are in
+[`ANDROID_RELEASE.md`](ANDROID_RELEASE.md#6d-games-with-other-players-8070).
+
+**The log follows the chosen language.** 8.06.0 taught the voice to speak Telugu
+and Hindi; the log was still written in English, and the phone reads the log
+aloud as it stands — which is why decorating a tree or playing a board game still
+sounded English. Every line the game writes is now translated before it is
+written, once, several lines side by side, with seven tenths of a second to
+answer before the English line goes out instead.
+
