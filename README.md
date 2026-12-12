@@ -1858,6 +1858,53 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.10.0 One battle, one voice, one line per action
+
+**What the recording showed.** The owner filmed a fight. The encounter was
+announced twice. The game told him his initiative was high, which he never asked
+for. Every companion's experience was read out the moment a monster fell. The
+fight ran in English while Telugu was chosen, and the one Telugu line — the
+monster's blow — was said twice. Lines from three minutes ago were still being
+read. And in the Sound Studio, selecting an effect made the game say "playing"
+while nothing played.
+
+**Why it said everything twice.** Two independent readers existed.
+`Game.emitGameEvent` put the sentence in the log — where the narrator reads it,
+translated, in the chosen language — and then asked the audio queue to read the
+same sentence again, with the queue's default `language: 'en-US'`. That single
+line was the English second voice. Now the event writer only queues the *sound
+effects*; the words are read once, by the narrator, in the language chosen in
+Settings.
+
+**Why the lines were minutes late.** Translation happened on a serial chain: ten
+lines in a fight waited seven seconds for their turn, and each arrived at the
+queue with a fresh timestamp, so the three-second rule never saw them as old.
+The moment the game spoke now travels with the line (`enqueuedAt`), the chain
+drops a stale line *before* translating it, and the queue compares against that
+moment too. Critical lines are never dropped.
+
+**The order of a round.** The hero's attack, the monster's health folded into the
+hit that took it, the companion's action, then the monster's blow. A companion
+strike is `Sister Meera strikes Goblin for 7 damage.` — the flourishes ("slips
+behind", "looses an arrow", "draws a spark out of the air") are gone. A miss says
+`miss`. A failed spell says the companion's name, the spell's name and that it
+failed. The hero's own remaining health is no longer announced after every blow.
+
+**Experience belongs to the battle.** What a monster is worth is counted as it
+falls, and paid once, as a total, when no monster is left standing (or when the
+hero runs). Not after each monster, not once per companion.
+
+**Sounds he published.** His recording is now the first choice for its cue, with
+the built-in recordings kept behind it, so a file the phone cannot read no longer
+means silence. The studio asks the engine whether a sound was actually heard
+before it says "playing", names the reason when it was not, and retries the
+published list on the spot if that list is what failed. A file chosen for upload
+starts playing as soon as it is chosen.
+
+**Off the home screen.** The floating "Start spoken gesture controls" button is
+gone from the home screen; it lives in Settings, beside the gesture reference and
+the narrator settings, where a player looks for it.
+
 ## v8.09.1 The double tap on a button opens nothing
 
 **The owner's correction, and the real cause.** He tapped a button twice and the

@@ -462,9 +462,25 @@
                 const enemy = this.state.enemy;
                 const reward = Math.max(4, Math.round((enemy?.xp || enemy?.experience || 10) / 3) || 6);
                 const answer = await oldDefeat(...args);
-                Companion.award(this, reward);
+                // 8.10.0 — count what the monster was worth, and pay it when the
+                // fight is over: experience is the reward for the battle, not a
+                // line between two blows.
+                this._companionXpBank = (Number(this._companionXpBank) || 0) + reward;
+                Companion.flushXp?.(this);
                 return answer;
             };
+
+            // A fight that is run from still pays for what was killed first.
+            const oldFlee = game.tryFlee?.bind(game);
+            if (oldFlee) {
+                game.tryFlee = function (...args) {
+                    const answer = oldFlee(...args);
+                    const settle = () => { try { window.Companion?.flushXp?.(this); } catch { /* no companions */ } };
+                    if (answer && typeof answer.then === 'function') answer.then(settle, settle);
+                    else settle();
+                    return answer;
+                };
+            }
 
             const oldEnter = game.enterLocation.bind(game);
             game.enterLocation = function (...args) {

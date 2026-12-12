@@ -1036,6 +1036,18 @@ class AudioManagerController {
         if (String(type || '').startsWith('assets/audio/')) return String(type);
         const choices = this.sfx[type];
         if (!choices?.length) return null;
+        // 8.10.0 — a recording the owner published for this cue is the one he
+        // wants to hear. It used to be one of several, chosen by roll, so his own
+        // upload played only now and then; it is now the first choice, and the
+        // built-in recordings stand behind it if his file cannot be read.
+        const published = this.sfxPublished?.[type];
+        if (published) {
+            if (this.sfxBuffers[published] !== 'failed') return published;
+            // His recording could not be read: the cue is heard as it was before he
+            // replaced it, rather than not at all.
+            const before = (this.sfxFallbacks?.[type] || []).find(src => this.sfxBuffers[src] !== 'failed');
+            if (before) return before;
+        }
         const viable = choices.filter(src => this.sfxBuffers[src] !== 'failed');
         const pool = viable.length ? viable : choices;
         // A cue with one recording needs no roll. Rolling anyway consumed the
@@ -1075,6 +1087,60 @@ class AudioManagerController {
             });
         }
         return true;
+    }
+
+    /**
+     * 8.10.0 — play one cue and answer honestly.
+     *
+     * <p>The Sound Studio used to say "Playing …" whenever `playSFX` returned
+     * true, and `playSFX` returns true as soon as a recording was found — long
+     * before the browser decides whether it will make a sound. The owner heard
+     * the announcement and no sound. This answers with what actually happened,
+     * so the studio can say "it did not play" and why.
+     */
+    async playCue(type, { timeout = 1200 } = {}) {
+        if (!this.sfxEnabled) return { played: false, reason: 'Sound effects are switched off.' };
+        if (this.pageSuspended || this.isDocumentHidden()) return { played: false, reason: 'The game is in the background.' };
+        const src = this.resolveSFX(type);
+        if (!src) return { played: false, reason: 'There is no recording under that name.' };
+        this.init();
+        try {
+            const audio = new Audio();
+            audio.preload = 'auto';
+            audio.src = src;
+            audio.volume = Math.max(0, Math.min(1, Number(this.sfxVolume) || 1));
+            try { audio.playsInline = true; } catch { /* older browser */ }
+            const answer = await new Promise(resolve => {
+                let settled = false;
+                const finish = (played, reason) => { if (!settled) { settled = true; resolve({ played, src, reason }); } };
+                // `play` fires when playback begins, `playing` when it has data;
+                // either is proof that a sound is coming out.
+                audio.addEventListener('play', () => finish(true, ''), { once: true });
+                audio.addEventListener('playing', () => finish(true, ''), { once: true });
+                audio.addEventListener('error', () => {
+                    this.sfxBuffers[src] = 'failed';
+                    finish(false, 'The recording could not be read.');
+                }, { once: true });
+                const started = audio.play?.();
+                if (started?.catch) started.catch(() => finish(false, 'The browser refused to play it without a tap.'));
+                // Proof of sound is a playhead that moved. `paused` going false only
+                // means the browser accepted the recording; a file it cannot decode
+                // is accepted too, and then nothing is heard. The clock is checked
+                // every tenth of a second so a working sound is confirmed at once.
+                const started_at = Date.now();
+                const watch = setInterval(() => {
+                    if (audio.currentTime > 0) { clearInterval(watch); finish(true, ''); return; }
+                    if (Date.now() - started_at >= timeout) {
+                        clearInterval(watch);
+                        finish(false, 'Nothing came out of the speaker.');
+                    }
+                }, 100);
+                if (watch.unref) watch.unref();
+            });
+            return answer;
+        } catch {
+            return { played: false, reason: 'The browser refused to play it here.', src };
+        }
     }
 
     /** Immediate low-level compatibility helper. New event code uses the queue. */
@@ -1203,7 +1269,7 @@ class AudioManagerController {
      * Each item finishes speech before its first effect and each effect before
      * the next. Controls never await this queue unless their own logic chooses to.
      */
-    enqueueAudioEvent({ text = '', effects = [], voiceId = 'system:default', language = 'en-US', priority = false, channel = '', eventId = '', requireVoice = false, pitch = 1, rate = 1, character = false } = {}) {
+    enqueueAudioEvent({ text = '', effects = [], voiceId = 'system:default', language = 'en-US', priority = false, channel = '', eventId = '', requireVoice = false, pitch = 1, rate = 1, character = false, enqueuedAt = 0 } = {}) {
         text = String(text || '').trim();
         effects = (Array.isArray(effects) ? effects : [effects]).filter(Boolean).map(String);
         if (this.pageSuspended || this.isDocumentHidden() || (!text && !effects.length)) return Promise.resolve(false);
@@ -1251,7 +1317,10 @@ class AudioManagerController {
                 rate: Math.max(0.6, Math.min(1.6, Number(rate) || 1)),
                 // 8.08.0 — when this line was offered. A line that has waited too
                 // long is no longer news; the player wants what is happening now.
-                enqueuedAt: now,
+                // 8.10.0 — the caller may know better than we do: a line that spent
+                // two seconds being translated into Telugu was already two seconds
+                // old when it arrived here, and must be dropped for the same reason.
+                enqueuedAt: Number(enqueuedAt) || now,
                 resolve, cancelled: false, cancelSpeech: null, cancelEffect: null
             };
             while (this.speechQueue.length >= 12) {

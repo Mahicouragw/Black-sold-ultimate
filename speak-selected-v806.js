@@ -176,7 +176,18 @@
             if (target === 'en' || !event || typeof event.text !== 'string' || !event.text.trim()) {
                 return inner.call(engine, event, ...rest);
             }
+            // 8.10.0 — when the game said it, not when the words arrived.
+            //
+            // The queue below translates one line at a time; ten lines in a fight
+            // meant the tenth waited seven seconds for its turn, and by then the
+            // fight was over. Its translation was fresh, so the old rule — "drop
+            // what waited more than three seconds" — never saw it as old. Now the
+            // moment the game spoke travels with the line, and a line whose moment
+            // has passed is dropped before it is even translated.
+            const saidAt = Number(event.enqueuedAt) || Date.now();
+            const critical = event.priority === 'critical';
             const job = queue.then(async () => {
+                if (!critical && Date.now() - saidAt > 3000) return false;
                 const said = await line(event.text);
                 const script = scriptOf(said);
                 // Telugu or Hindi words take their own voice. English words left
@@ -184,7 +195,8 @@
                 // worse than an honest English line.
                 const language = script ? LANGS[script] : event.language;
                 const words = script ? said : event.text;
-                return inner.call(engine, { ...event, text: words, language }, ...rest);
+                if (!critical && Date.now() - saidAt > 3000) return false;
+                return inner.call(engine, { ...event, text: words, language, enqueuedAt: saidAt }, ...rest);
             });
             queue = job.then(() => undefined, () => undefined);
             return job;

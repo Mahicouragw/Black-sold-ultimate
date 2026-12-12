@@ -224,6 +224,9 @@ test('a warrior raises a shield wall and the next blow finds the shield, not the
 });
 
 test('a rogue finds the gap in a wounded enemy and a ranger strikes before it closes', () => {
+    // 8.10.0 — the owner asked for the plain sentence: name, strike, damage, and
+    // the monster it landed on. The flourish is gone; what the trade does to the
+    // fight is not.
     const { base, said, state, game, w } = world();
     const rogue = base.ensure({ name: 'Shadow Rogue', kind: 'Rogue', maxHp: 70, hp: 70, attack: 18, level: 3 });
     state.companions.push(rogue);
@@ -232,13 +235,16 @@ test('a rogue finds the gap in a wounded enemy and a ranger strikes before it cl
     state.inCombat = true;
     w.Math.random = () => 0;
     base.act(game, rogue);
-    assert.match(said.at(-1).text, /slips behind Hill Troll and finds the gap/);
+    assert.match(said.at(-1).text, /^Shadow Rogue strikes Hill Troll for \d+ damage\.$/);
+    // A rogue on a wounded enemy still hits harder than a plain swing.
+    const dealt = Number(said.at(-1).text.match(/for (\d+) damage/)[1]);
+    assert.ok(dealt > rogue.attack, 'the rogue still finds the gap');
 
     const ranger = base.ensure({ name: 'Forest Ranger', kind: 'Ranger', maxHp: 85, hp: 85, attack: 15, level: 3 });
     state.companions.push(ranger);
     state.enemy = { name: 'Hill Troll', hp: 100, maxHp: 100 };
     base.act(game, ranger);
-    assert.match(said.at(-1).text, /looses an arrow before Hill Troll has closed the distance/);
+    assert.match(said.at(-1).text, /^Forest Ranger strikes Hill Troll for \d+ damage\.$/);
 });
 
 // ── 5. Mine: the party line, and giving by tap ───────────────────────────
