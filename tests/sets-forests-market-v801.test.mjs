@@ -206,7 +206,14 @@ test('a cast puts a fish from this water in the bag, once, and says it once', ()
     });
     game.fishingTableInstalled = false;
     w.eval(sources.fishing);
-    game.fish();
+    // The Ribbon Ice Pond's table gives a Silver Trout one cast in seven, so this
+    // case was a coin toss and failed on its own about once in eight runs. The
+    // die is pinned to the first row (a frost perch) so the assertions below are
+    // about the cast, the bag and the one sentence, which is what this case is
+    // for.
+    const realRandom = w.Math.random;
+    w.Math.random = () => 0.1;
+    try { game.fish(); } finally { w.Math.random = realRandom; }
     const caught = state.inventory.filter(item => item.type === 'food');
     assert.equal(caught.length, 1, 'one fish');
     assert.notEqual(caught[0].id, 'silver trout');

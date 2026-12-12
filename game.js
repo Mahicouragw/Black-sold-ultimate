@@ -1142,8 +1142,26 @@ const Game = {
     },
 
     generateHeroName() {
-        const race = document.querySelector('.race-btn.selected')?.dataset.race || 'human';
-        const cls = document.querySelector('.class-btn.selected')?.dataset.class || 'adventurer';
+        const name = this.suggestHeroName();
+        document.getElementById('char-name').value = name;
+        OnlineSystem.scheduleHeroNameCheck(name, this.state.pendingHeroId);
+        this.updateCharButton();
+    },
+
+    /**
+     * 8.09.0 — one name, worked out but not yet worn.
+     *
+     * <p>The character screen used to offer a single suggestion and a button that
+     * replaced it. A new player should be able to look at three names and pick
+     * one, so the making of a name lives here, once, and the button and the three
+     * choices both ask this method.
+     *
+     * @param {string} race  chosen race key, or the one selected on screen
+     * @param {string} cls   chosen class key, or the one selected on screen
+     * @param {Set}    used  names already in the roster, lower-cased
+     * @returns {string} a hero name that fits the race and class and is not taken
+     */
+    suggestHeroName(race, cls, used) {
         const raceStarts = {
             human:['Alden','Mira','Rowan','Elara','Kael','Brenna','Corin','Lyra','Darian','Seraphina','Garrett','Vex'],
             elf:['Ael','Lyth','Syl','Eira','Thalion','Nimrodel','Caelynn','Faelar','Ilythi','Vaelan','Shivara','Aenor'],
@@ -1165,17 +1183,33 @@ const Game = {
             hunter:['Wolfeye','Hawktrack','Beastbane','Preyseeker','Trapmaker','Bloodtrail','Predator','Stalker'],
             adventurer:['Wayfarer','Braveheart','Fortune','Destiny','Legend','Wanderer','Chronicle','Odyssey']
         };
-        const used = new Set(Object.values(this.getRoster().heroes).map(h => h.player?.name?.toLowerCase()));
-        let generated;
-        for (let attempt=0; attempt<20; attempt++) {
-            const first = raceStarts[race][Math.floor(Math.random()*raceStarts[race].length)];
-            const last = classEnds[cls][Math.floor(Math.random()*classEnds[cls].length)];
-            generated = `${first} ${last}`.slice(0,20);
+        race = race || document.querySelector('.race-btn.selected')?.dataset.race || 'human';
+        cls = cls || document.querySelector('.class-btn.selected')?.dataset.class || 'adventurer';
+        if (!used) {
+            try { used = new Set(Object.values(this.getRoster().heroes).map(h => h.player?.name?.toLowerCase())); }
+            catch { used = new Set(); }
+        }
+        const starts = raceStarts[race] || raceStarts.human;
+        const ends = classEnds[cls] || classEnds.adventurer;
+        let generated = '';
+        for (let attempt = 0; attempt < 20; attempt++) {
+            const first = starts[Math.floor(Math.random() * starts.length)];
+            const last = ends[Math.floor(Math.random() * ends.length)];
+            generated = `${first} ${last}`.slice(0, 20);
             if (!used.has(generated.toLowerCase())) break;
         }
-        document.getElementById('char-name').value = generated;
-        OnlineSystem.scheduleHeroNameCheck(generated,this.state.pendingHeroId);
-        this.updateCharButton();
+        return generated;
+    },
+
+    /** Three names to choose from, all different. */
+    suggestHeroNames(count = 3) {
+        const names = [];
+        for (let i = 0; i < count; i++) {
+            let name = this.suggestHeroName();
+            for (let tries = 0; tries < 10 && names.includes(name); tries++) name = this.suggestHeroName();
+            if (!names.includes(name)) names.push(name);
+        }
+        return names;
     },
 
     updateCharButton() {

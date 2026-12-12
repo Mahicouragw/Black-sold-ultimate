@@ -1858,6 +1858,25 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.09.0 The double tap opens the words, and a new adventure offers three names
+
+**A double tap on the world opens the words.** The owner asked for this twice: a
+double tap must open the dictionary and the settings, not the text-narration
+panel. `words-panel-v809.js` builds a small card — fifteen command words with a
+plain meaning each, in English, Telugu or Hindi — with the voice switch and one
+tap into the full settings. Three doors reach it: a double press on anything that
+is not a control, the dim dot in the bottom corner, and saying `words`. In the
+gesture interface nothing binds at all: a double tap there is still the gesture
+layer's own word for "choose", and the card never opens on the start screen.
+
+**A new adventure offers three names.** The character screen used to suggest one
+name and a button that replaced it. `Game.suggestHeroName()` now holds the one
+list of names (race on the front, class on the back), `suggestHeroNames(3)`
+returns three different ones, and `name-choices-v809.js` draws them as chips
+under the field. Picking a chip writes the name as if it had been typed — the
+game's own availability check runs exactly as before — and "New names" asks for
+another three.
+
 ## v8.08.1 The timer stays out of a test, and a failed run keeps its log
 
 Two lines of housekeeping on top of 8.08.0. The start-up timer that puts a

@@ -1,8 +1,8 @@
 {
-  "version_name": "8.08.1",
-  "version_code": 83,
+  "version_name": "8.09.0",
+  "version_code": 84,
   "title": "Update to the latest version",
-  "changelog": "The game speaks the moment, not the queue: a line that waited more than three seconds is dropped, so a fast round of tree decorating or a fight no longer ends in a backlog read out over what is happening now. A full health bar is no longer read aloud after every blow — the monster's health is, and a companion's strike now names the monster it hit. Continue with Google opens Google in the same tap on the phone, and the Player ID and PIN sign-in sits beside it. Opening the game with a hero already in a room goes straight back into that room, instead of the start screen. The start-up timer that puts a returning hero back in his room now stays out of the way on an automated page, and a failed test run keeps its log where it can be read.",
+  "changelog": "A double tap on the game now opens a small card of words — the commands the game answers to, each with its meaning in the chosen language — with the voice switch and a way into all settings. It never opens the text log. In the gesture interface the double tap still belongs to the gesture layer. A new adventure now offers three names, made when the character screen opens, and one tap puts the chosen name in the field as if it had been typed.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

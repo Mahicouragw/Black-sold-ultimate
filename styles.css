@@ -1161,6 +1161,90 @@ html[data-interface-mode="blind"] .pulse { animation:none; }
 .sweet-row { margin:8px 0; }
 .sweet-row .chips .chip { color:var(--text); background:var(--bg-medium); border:1px solid var(--border); }
 
+/* 8.09.0 — the words panel. A double tap on the world opens it; the dot in the
+   corner is the door for a player who has not been told about the double tap.
+   Both are quiet on purpose: the game is the screen, not this card. */
+#words-dot {
+    position: fixed;
+    left: 6px;
+    bottom: 6px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(12, 14, 22, 0.35);
+    opacity: 0.35;
+    z-index: 40;
+    cursor: pointer;
+}
+#words-dot:hover,
+#words-dot:focus-visible {
+    opacity: 0.9;
+}
+#words-panel {
+    max-width: 560px;
+    width: calc(100% - 24px);
+    max-height: 78vh;
+    overflow-y: auto;
+    z-index: 60;
+}
+#words-panel .words-list {
+    margin: 8px 0 14px;
+}
+#words-panel .words-row {
+    margin: 0 0 6px;
+    line-height: 1.35;
+}
+#words-panel .words-row strong {
+    color: #ffd479;
+    font-weight: 600;
+}
+#words-panel .words-settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 10px;
+}
+@media (max-width: 520px) {
+    #words-panel {
+        max-height: 84vh;
+    }
+}
+
+/* 8.09.0 — three names, made when the character screen opens. */
+.name-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 6px 0 10px;
+}
+.name-choices-label {
+    opacity: 0.8;
+    font-size: 0.92em;
+}
+.name-chip {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.name-chip:hover,
+.name-chip:focus-visible {
+    border-color: #ffd479;
+    background: rgba(255, 212, 121, 0.12);
+}
+.name-chip-more {
+    opacity: 0.75;
+    font-style: italic;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    8.04.0 — THE SIGHTED SKIN
    A picture of a game rather than a form. Everything here is scoped to
