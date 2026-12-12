@@ -1858,6 +1858,25 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.09.1 The double tap on a button opens nothing
+
+**The owner's correction, and the real cause.** He tapped a button twice and the
+text narration panel opened by itself. 7.99.0 had tried to stop this and could
+not: it read `event.detail`, the browser's own double-click counter, and a phone
+tap does not always set that counter — so on the phone the second press looked
+exactly like a first one and the button ran twice. `no-double-press-v810.js`
+counts time instead: two presses on the same control inside half a second are
+one gesture, and if the first press opened a panel, the gesture is undone — the
+panel closes and the second press never reaches the control. Two quick presses on
+a button that opens nothing are left alone, because Attack twice really is two
+attacks. On the world, away from controls and panels, the same timing asks for
+the words card.
+
+**Wired, this time.** `name-choices-v809.js` was written for 8.09.0 but never
+added to the page, so the three names existed in the build and not in the game.
+It is in `index.html` now, with `no-double-press-v810.js`, and both are in the
+precache list.
+
 ## v8.09.0 The double tap opens the words, and a new adventure offers three names
 
 **A double tap on the world opens the words.** The owner asked for this twice: a

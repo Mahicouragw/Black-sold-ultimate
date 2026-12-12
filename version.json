@@ -1,8 +1,8 @@
 {
-  "version_name": "8.09.0",
-  "version_code": 84,
+  "version_name": "8.09.1",
+  "version_code": 85,
   "title": "Update to the latest version",
-  "changelog": "A double tap on the game now opens a small card of words — the commands the game answers to, each with its meaning in the chosen language — with the voice switch and a way into all settings. It never opens the text log. In the gesture interface the double tap still belongs to the gesture layer. A new adventure now offers three names, made when the character screen opens, and one tap puts the chosen name in the field as if it had been typed.",
+  "changelog": "A double tap on a button no longer opens a panel by itself. The old guard read the browser's double-click counter, which a phone's tap does not always set; the rule is now about time — two presses on the same control inside half a second are one gesture, and if the first press opened a panel the gesture is undone. Attack twice in a row still attacks twice. The three names on a new adventure are now actually loaded by the page, and the words card opens from a double tap on the world on a phone as well.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"
