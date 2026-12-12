@@ -169,23 +169,28 @@
         await this.narrate(`${attackerName} attacks but ${targetName} dodged the attack.`, 'normal', ['attack', 'miss']);
       } else {
         const reaction = /goblin/i.test(targetName) ? ['goblin-reaction'] : [];
-        await this.narrate(`You hit ${targetName} for ${damage} damage${isCrit ? ' with a critical strike' : ''}.`, 'normal', ['attack', 'weapon-hit'], reaction);
-        if (remainingHealth > 0) await this.narrate(`${targetName} has ${remainingHealth} health remaining.`);
+        // 8.10.0 — the blow and what is left of the monster are one sentence, so a
+        // round reads as: my action, what it did, whose turn is next.
+        const left = remainingHealth > 0 ? ` ${targetName} has ${remainingHealth} health left.` : '';
+        await this.narrate(`You hit ${targetName} for ${damage} damage${isCrit ? ' with a critical strike' : ''}.${left}`, 'normal', ['attack', 'weapon-hit'], reaction);
       }
     },
 
     async monsterAttack(monsterName, damage, isMiss, playerRemainingHealth) {
+      // 8.10.0 — the hero's own health is not announced after a blow. A sentence
+      // about what the monster did is news; a number about the player, repeated
+      // every round, is noise on top of the line that matters. The number is in
+      // the health bar, and the game says it when it is low.
       if (isMiss) {
         await this.narrate(`${monsterName} attacks but you blocked the attack.`, 'normal', ['monster-roar', 'miss']);
       } else {
         await this.narrate(`${monsterName} hits you for ${damage} damage.`, 'normal', ['monster-roar', 'monster-hit']);
-        await this.narrate(`You have ${playerRemainingHealth} health remaining.`);
       }
     },
 
     async healingSpell(healAmount, newHealth) {
+      // The healing is said once, with the amount that was restored.
       await this.narrate(`Your healing spell restores ${healAmount} health.`, 'normal', ['magic', 'heal']);
-      await this.narrate(`You now have ${newHealth} health.`);
     },
 
     async monsterDefeat(monsterName) {

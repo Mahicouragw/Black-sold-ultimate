@@ -49,6 +49,12 @@ async function ready(t, { owner = true, list = [] } = {}) {
     w.Game.createCharacter(false);
     w.OnlineSystem.linked = true;
     w.OnlineSystem.ready = true;
+    // 8.10.0 — the studio now waits for the sound engine's verdict before it
+    // speaks, so a test can outlive a presence sync that has no server. Give it
+    // one that answers instead of throwing into the void.
+    w.OnlineSystem.client = {
+        from: () => ({ update: () => ({ eq: async () => ({ error: null }) }) })
+    };
     w.OnlineSystem.user = {
         id: 'owner-uid', email: 'owner@example.com',
         getToken: async () => 'id-token', getIdToken: async () => 'id-token'
@@ -231,7 +237,11 @@ test('hearing the chosen sound speaks about that sound', async t => {
     target.value = 'door';
     target.dispatchEvent(new w.Event('change'));
     w.document.getElementById('sound-studio-audition').click();
-    await wait(30);
+    // 8.10.0 — the studio waits for the engine to say whether a sound was heard,
+    // so the verdict arrives a moment after the tap rather than instantly. In the
+    // test page there is no speaker at all, which is exactly why it must not claim
+    // to have played.
+    await wait(1600);
     assert.match(w.document.getElementById('sound-studio-status').textContent, /door/i);
 });
 

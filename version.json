@@ -1,8 +1,8 @@
 {
-  "version_name": "8.09.1",
-  "version_code": 85,
+  "version_name": "8.10.0",
+  "version_code": 86,
   "title": "Update to the latest version",
-  "changelog": "A double tap on a button no longer opens a panel by itself. The old guard read the browser's double-click counter, which a phone's tap does not always set; the rule is now about time — two presses on the same control inside half a second are one gesture, and if the first press opened a panel the gesture is undone. Attack twice in a row still attacks twice. The three names on a new adventure are now actually loaded by the page, and the words card opens from a double tap on the world on a phone as well.",
+  "changelog": "One battle now reads as one story, in one voice. The announcement is said once, in the language chosen in Settings — the second, English reading is gone, and so is the line about your initiative, which you never asked for. Each action is said once, in order: your blow, then your companion's — and a companion strike is just the name, the strike and the damage to the named monster (or the word miss when it misses; a failed spell says the companion's name, the spell's name and that it failed), then what the monster did. Nothing is announced about your health after a blow; the monster's health rides on the hit that took it. Companion experience is counted as monsters fall and announced once, as a total, when the fight is over. Speech no longer waits: a line older than three seconds is dropped before it is even translated, so walking three seconds ago is never read out to you in a fight. Sound effects you published in the Sound Studio are now the first choice for their cue, with nothing said about playing unless a sound was actually heard, and the way into spoken gesture controls lives in Settings instead of floating on the home screen.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

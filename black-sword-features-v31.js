@@ -397,9 +397,9 @@
             const p = this.state.player;
             p.initiative = p.initiative || 10;
             prevStart(name, queued);
-            if (this.state.enemy && (p.initiative || 0) >= 16) {
-                this.addNarrative('Your initiative is high. You strike first.', 'combat');
-            }
+            // 8.10.0 — the order of blows is a rule of the game, not news. The
+            // owner asked why the game told him his initiative was high; it no
+            // longer does. Initiative still decides who strikes first.
         };
 
         const prevEnter = G.enterLocation.bind(G);

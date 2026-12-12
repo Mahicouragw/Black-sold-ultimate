@@ -1,2 +1,1 @@
-window.APP_VERSION = '8.09.1';
-window.APP_BUILD = '2026.11.20';
+window.APP_VERSION = '8.10.0';

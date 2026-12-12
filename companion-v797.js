@@ -161,10 +161,14 @@
         base.award = function (game_, amount) {
             const gameNow = companionsGame(game_);
             const xp = Math.max(1, Math.round(Number(amount) || 1));
+            // 8.10.0 — one sentence for the whole fight, not one per companion per
+            // monster. The owner asked why experience is announced the moment a
+            // monster falls; the total belongs to the end of the battle.
+            const paid = [];
             for (const companion of base.companions(gameNow)) {
                 if (!base.isHere(companion, gameNow)) continue;
                 companion.xp += xp;
-                base.say(gameNow, `${companion.name} earns ${xp} experience.`);
+                paid.push(companion.name);
                 const needed = companion.level * 30;
                 if (companion.xp < needed) continue;
                 companion.xp -= needed;
@@ -179,7 +183,29 @@
                 window.MusicSystem?.playSFX?.('levelup');
                 base.say(gameNow, Companion.growthLine(companion), 'treasure');
             }
+            if (paid.length) {
+                const names = paid.length === 1 ? paid[0] : `${paid.slice(0, -1).join(', ')} and ${paid[paid.length - 1]}`;
+                base.say(gameNow, `The battle gives ${xp} experience to ${names}.`, 'system');
+            }
             gameNow.save?.();
+        };
+
+        /**
+         * 8.10.0 — pay the companions when the fight is over.
+         *
+         * <p>What a monster is worth is counted as it falls; it is said once, as a
+         * total, when no monster is left standing. A fight the hero runs from pays
+         * what was earned before the running.
+         */
+        base.flushXp = function (game_) {
+            const gameNow = companionsGame(game_);
+            const bank = Math.max(0, Math.round(Number(gameNow._companionXpBank) || 0));
+            if (!bank) return 0;
+            const state = gameNow.state || {};
+            if (state.inCombat && (state.enemy?.hp || 0) > 0) return 0; // the fight goes on
+            gameNow._companionXpBank = 0;
+            base.award(gameNow, bank);
+            return bank;
         };
 
         /* ── anything can be handed over ──────────────────────────────────── */
@@ -284,7 +310,7 @@
             const applied = gameNow.applyEnemyDamage?.(damage, companion.name) ?? damage;
             window.MusicSystem?.playSFX?.('attack');
             gameNow.updateEnemyHUD?.();
-            return base.say(gameNow, `${companion.name} hits ${enemy.name}${weapon} for ${applied} damage.`);
+            return base.say(gameNow, `${companion.name} strikes ${enemy.name} for ${applied} damage.`);
         };
 
         /** What makes this trade this trade — and it grows with the level. */
@@ -297,21 +323,21 @@
             if (trade === 'Warrior' && Math.random() < chance) {
                 // Shield Wall: the next blow aimed at the hero lands on the shield instead.
                 gameNow.state.companionGuard = companion.name;
-                return base.say(gameNow, `${companion.name} raises a shield wall and stands in front of you. The next blow will find the shield, not you.`);
+                return base.say(gameNow, `${companion.name} raises a shield wall in front of you.`);
             }
             if (trade === 'Rogue' && pct <= 0.5 && Math.random() < chance) {
                 const damage = Math.round(this.damageOf(companion) * 1.6);
                 const applied = gameNow.applyEnemyDamage?.(damage, companion.name) ?? damage;
                 window.MusicSystem?.playSFX?.('attack');
                 gameNow.updateEnemyHUD?.();
-                return base.say(gameNow, `${companion.name} slips behind ${enemy.name} and finds the gap in its guard for ${applied} damage.`, 'combat');
+                return base.say(gameNow, `${companion.name} strikes ${enemy.name} for ${applied} damage.`, 'combat');
             }
             if (trade === 'Ranger' && pct >= 0.85 && Math.random() < chance) {
                 const damage = Math.round(this.damageOf(companion) * 1.35);
                 const applied = gameNow.applyEnemyDamage?.(damage, companion.name) ?? damage;
                 window.MusicSystem?.playSFX?.('attack');
                 gameNow.updateEnemyHUD?.();
-                return base.say(gameNow, `${companion.name} looses an arrow before ${enemy.name} has closed the distance, for ${applied} damage.`, 'combat');
+                return base.say(gameNow, `${companion.name} strikes ${enemy.name} for ${applied} damage.`, 'combat');
             }
             if (trade === 'Mage' && Math.random() < chance && companion.mp >= 3) {
                 const damage = this.damageOf(companion, { spell: true });
@@ -319,7 +345,7 @@
                 const applied = gameNow.applyEnemyDamage?.(damage, companion.name) ?? damage;
                 window.MusicSystem?.playSFX?.('magic');
                 gameNow.updateEnemyHUD?.();
-                return base.say(gameNow, `${companion.name} draws a spark out of the air and puts it through ${enemy.name} for ${applied} damage.`, 'magic');
+                return base.say(gameNow, `${companion.name} strikes ${enemy.name} for ${applied} damage.`, 'magic');
             }
             return null;
         };
@@ -331,7 +357,7 @@
             const chance = this.spellChance(companion, spell);
             companion.mp = Math.max(0, companion.mp - 4);
             if (Math.random() > chance) {
-                return base.say(gameNow, `${companion.name} reaches for ${spell}, and it slips away.`);
+                return base.say(gameNow, `${companion.name} casts ${spell}. It fails.`);
             }
             const missing = companion.maxHp - companion.hp;
             const amount = Math.min(missing, this.healOf(companion));
@@ -346,7 +372,7 @@
             const chance = this.spellChance(companion, spell);
             companion.mp = Math.max(0, companion.mp - 5);
             if (Math.random() > chance) {
-                return base.say(gameNow, `${companion.name} begins ${spell}, and the words come apart.`);
+                return base.say(gameNow, `${companion.name} casts ${spell} at ${enemy.name}. It fails.`);
             }
             const damage = this.damageOf(companion, { spell: true });
             const applied = gameNow.applyEnemyDamage?.(damage, companion.name) ?? damage;
@@ -363,7 +389,7 @@
             const chance = this.spellChance(companion, spell);
             companion.mp = Math.max(0, companion.mp - 4);
             if (Math.random() > chance) {
-                return base.say(gameNow, `${companion.name} reaches out to you with ${spell}, and it slips away.`, 'combat');
+                return base.say(gameNow, `${companion.name} casts ${spell} on you. It fails.`, 'combat');
             }
             const missing = Number(hero.maxHp) - Number(hero.hp);
             const amount = Math.min(missing, this.healOf(companion));

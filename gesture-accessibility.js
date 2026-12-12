@@ -49,7 +49,25 @@
     const opposite = direction => spin(direction, 4);
     const DIAGONAL_SPEECH = 'To walk diagonally: tap the compass buttons north-east, north-west, south-east or south-west, type or say north east, or turn on Corner swipes walk diagonally in narrator settings. With that setting on, swipe up-right for north-east, up-left for north-west, down-right for south-east and down-left for south-west. The four menus those corners used to open stay in the visible controls list.';
     for (const key of Object.keys(defaults)) if (names[saved.map?.[key]]) settings.map[key] = saved.map[key];
-    const persist = () => write(KEY, settings);
+    const persist = () => { write(KEY, settings); markReader(); };
+
+    /**
+     * 8.10.0 — who is reading the log.
+     *
+     * <p>This layer speaks every line that reaches the log, but only while the
+     * player has asked for built-in narration. `Game.emitGameEvent` asks this flag
+     * before it speaks, so a line is read by one reader and never by two — which
+     * is what the owner heard as two voices, one of them English. With narration
+     * off this flag is false and the event speaks for itself.
+     */
+    const markReader = () => {
+        window.NarrativeReader = window.NarrativeReader || { installed: false };
+        window.NarrativeReader.installed = true;
+        window.NarrativeReader.source = 'gesture';
+        window.NarrativeReader.active = Boolean(settings.narration);
+        return window.NarrativeReader.active;
+    };
+    markReader();
     const visible = el => {
         if (!el) return false;
         for (let n = el; n && n !== document; n = n.parentElement) {
@@ -74,6 +92,13 @@
     // emitGameEvent and the professional timeline also feed it; queue deduplication
     // prevents those callers from speaking a second copy of the same event.
     const oldNarrative = G.addNarrative;
+    // 8.10.0 — one voice. This wrapper is the game's reader: it speaks every line
+    // that reaches the log, in the language the player chose, through the shared
+    // queue. A module that wants to be heard should write a line, not speak one;
+    // `Game.emitGameEvent` asks this flag before it speaks, so no sentence is ever
+    // read by two readers — which is exactly what the owner heard as two voices,
+    // one of them English.
+    markReader();
     G.addNarrative = function(text, type) {
         const result = oldNarrative.call(this, text, type);
         if (!this._audioNarrationHandled && settings.narration && !UI.suppressLocation && !(UI.walking && (type === 'location' || /^Available directions:/.test(String(text))))) {
@@ -426,8 +451,9 @@
             if (token === 'circle') return this.turn(4);
         },
         enable() {
-            if ($('gesture-launch')) document.body.append($('gesture-launch'));
-            settings.narration = true; persist(); A.init(); A.setVoiceEnabled(true); A.resumeVoice();
+            // Keep it where it belongs: if Settings holds it, it stays in Settings.
+            if ($('gesture-launch') && !$('gesture-launch').closest('.settings-card')) document.body.append($('gesture-launch'));
+            settings.narration = true; persist(); markReader(); A.init(); A.setVoiceEnabled(true); A.resumeVoice();
             window.InterfaceMode?.apply('blind');
             this.sync();
             speak('Accessible Gesture Mode. Built-in speech does not need TalkBack. Swipe up or down in menus, double tap to choose, swipe left to go back. Two finger swipe cancels.');
@@ -1396,7 +1422,15 @@
     function init() {
         if ($('gesture-interface')) return;
         document.addEventListener('click', event => { if (event.target.closest?.('button')) A.playSFX('click'); }, { passive: true });
-        const launch = document.createElement('button'); launch.id = 'gesture-launch'; launch.type = 'button'; launch.textContent = 'Start spoken gesture controls'; launch.onclick = () => UI.enable(); (visible($('interface-mode-dialog')) ? $('interface-mode-dialog').querySelector('.interface-mode-card') : document.body).append(launch);
+        // 8.10.0 — the owner's rule: nothing floats on the home screen that he has to
+        // understand before he can play. The way into spoken gesture controls lives
+        // in Settings, where a player looks for a switch, not pinned to the corner of
+        // every screen. The spoken guide and gesture reference live beside it.
+        const launch = document.createElement('button'); launch.id = 'gesture-launch'; launch.type = 'button';
+        launch.className = 'menu-btn'; launch.textContent = 'Start spoken gesture controls';
+        launch.onclick = () => UI.enable();
+        const launchHome = $('settings-panel .settings-card') || $('interface-mode-dialog .interface-mode-card');
+        (launchHome || document.body).append(launch);
         const overlay = document.createElement('section'); overlay.id = 'gesture-interface'; overlay.hidden = true; overlay.setAttribute('aria-label', 'Accessible gesture controls');
         overlay.innerHTML = '<h2 id="gesture-heading">World gestures</h2><p id="gesture-selection"></p><div id="gesture-pad" tabindex="0" role="group" aria-label="Gesture surface. Swipe to move or browse menus. Double tap chooses. Two finger swipe cancels.">Gesture surface</div><div class="gesture-toolbar"><button id="gesture-all">Game controls</button><button id="gesture-back">Back / Cancel</button><button id="gesture-stop">Stop walking</button><button id="gesture-repeat">Repeat</button><button id="gesture-pause">Pause speech</button><button id="gesture-resume">Resume speech</button><button id="gesture-prefs">Narrator settings</button><button id="gesture-help">Gesture reference</button></div><p id="gesture-speech-status" role="status">Tap Test narrator if you do not hear speech. Browser voices may require installed device voice data.</p>';
         document.body.append(overlay);

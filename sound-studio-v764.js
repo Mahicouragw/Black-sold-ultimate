@@ -199,16 +199,36 @@
         return target;
     }
 
-    function audition() {
+    async function audition() {
         const target = describeTarget() || String(el('sound-studio-cue')?.value || '').trim().toLowerCase();
         if (!target) { speak('Choose a sound first, then you can hear it.', true); el('sound-studio-target')?.focus(); return; }
         const track = system().music?.[target];
-        let played = false;
+        if (track) {
+            let played = false;
+            try { played = Boolean(window.MusicSystem?.playTrack?.(target)); } catch { played = false; }
+            speak(played ? `Playing ${target} as the game has it now.` : `${target} could not be played here.`, true);
+            return;
+        }
+        // 8.10.0 — hear it, then say truthfully whether it was heard. The old
+        // version asked the player to believe a promise.
+        let answer = { played: false, reason: 'The sound engine is not loaded.' };
         try {
-            played = track ? Boolean(window.MusicSystem?.playTrack?.(target)) : Boolean(window.MusicSystem?.playSFX?.(target));
-        } catch { played = false; }
-        if (played) speak(`Playing ${target} as the game has it now.`, true);
-        else speak(`${target} could not be played here. It is still the sound you would replace.`, true);
+            answer = window.MusicSystem?.playCue ? await window.MusicSystem.playCue(target)
+                : { played: false, reason: 'This build cannot report whether the sound was heard.' };
+        } catch { answer = { played: false, reason: 'The sound engine refused.' }; }
+        if (answer.played) { speak(`Playing ${target}.`, true); return; }
+        // If his published list could not be read, that is the real cause, and he
+        // can act on it: the studio tries the list again right now.
+        const custom = window.CustomAudio?.status?.();
+        if (custom?.failed) {
+            await window.CustomAudio?.load?.({ announce: false });
+            const again = window.CustomAudio?.status?.();
+            speak(again?.loaded
+                ? `Your published sounds were reloaded. Choose ${target} again to hear it.`
+                : `Your published sounds could not be read, so your own recording of ${target} is not here. ${answer.reason}`, true);
+            return;
+        }
+        speak(`${target} did not play. ${answer.reason} It is still the sound you would replace.`, true);
     }
 
     function bindSearch() {
@@ -322,6 +342,10 @@
         reader.onload = () => {
             player.src = String(reader.result);
             player.hidden = false;
+            // 8.10.0 — the recording plays as soon as it is chosen. The owner
+            // picked a file and heard nothing because the player waited for a
+            // second press he was never told about.
+            player.play?.().catch(() => { /* he can still press play */ });
         };
         reader.readAsDataURL(file);
         const name = el('sound-studio-cue');

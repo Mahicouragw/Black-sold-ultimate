@@ -36,9 +36,18 @@
                 if (track) { track.src = row.url; applied.push(row.cue); }
                 continue;
             }
-            // A published cue may replace a built-in sound or add a new one.
-            system.sfx[row.cue] = [row.url];
+            // 8.10.0 — the owner's recording is the first choice, and the built-in
+            // recordings stay behind it. Before, his file replaced the list
+            // outright: if the phone could not read his file, the cue went silent
+            // and the studio still said "Playing".
+            system.sfxPublished = system.sfxPublished || {};
+            system.sfxPublished[row.cue] = row.url;
+            // What the cue sounded like before his recording replaced it, kept so a
+            // file the phone cannot read is never silence.
+            system.sfxFallbacks = system.sfxFallbacks || {};
+            system.sfxFallbacks[row.cue] = (system.sfx[row.cue] || []).filter(src => src !== row.url);
             system.sfxBuffers[row.url] = undefined;
+            system.sfx[row.cue] = [row.url];
             applied.push(row.cue);
         }
         state.applied = applied;
@@ -58,8 +67,11 @@
             const applied = apply(cues);
             if (announce && applied.length) tell(`${applied.length} published sound${applied.length === 1 ? '' : 's'} loaded from the studio.`);
             return cues;
-        } catch {
+        } catch (error) {
             state.failed = true;
+            state.error = String(error?.message || error || 'list unavailable');
+            // 8.10.0 — a failure here is the reason a published recording never
+            // plays, so it is kept and shown in the studio instead of vanishing.
             return state.cues;
         }
     }
@@ -68,6 +80,7 @@
         return {
             loaded: state.loaded,
             failed: state.failed,
+            error: state.error || '',
             count: state.cues.length,
             applied: [...state.applied],
             cues: state.cues.map(row => ({ ...row }))
