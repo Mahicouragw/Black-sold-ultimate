@@ -897,8 +897,12 @@ test('(63) one player action grants exactly one monster turn', async t => {
     assert.equal(turns, 1, 'no double monster turns');
 });
 
-test('(64) combat ends and the hero is restored when HP reaches zero', async t => {
+test('(64) combat ends and an Arko hero is restored when HP reaches zero', async t => {
+    // 8.11.0 — the owner's rule: an Arko hero survives death at the temple, and a
+    // hero who is not Arko is gone for good. This case is the Arko half; the
+    // death rule itself is covered by tests/death-rules-v811.test.mjs.
     const { window } = await liveGame(t), G = window.Game;
+    G.state.player.mode = 'archo';
     G.startCombat('root goblin');
     G.state.sacred.enemyQueue = [];
     G.state.enemy.hp = G.state.enemy.maxHp = 99999;
@@ -908,6 +912,7 @@ test('(64) combat ends and the hero is restored when HP reaches zero', async t =
     assert.equal(G.state.inCombat, false, 'combat must end on death');
     assert.equal(G.state.player.hp, G.state.player.maxHp, 'HP fully restored');
     assert.equal(G.state.player.mp, G.state.player.maxMp, 'MP fully restored');
+    assert.equal(G.state.location, 'grand_temple', 'the spirit is carried to the temple');
 });
 
 test('(65) a healer monster heals the weakest wounded ally and spends MP', async t => {

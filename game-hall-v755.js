@@ -52,6 +52,12 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
     'hall.onlyHere.blackjack': ['Blackjack is played against the dealer for now. A game with a friend on another phone is offered for Snakes & Ladders and Chess.', 'బ్లాక్‌జాక్ ఇప్పుడు డీలర్‌తో ఆడుతారు. మరో ఫోన్‌లోని స్నేహితుడితో ఆట పాములు నిచ్చెనలు మరియు చదరంగానికి ఉంది.', 'ब्लैकजैक अभी डीलर के साथ खेला जाता है। दूसरे फ़ोन पर दोस्त के साथ खेल साँप सीढ़ी और शतरंज के लिए है।'],
     'hall.needServer': ['The online games room is not answering, so a match cannot be shared just now. You can play against the computer. Settings, Check online games, says which part is missing.', 'ఆన్‌లైన్ ఆటల గది సమాధానం ఇవ్వడం లేదు, కాబట్టి ఇప్పుడు మ్యాచ్ పంచుకోలేము. మీరు కంప్యూటర్‌తో ఆడవచ్చు. సెట్టింగ్‌లలో ఆన్‌లైన్ ఆటల తనిఖీ ఏ భాగం లేదో చెబుతుంది.', 'ऑनलाइन खेल कक्ष उत्तर नहीं दे रहा, इसलिए अभी मैच साझा नहीं हो सकता। आप कंप्यूटर के साथ खेल सकते हैं। सेटिंग्स में ऑनलाइन खेल जाँच बताती है कि कौन-सा हिस्सा नहीं है।'],
     'hall.pickFriend': ['Choose at least one player to invite.', 'ఆహ్వానించడానికి కనీసం ఒక ఆటగాడిని ఎంచుకోండి.', 'बुलाने के लिए कम से कम एक खिलाड़ी चुनें।'],
+    // 8.11.0 — the buttons speak the chosen language too. They were drawn from
+    // English literals, so a Telugu player read "Accept" and "Decline" in the one
+    // place where a decision is made for them.
+    'hall.accept': ['Accept', 'అంగీకరించు', 'स्वीकारें'],
+    'hall.decline': ['Decline', 'తిరస్కరించు', 'अस्वीकारें'],
+    'hall.checkOnline': ['Check online games', 'ఆన్‌లైన్ ఆటలను తనిఖీ చేయి', 'ऑनलाइन खेल जाँचें'],
     'hall.nobody': ['No other players are in the game hall right now.', 'ప్రస్తుతం గేమ్ హాల్‌లో ఇతర ఆటగాళ్లు ఎవరూ లేరు.', 'अभी गेम हॉल में कोई और खिलाड़ी नहीं है।'],
     'hall.waiting': ['Match created. Waiting for the invited players to answer.', 'మ్యాచ్ సృష్టించబడింది. ఆహ్వానించిన ఆటగాళ్ల సమాధానం కోసం వేచి ఉన్నాం.', 'मैच बन गया। बुलाए गए खिलाड़ियों के जवाब का इंतज़ार है।'],
     'hall.invited': ['{name} was invited.', '{name} ను ఆహ్వానించారు.', '{name} को बुलाया गया।'],
@@ -289,6 +295,11 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
     /** Which part of the way to another player is missing, in plain words. */
     offlineReason() {
       const Server = window.BSUServer;
+      // 8.11.0 — ask the engine before accusing it. `canCall()` knows about a
+      // transport and about a signed-in player; this sentence used to be written
+      // from a missing address alone, so a hall that could reach its server still
+      // told the player that games with another player were not connected.
+      if (Server?.canCall?.()) return this.lastError || 'hall.needServer';
       if (!Server || !Server.url) return 'hall.needServer';
       if (!Server.user?.()) return 'hall.needSignIn';
       return 'hall.needServer';
@@ -351,15 +362,24 @@ import { chooseMove, describeMove } from './chess-ai-v755.js';
       const box = $('h755-players'), invites = $('h755-invites');
       if (box) {
         const single = this.type === 'chess';
-        box.innerHTML = !this.serverReady() ? `<p>${esc(tr(this.offlineReason()))}</p>`
+        // 8.11.0 — the way forward is beside the problem: one press asks the online
+        // doctor which part is missing and says so in the same words as Settings.
+        box.innerHTML = !this.serverReady() ? `<p>${esc(tr(this.offlineReason()))}</p>
+          <button type="button" class="action-btn" data-check-online>${esc(tr('hall.checkOnline'))}</button>`
           : this.lobby.players.length ? this.lobby.players.map(p => `<label class="h755-friend"><input type="${single ? 'radio' : 'checkbox'}" name="h755-friend" value="${esc(p.pid)}" ${p.busy ? 'disabled' : ''}> ${esc(p.name)}${p.busy ? ' (in a game)' : ''}</label>`).join('')
           : `<p>${esc(tr('hall.nobody'))}</p>`;
         const create = $('h755-create'); if (create) create.disabled = !this.serverReady();
+        box.querySelector('[data-check-online]')?.addEventListener('click', async () => {
+          try {
+            const result = await window.OnlineDoctor?.run?.();
+            if (result?.verdict) this.say(result.verdict, { wait: false });
+          } catch { this.say(tr(this.offlineReason()), { wait: false }); }
+        });
       }
       if (invites) {
         invites.innerHTML = this.lobby.invites.map(i => `<p class="h755-invite">${esc(tr('hall.invite.got', { host: i.host, game: tr('hall.game.' + i.game) }))}
-          <button type="button" class="action-btn" data-accept="${esc(i.match_id)}">Accept</button>
-          <button type="button" class="menu-btn" data-decline="${esc(i.match_id)}">Decline</button></p>`).join('');
+          <button type="button" class="action-btn" data-accept="${esc(i.match_id)}">${esc(tr('hall.accept'))}</button>
+          <button type="button" class="menu-btn" data-decline="${esc(i.match_id)}">${esc(tr('hall.decline'))}</button></p>`).join('');
         invites.querySelectorAll('[data-accept]').forEach(b => b.addEventListener('click', () => this.respond(b.dataset.accept, true)));
         invites.querySelectorAll('[data-decline]').forEach(b => b.addEventListener('click', () => this.respond(b.dataset.decline, false)));
       }

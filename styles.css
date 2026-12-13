@@ -1246,6 +1246,74 @@ html[data-interface-mode="blind"] .pulse { animation:none; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   8.11.0 — THE LANGUAGE QUESTION AND THE FALLEN HERO
+   The first thing a new player meets is one question with three answers, each
+   in its own script and large enough to hit with a thumb. A fallen hero reads
+   as fallen on the roster rather than looking like a hero who can be played.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.language-first-card {
+    display: block;
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 2px solid #c9a227;
+    border-radius: 12px;
+    background: rgba(20, 32, 46, 0.92);
+    text-align: center;
+}
+
+.language-first-card.hidden { display: none; }
+
+.language-first-card h1 {
+    font-size: 1.1rem;
+    margin: 0 0 6px;
+    color: #ffd479;
+}
+
+.language-first-card p {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+}
+
+.language-first-choices {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 6px;
+}
+
+.language-first-choices .menu-btn {
+    min-height: 64px;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+}
+
+#language-first-status {
+    min-height: 1.4em;
+}
+
+#language-first-status:lang(te) {
+    font-size: 1.1rem;
+}
+
+.hero-card.hero-fallen {
+    border-color: #7a2f2f;
+    background: rgba(60, 18, 18, 0.55);
+}
+
+.hero-card.hero-fallen h3 {
+    color: #e7b7b7;
+    text-decoration: line-through;
+}
+
+.hero-card.hero-fallen .system {
+    color: #ffc9c9;
+}
+
+@media (max-width: 520px) {
+    .language-first-choices .menu-btn { min-height: 72px; font-size: 1.2rem; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    8.04.0 — THE SIGHTED SKIN
    A picture of a game rather than a form. Everything here is scoped to
    html[data-skin="sighted"], which the skin module only sets when the interface

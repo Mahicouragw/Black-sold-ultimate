@@ -658,7 +658,7 @@ const Game = {
             const card=document.createElement('article');card.className=`hero-card ${id===roster.activeHeroId?'active':''}`;card.setAttribute('role','listitem');card.setAttribute('aria-label',`${name}, level ${p.level||1}, ${loc}, hero ID ${id}`);
             card.innerHTML=`<h3>${this.escapeHTML(name)}</h3>
                 <p>${this.escapeHTML(p.race||'Unknown')} ${this.escapeHTML(p.class||'Adventurer')} • Level ${p.level||1}</p>
-                <p>Mode: ${p.mode==='archo'?'Archo / Permanent Hero':p.mode==='hardcore'?'Hardcore / Temple Revival':'Standard / Temple Revival'}${p.pendingTempleRevival?' • Spirit awaiting Auralis':''}</p>
+                <p>Mode: ${p.dead&&p.mode!=='archo'?'Fallen — gone for good':p.mode==='archo'?'Arko — the temple calls the spirit back':p.mode==='hardcore'?'Hardcore — death is final':'Standard — death is final'}${p.pendingTempleRevival?' • Spirit awaiting Auralis':''}</p>
                 <p>Health ${p.hp||0}/${p.maxHp||0} • Magic ${p.mp||0}/${p.maxMp||0}</p>
                 <p>STR ${p.str||0} • DEX ${p.dex||0} • INT ${p.int||0} • WIS ${p.wis||0}</p>
                 <p>Location: ${this.escapeHTML(loc)}</p><p class="hero-stable-id">Hero ID: <code>${this.escapeHTML(id)}</code></p>`;
@@ -3825,7 +3825,7 @@ const Game = {
         this.save();
         setTimeout(() => {
             document.getElementById('final-stats').innerHTML = `
-                <p>Mode: ${p.mode==='archo'?'Archo / Permanent Hero':p.mode==='hardcore'?'Hardcore':'Standard'}</p>
+                <p>Mode: ${p.mode==='archo'?'Arko — survived at the temple':p.mode==='hardcore'?'Hardcore — death is final':'Standard — death is final'}</p>
                 <p>Auralis is waiting at the Grand Temple. Revival will remove 25% of eligible carried item units and report only what was lost.</p>
                 <p>Level: ${p.level}</p><p>Enemies Slain: ${this.state.kills}</p><p>Quests Completed: ${this.state.completedQuests.length}</p>`;
             const retry=document.querySelector('#gameover-screen .menu-btn');if(retry){retry.disabled=false;retry.textContent='Walk Spirit to Auralis Temple';retry.onclick=()=>{this.showScreen('game-screen');this.enterLocation('grand_temple');};}
