@@ -1858,6 +1858,40 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.11.0 The language question, and what death means
+
+**Asked once, before the game.** The language lived in Settings, so a Telugu
+player met an English game and had to go looking. It is now the first thing a new
+player sees: one question, three answers, each written in its own script —
+తెలుగు, English, हिन्दी — and each read aloud in that language, so a player who
+does not read English still knows which button is theirs. The answer is stored
+with the answer itself (`black_sword_language_asked`), so the question is never
+asked twice, not after an update and not after signing in. A player who has
+already chosen a language has already answered; the question is recorded as
+answered rather than shown again.
+
+**The Arko rule of death.** Until now every hero was carried to the Grand Temple
+and revived at the cost of a quarter of the carried items, so death had no
+weight. The owner's rule now:
+
+| Hero | Death |
+| --- | --- |
+| **Arko** (`mode: archo`) | The spirit is called to the Grand Temple; `pray revive` at Auralis returns the body. Death is survived at the temple. |
+| Standard, Hardcore | Death is final. The hero is gone for good, the roster keeps them as **Fallen**, and the name is **unclaimed** on the server, so a new adventure may carry it. |
+
+A fallen hero cannot be revived, played, or walked to the temple, in any of the
+ways the game offers — each refusal says why in one sentence. The old mode label
+that called Arko "Permanent Hero" is gone; the mode list now says what each mode
+means.
+
+**The hall stops accusing itself.** `offlineReason()` used to be written from a
+missing address alone, so a hall that could reach its games room still told the
+player the online games were not connected. It now asks the engine
+(`BSUServer.canCall()`) first, the offline line offers a one-press **Check online
+games** that runs the online doctor and speaks the verdict, and the decision
+buttons — Accept, Decline — are drawn from the dictionary, so a Telugu player no
+longer reads English where they must decide.
+
 ## v8.10.0 One battle, one voice, one line per action
 
 **What the recording showed.** The owner filmed a fight. The encounter was
