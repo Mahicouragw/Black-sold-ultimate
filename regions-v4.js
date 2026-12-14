@@ -30,7 +30,7 @@
     districtKinds.forEach((name,i)=>{
         const id=`kaliwasch_district_${i+1}`,prev=i===0?'kaliwasch':`kaliwasch_district_${i}`,next=i===29?'kaliwasch':`kaliwasch_district_${i+2}`;
         const shop=/Shop|Market|Blacksmith|Armorer|Enchantment/.test(name)?(/Potion|Enchantment/.test(name)?'alchemy':/Food|Market/.test(name)?'provisions':'weapons'):null;
-        add(id,{name:`Kaliwasch — ${name}`,region:'Kaliwasch',description:`District ${i+1} of 30 in the capital. ${name} is busy with residents, travelers and guild business.`,exits:{south:prev,north:next},features:[name.toLowerCase(),'city road',i%5===0?'notice board':'houses'],items:[],enemies:[],safe:true,shop,music:'city'});created.capital.push(id);
+        add(id,{name:`Kaliwasch — ${name}`,region:'Kaliwasch',description:`${name} is a busy street of the capital, with residents, travelers and guild business.`,exits:{south:prev,north:next},features:[name.toLowerCase(),'city road',i%5===0?'notice board':'houses'],items:[],enemies:[],safe:true,shop,music:'city'});created.capital.push(id);
     });
     WorldData.locations.kaliwasch.exits.down='kaliwasch_district_1';
 
@@ -42,7 +42,7 @@
         const nextCity=ci===cities.length-1?'kaliwasch':`${cities[ci+1][1]}_city_district_1`;
         const prev=i===0?priorCity:`${slug}_city_district_${i}`,next=i===29?nextCity:`${slug}_city_district_${i+2}`;
         const shop=/Shop|Market|Blacksmith|Armorer|Enchantment/.test(kind)?(/Potion|Enchantment/.test(kind)?'alchemy':/Food|Market/.test(kind)?'provisions':'weapons'):null;
-        add(id,{name:`${city} — ${kind}`,region:city,description:`Path ${i+1} of 30 through ${city}, passing ${kind.toLowerCase()}, houses and civic buildings.`,exits:{south:prev,north:next},features:[kind.toLowerCase(),'houses','city path'],items:[],enemies:[],safe:true,shop,music:'city'});created.cities.push(id);
+        add(id,{name:`${city} — ${kind}`,region:city,description:`A road through ${city}, passing ${kind.toLowerCase()}, houses and civic buildings.`,exits:{south:prev,north:next},features:[kind.toLowerCase(),'houses','city path'],items:[],enemies:[],safe:true,shop,music:'city'});created.cities.push(id);
     }));
 
     // Forty cave chambers connected from the Northern Mountains.

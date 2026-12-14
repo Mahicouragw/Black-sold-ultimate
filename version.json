@@ -1,8 +1,8 @@
 {
-  "version_name": "8.12.0",
-  "version_code": 88,
+  "version_name": "8.13.0",
+  "version_code": 89,
   "title": "Update to the latest version",
-  "changelog": "The Christmas gift quest is here, and it keeps its secret. Narsi the gift-maker in the market has one order that cannot be bought: a single green sprig from a fir that grows where the water goes quiet. He will not say where. Three people who walk the roads hold three parts of the answer — the market, the temple of Auralis and the west forest — and until you hold all three you would not know that tree from any other, so the sprig cannot be cut early. Cut one sprig with a blade, carry it whole back to the market, hand it over, and the lanterns are lit on time. The quest, its journal, its hints and its reward never name the place: the answer is a riddle you walk, not a line you read.",
+  "changelog": "Walking now tells you where you went and how you can leave, in the language you chose. The place is named in your language, the directions are read when the setting is on and left out when it is off, and the room is described afterwards as its own line instead of being cut into the middle of the sentence. A button in Settings says a movement sentence out loud, so you can hear the narrator before you walk anywhere.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

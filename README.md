@@ -1858,6 +1858,20 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.13.0 Walking speaks
+
+The owner walked south and heard "Going South" and nothing else. Three faults were behind it, and all three are fixed.
+
+1. `Game.emitGameEvent` set `_audioNarrationHandled` before writing to the log. That flag tells the log reader "this line has already been spoken", so with a reader installed the reader skipped the line and the event played only the footstep. Walking had a sound and no words.
+2. The gesture reader dropped every `location` line while a walk was in progress, so the arrival was never spoken at all.
+3. `move()` required `!UI.walking` before reading the exits, whatever the Settings switch said; and a revisit with the switch off reduced the sentence to a bare English place name.
+
+Walking now says one sentence: where he went and, when the switch in Settings is on, every direction he can walk from there. The room description follows as a line of its own instead of being cut into the middle of the sentence.
+
+`movement-voice-v813.js` gives the places their own Telugu and Hindi names — the eighteen places a new hero walks first, all thirty city streets of each of the four cities, and the cities themselves — so a Telugu sentence is not half English. A name nobody has written down keeps its own words, and a name that ends in a plain kind word ("Whisper Path") still says that word. One button in Settings speaks a movement sentence so the narrator can be heard without walking anywhere.
+
+`regions-v4.js` no longer writes descriptions that begin "District 7 of 30"; the world cleaner used to strip that phrase and leave "in the capital." as a sentence. No place describes itself as a fragment now, and a renamed street no longer describes a different street.
+
 ## v8.12.0 The gift that must be found
 
 **The owner's brief:** a harder but fair gift quest — search for the source, fetch

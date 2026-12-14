@@ -101,7 +101,11 @@
     markReader();
     G.addNarrative = function(text, type) {
         const result = oldNarrative.call(this, text, type);
-        if (!this._audioNarrationHandled && settings.narration && !UI.suppressLocation && !(UI.walking && (type === 'location' || /^Available directions:/.test(String(text))))) {
+        // 8.13.0 — where you are is always said, even in the middle of a walk. The
+        // owner walked south and heard nothing: the arrival line was suppressed for
+        // the whole duration of a held gesture. Only a repeated exit list is kept
+        // quiet while the feet are still moving.
+        if (!this._audioNarrationHandled && settings.narration && !UI.suppressLocation && !(UI.walking && /^Available directions:|^You can go /.test(String(text)))) {
             // Arriving somewhere and system notices own a channel, so the new
             // place replaces the one before it instead of queueing behind it: the
             // narrator reads where you are now, never the places you left. Battle
