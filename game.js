@@ -1782,15 +1782,31 @@ const Game = {
                 // Coming back to a known place reads its name (and, when the player
                 // asks for it, every direction they can really walk from here).
                 const UI = window.GestureAccessibility?.UI;
-                const announceExits = !UI?.walking && UI?.announceDirections?.() !== false;
+                // 8.13.0 — the setting decides, not the feet. Directions were dropped
+                // for the whole duration of a held walk, so a player who had turned
+                // "announce possible directions" on never heard one.
+                const announceExits = UI?.announceDirections?.() !== false;
                 const revisit = N ? N.t('move.revisit', { dir: direction, place: target.name }) : `You went ${direction} to ${target.name}.`;
+                // 8.13.0 — the sentence is always a sentence in the chosen language.
+                // A bare place name ("West Forest") is not an answer to "where did I
+                // just go", and read by a Telugu voice it is not even words.
+                const exitsLine = announceExits ? this.describeExits(target) : '';
+                // 8.13.0 — where he went and how to leave, in one sentence, and only
+                // that sentence. The room description used to be glued on the end, so
+                // the Telugu sentence broke off mid-way into English prose.
                 const text = alreadyVisited
-                    ? (announceExits ? `${revisit} ${this.describeExits(target)}` : target.name)
-                    : [arrival, this.describeBody(target), this.describeExits(target)].filter(Boolean).join(' ');
+                    ? [revisit, exitsLine].filter(Boolean).join(' ')
+                    : [arrival, exitsLine].filter(Boolean).join(' ');
                 const footstep = this.getFootstepSFX(target);
                 this._lastMoveResult = { moved: true, direction, from: origin, to: dest };
                 if (this.emitGameEvent) this.emitGameEvent(text, 'location', { sfx: [footstep] });
                 else { this.addNarrative(text, 'location'); MusicSystem.playSFX(footstep); }
+                // A place seen for the first time still gets its description — after
+                // the arrival, as its own line, never inside it.
+                if (!alreadyVisited) {
+                    const body = this.describeBody(target);
+                    if (body) this.addNarrative(body, 'location');
+                }
                 this._walkingArrival = dest;
                 try { this.enterLocation(dest, alreadyVisited); } finally { this._walkingArrival = null; }
             } finally {

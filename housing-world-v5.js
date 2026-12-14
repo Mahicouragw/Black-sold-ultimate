@@ -37,7 +37,11 @@
         else {first.exits.up=ci===1?'village_10_center':`${cities[ci-1].prefix}30`;last.exits.down=ci===cities.length-1?'kaliwasch':`${cities[ci+1].prefix}1`;}
         // Explicit streets, gates and services are represented by named grid nodes.
         const names={1:'North Gate',3:'North Street',5:'East Gate',8:'East Street',11:'West Street',15:'Marketplace',18:'Shop Row',20:'Guild Hall',23:'Temple Street',25:'Palace Street',27:'South Street',30:'South Gate'};
-        Object.entries(names).forEach(([n,name])=>{const loc=WorldData.locations[`${city.prefix}${n}`];loc.name=`${city.label} — ${name}`;loc.features=[name.toLowerCase(),'city street',name.includes('Gate')?'gatehouse':'houses'];if(name==='Marketplace')loc.shop='provisions';if(name==='Shop Row')loc.shop='weapons';});
+        Object.entries(names).forEach(([n,name])=>{const loc=WorldData.locations[`${city.prefix}${n}`];const was=String(loc.name).split(' — ')[1];
+            // The description names the street too; leaving the old name there made a
+            // player hear "North Street" and then a description of "Baker Street".
+            if(was&&was!==name&&loc.description.includes(was))loc.description=loc.description.split(was).join(name);
+            loc.name=`${city.label} — ${name}`;loc.features=[name.toLowerCase(),'city street',name.includes('Gate')?'gatehouse':'houses'];if(name==='Marketplace')loc.shop='provisions';if(name==='Shop Row')loc.shop='weapons';});
 
         // Private eight-room house, physically attached to House Lane (district 2).
         roomDefs.forEach(([room,label,description])=>{

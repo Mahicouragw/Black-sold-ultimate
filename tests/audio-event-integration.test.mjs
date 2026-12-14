@@ -85,10 +85,18 @@ test('committed movement narrates first and selects the destination terrain reco
     G.emitGameEvent = (text, type, options) => { events.push({ text, type, options }); return Promise.resolve(true); };
     G.move('north'); await wait(350);
     assert.equal(G.state.location, 'audio_mud');
-    // The words of the room are the world's own business since 7.95.0; what this
-    // test is about is the order of the narration and the terrain recording.
+    // What this test is about is the order of the narration and the terrain
+    // recording. Since 8.13.0 the arrival is one sentence — where he went and how
+    // to leave — and the room's own words follow it as a separate line, so a
+    // sentence in Telugu is never cut in half by English prose.
     const body = window.WorldData.locations.audio_mud.description.replace(/^Muddy Bog\. /, '');
-    assert.deepEqual(JSON.parse(JSON.stringify(events)), [{ text: `You moved north to Muddy Bog. ${body} There is no way out of here on foot.`, type: 'location', options: { sfx: ['step-mud'] } }]);
+    assert.deepEqual(JSON.parse(JSON.stringify(events)), [{ text: 'You moved north to Muddy Bog. There is no way out of here on foot.', type: 'location', options: { sfx: ['step-mud'] } }]);
+    // The arrival goes through the stubbed emitGameEvent above; what the log must
+    // still receive is the room itself, as a line of its own after the arrival.
+    const lines = [...window.document.getElementById('narrative').children].map(node => node.textContent);
+    assert.ok(lines.at(-1) && lines.at(-1).length > 40 && !/^You moved north/.test(lines.at(-1)),
+        'the room is still described, as its own line, after the arrival');
+    assert.equal(lines.some(line => /^You moved north/.test(line)), false, 'the arrival is not cut into the description');
     G.state.location = 'audio_origin'; G.state.visited.push('audio_mud');
     G.move('north'); await wait(350);
     assert.equal(events.at(-1).text,'You went north to Muddy Bog. There is no way out of here on foot.','a return visit names the destination and its real directions without repeating the description');
