@@ -3667,6 +3667,9 @@ const Game = {
                 // hero has come, and what is still waiting ahead.
                 const target = obj.type === 'visit' ? WorldData.locations[obj.target]?.name || obj.target : obj.target;
                 const done = obj.current || 0;
+                // 8.12.0 — a step may carry its own sentence. The gift quest needs
+                // one: its answer is a place, and the journal must never name it.
+                if (obj.line) return done >= obj.count ? `${obj.line} Done.` : `${obj.line} ${done} of ${obj.count}.`;
                 if (obj.type === 'kill') {
                     const whom = obj.islandOnly ? 'the island’s storm creatures' : target === 'any' ? 'the creatures on this road' : target;
                     return `${done >= obj.count ? 'Faced' : 'Still waiting'}: ${whom} — ${done} of ${obj.count}.`;
