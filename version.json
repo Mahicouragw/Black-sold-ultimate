@@ -1,8 +1,8 @@
 {
-  "version_name": "8.11.0",
-  "version_code": 87,
+  "version_name": "8.12.0",
+  "version_code": 88,
   "title": "Update to the latest version",
-  "changelog": "Two rules the owner has been asking for. The language is now asked once, before the game: one question with three answers, each written in its own script and read aloud in that language, never asked again. And death now means something — an Arko hero falls and the Grand Temple calls the spirit back to be revived at Auralis, while any other hero dies once: the hero is gone for good, the roster remembers them as fallen, and their name is unclaimed so a new adventure can carry it. The Game Hall also stopped accusing itself: it asks the games engine before saying the online games are not connected, offers a one-press check beside the problem, and its Accept and Decline buttons speak the language chosen in Settings.",
+  "changelog": "The Christmas gift quest is here, and it keeps its secret. Narsi the gift-maker in the market has one order that cannot be bought: a single green sprig from a fir that grows where the water goes quiet. He will not say where. Three people who walk the roads hold three parts of the answer — the market, the temple of Auralis and the west forest — and until you hold all three you would not know that tree from any other, so the sprig cannot be cut early. Cut one sprig with a blade, carry it whole back to the market, hand it over, and the lanterns are lit on time. The quest, its journal, its hints and its reward never name the place: the answer is a riddle you walk, not a line you read.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

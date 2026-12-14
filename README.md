@@ -1858,6 +1858,34 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.12.0 The gift that must be found
+
+**The owner's brief:** a harder but fair gift quest — search for the source, fetch
+it, return it, hand it over — and the game must never reveal where the thing is.
+Not in the quest text, not in the journal, not in a hint, not in the reward line.
+
+**How it is built.** Narsi the gift-maker works in the market of Kaliwasch and has
+one order that cannot be bought: a single green sprig from a fir that grows where
+the water goes quiet. He will not say where. Three people walk the roads and each
+holds one part of the answer:
+
+| Where | Who | What the part says |
+| --- | --- | --- |
+| Kaliwasch market | a fishwife | cold water with the sky lying on it; follow the carols |
+| Grand Temple | the priest | the city that never lets Christmas end, ribbons knotted on the safe holes |
+| West Forest | a woodcutter | fir, not oak; it will not break by hand — carry a blade |
+
+Each part is said once, in its own place, and none of the three names the pond.
+Until all three are held the hero "would not know this tree from any other", which
+is the fair lock on the fetch: the fir cannot be cut early, and no message ever
+explains where to go. The sprig is cut with a blade, carried as a `quest` item
+(so a temple revival cannot take it), handed over in the market, and the lanterns
+are lit on time. The journal reads how the search *stands* — `1 of 3` — never
+where it ends: a step may now carry its own sentence (`obj.line`), which the
+journal prefers over naming a target.
+
+Reward: the epilogue, the quest-complete note, 400 experience and 250 rupees.
+
 ## v8.11.0 The language question, and what death means
 
 **Asked once, before the game.** The language lived in Settings, so a Telugu
