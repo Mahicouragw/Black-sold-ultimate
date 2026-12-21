@@ -1,8 +1,8 @@
 {
-  "version_name": "8.13.0",
-  "version_code": 89,
+  "version_name": "8.14.0",
+  "version_code": 90,
   "title": "Update to the latest version",
-  "changelog": "Walking now tells you where you went and how you can leave, in the language you chose. The place is named in your language, the directions are read when the setting is on and left out when it is off, and the room is described afterwards as its own line instead of being cut into the middle of the sentence. A button in Settings says a movement sentence out loud, so you can hear the narrator before you walk anywhere.",
+  "changelog": "The world now has a picture and a voice of its own that is not a voice. Every place is painted behind the story: the sky and the shapes of a city, a wood, a cave, a temple, the snow country and the open wild, with leaves falling in the wood, snow in the Christmas country, rain on the water, embers at a forge and fireflies at night. The light answers what happens — red when you are struck, gold when coin arrives, pale blue for a level, warm white when an errand is finished. The title screen now has its theme on the first touch, and in the open air a quiet wind plays under the music. Both are switches in Settings, and both switch off entirely for the blind interface.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

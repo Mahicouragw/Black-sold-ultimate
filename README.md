@@ -1858,6 +1858,16 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.14.0 The world behind the words
+
+The story log sat on a flat card with a strip of ASCII above it. This version paints the place itself, and gives the quiet parts of the game a sound.
+
+`living-scene-v814.js` builds a stage behind the story: a sky, far shapes and near shapes for each kind of region — city, forest, cave, water, temple, snow, sand, fire, wild — with a weather layer that moves (snow, leaves, rain, dust, embers, fireflies in a night wood, motes in a temple) and a vignette that answers what just happened: red for a blow taken, gold for coin, pale blue for a level, warm white for a finished errand. It is `aria-hidden`, it holds no focus, it writes nothing into the log, it is not built at all when the interface mode is blind, and under reduced motion it is a still painting.
+
+`soundscape-v814.js` gives the title screen its theme on the first real touch — a pointer, a finger or a key, never a script — and puts a quiet wind under the music in the open air, with a lower draught in caves and tunnels. The wind stops indoors, in a fight, in a car, when sound effects are off, and when the page is hidden. No new recording is invented: the air is the shipped wind recording, pitched down and looped.
+
+Both have their own switch in Settings, and both choices are remembered.
+
 ## v8.13.0 Walking speaks
 
 The owner walked south and heard "Going South" and nothing else. Three faults were behind it, and all three are fixed.
