@@ -1,8 +1,8 @@
 {
-  "version_name": "8.14.0",
-  "version_code": 90,
+  "version_name": "8.15.0",
+  "version_code": 91,
   "title": "Update to the latest version",
-  "changelog": "The world now has a picture and a voice of its own that is not a voice. Every place is painted behind the story: the sky and the shapes of a city, a wood, a cave, a temple, the snow country and the open wild, with leaves falling in the wood, snow in the Christmas country, rain on the water, embers at a forge and fireflies at night. The light answers what happens — red when you are struck, gold when coin arrives, pale blue for a level, warm white when an errand is finished. The title screen now has its theme on the first touch, and in the open air a quiet wind plays under the music. Both are switches in Settings, and both switch off entirely for the blind interface.",
+  "changelog": "The last English is gone from the parts of the game you touch. The title screen's doors, the choice of interface, the buttons of a fight, the command box and the panel headings are now in Telugu or Hindi too, in the language you chose — and back to English the moment you choose English. The story itself is untouched. And Saturday is now a day of its own: the market square of Kaliwasch keeps a fair, the fishwife holds back a parcel of two loaves for you, and the potter has an errand that pays twenty five gold and forty experience. Both belong to that Saturday only. On any other day the game tells you how many days it is until the next one, and the fair's own buttons appear only on the day.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

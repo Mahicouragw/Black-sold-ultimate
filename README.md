@@ -1858,6 +1858,14 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.15.0 The last of the list
+
+Two things were still outstanding: the English left in the interface of a Telugu game, and Saturday.
+
+**The interface in the chosen language.** `ui-language-v815.js` translates the furniture a player touches — the title screen's doors, the choice of interface, a fight's buttons, the command box, the headings of the inventory, the map, the quests and the settings card — into Telugu and Hindi, and restores the exact English when English is chosen. It never touches the story log (which has its own narration), never speaks, keeps every emoji and every command intact, and leaves a label alone once the game has rewritten it itself.
+
+**Saturday.** `saturday-special-v815.js` makes Saturday a day that can be missed. In the market square of Kaliwasch the fishwife holds back a parcel — two loaves, really in the bag — and the potter has an errand worth twenty five gold and forty experience. Each belongs to that one Saturday. On any other day the fair says how many days away it is and hands over nothing. The fair has its own buttons on the game screen, shown only on the day, so a player using the gesture interface reaches it like any other control.
+
 ## v8.14.0 The world behind the words
 
 The story log sat on a flat card with a strip of ASCII above it. This version paints the place itself, and gives the quiet parts of the game a sound.

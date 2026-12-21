@@ -115,7 +115,7 @@
 
         <!-- Character Creation -->
         <div id="char-screen" class="screen">
-            <h2>🛡️ Create Your Hero</h2>
+            <h2 id="char-title">🛡️ Create Your Hero</h2>
 
             <div class="char-form">
                 <div class="form-group">
@@ -360,6 +360,14 @@
                     <button class="action-btn" data-cmd="christmas kitchen">Christmas kitchen and scrolls</button>
                     <button class="action-btn" data-cmd="christmas read scroll">Read a cooking scroll</button>
                 </details>
+                <!-- 8.15.0 — the Saturday fair. Shown only on a Saturday, so the
+                     day is a thing that can be seen and touched, and reachable by
+                     gesture like every other control on this screen. -->
+                <details id="saturday-fair" hidden><summary>Saturday fair in the market</summary>
+                    <button class="action-btn" type="button" data-cmd="saturday">What is left this Saturday</button>
+                    <button class="action-btn" type="button" data-cmd="saturday gift">Take the fishwife's parcel</button>
+                    <button class="action-btn" type="button" data-cmd="saturday help">Help the potter</button>
+                </details>
                 <details id="story-road"><summary>Walk the story road</summary>
                     <p>Tap a direction for one step, or hold it to keep walking. Release to stop. With TalkBack, activate a button for one step. Voice commands include “walk road”, “walk left” (west), “climb up”, and “open chat rooms”.</p>
                     <label for="road-target">Story or map destination</label>
@@ -429,21 +437,21 @@
 
             <!-- Inventory Panel -->
             <div id="inventory-panel" class="panel hidden">
-                <h3>🎒 Inventory</h3>
+                <h3 id="inventory-panel-heading">🎒 Inventory</h3>
                 <div id="inv-list"></div>
                 <button class="menu-btn close-btn">Close</button>
             </div>
 
             <!-- Stats Panel -->
             <div id="stats-panel" class="panel hidden">
-                <h3>📊 Character Stats</h3>
+                <h3 id="stats-panel-heading">📊 Character Stats</h3>
                 <div id="char-stats"></div>
                 <button class="menu-btn close-btn">Close</button>
             </div>
 
             <!-- Map Panel -->
             <div id="map-panel" class="panel hidden">
-                <h3>🗺️ World Map</h3>
+                <h3 id="map-panel-heading">🗺️ World Map</h3>
                 <pre id="world-map" class="map-display"></pre>
                 <p class="map-legend">🟢 Visited | 🔵 Current | ⚪ Unvisited</p>
                 <button class="menu-btn close-btn">Close</button>
@@ -451,7 +459,7 @@
 
             <!-- Quests Panel -->
             <div id="quests-panel" class="panel hidden">
-                <h3>📜 Quests</h3>
+                <h3 id="quests-panel-heading">📜 Quests</h3>
                 <div id="quest-list"></div>
                 <button class="menu-btn close-btn">Close</button>
             </div>
@@ -847,12 +855,12 @@
 
             <!-- Account and online settings -->
             <div id="settings-panel" class="panel hidden" aria-label="Account and online settings">
-                <h3>⚙️ Account Settings</h3>
+                <h3 id="settings-panel-heading">⚙️ Account Settings</h3>
                 <div class="settings-card">
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.14.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.15.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -1258,6 +1266,8 @@
 <script defer src="movement-voice-v813.js"></script>
 <script defer src="living-scene-v814.js"></script>
 <script defer src="soundscape-v814.js"></script>
+<script defer src="ui-language-v815.js"></script>
+<script defer src="saturday-special-v815.js"></script>
 <script defer src="gift-quest-v812.js"></script>
 <script defer src="death-rules-v811.js"></script>
 <script defer src="language-first-v811.js"></script>
