@@ -852,7 +852,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.13.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.14.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -996,6 +996,12 @@
                         <label for="setting-voice-volume">Device voice volume <output id="setting-voice-volume-value" for="setting-voice-volume">90%</output></label>
                         <input type="range" id="setting-voice-volume" min="0" max="100" step="1" value="90" aria-label="Device voice volume, 0 to 100 percent">
                         <p id="audio-settings-help" class="settings-note">People you talk to read their answers aloud by default, each in their own voice, exactly as the words appear on screen — no clip and no waiting message. Narration (movement, items, battle text) is the separate "Device voice and TTS" switch and stays off by default to avoid duplicating TalkBack. Music ducks while anyone speaks.</p>
+                    </fieldset>
+                    <fieldset class="visual-settings" aria-describedby="visual-settings-help">
+                        <legend>What you see and hear in the world</legend>
+                        <label class="setting-toggle" for="setting-visuals-enabled"><input type="checkbox" id="setting-visuals-enabled" checked> Show the painted place behind the story</label>
+                        <label class="setting-toggle" for="setting-ambience-enabled"><input type="checkbox" id="setting-ambience-enabled" checked> Wind and weather in the open air</label>
+                        <p id="visual-settings-help" class="settings-note">The painted place is a picture only: it never speaks, never takes the focus and never hides a line of the story. With the blind interface it is not drawn at all. The air is quiet and stops in a fight, indoors and in a car.</p>
                     </fieldset>
                     <fieldset class="gameplay-settings" aria-describedby="encounter-frequency-help">
                         <legend>Gameplay</legend>
@@ -1250,6 +1256,8 @@
 <script defer src="christmas-streets-v802.js"></script>
 <script defer src="bell-book-v803.js"></script>
 <script defer src="movement-voice-v813.js"></script>
+<script defer src="living-scene-v814.js"></script>
+<script defer src="soundscape-v814.js"></script>
 <script defer src="gift-quest-v812.js"></script>
 <script defer src="death-rules-v811.js"></script>
 <script defer src="language-first-v811.js"></script>
