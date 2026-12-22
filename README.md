@@ -1858,6 +1858,18 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.16.0 The reminder that arrives, in the language he reads
+
+Four things the owner reported after installing 8.15.0.
+
+**The reminder, with the game closed.** The daily reminder was armed with `setInexactRepeating` — an alarm Android is free to defer for hours, and on a settled phone for days. That is a reminder that never comes, which is exactly what he waited two days for. `Reminders.armDaily` now arms one alarm at a time with `AlarmManager.setAlarmClock` — the kind Android exempts from Doze because the player can see it in the clock — falling back to `setExactAndAllowWhileIdle` and only then to the repeating form, and `ReminderReceiver` arms tomorrow's alarm the moment it draws today's. Whatever is lost is not lost twice: `Reminders.catchUp` draws the day's sentence when the game is opened if the hour has passed and nothing was shown, `Reminders.today()`/`lastShown` keeps it to one a day, and the boot receiver still re-arms after a restart. The sentence itself is drawn from the phone's own strings in the chosen language — Telugu, Hindi or English — so a Telugu player is not woken in English.
+
+**A Telugu sentence read by a Telugu voice.** `Game.emitGameEvent` and `AudioManager.enqueueAudioEvent` both defaulted a missing language to `en-US`, so almost every line was handed to the English engine; and `speakQueuedItem` finished its voice search with `voices[0]`, the phone's first voice, which is nearly always English — a Telugu utterance read by an English voice, or by nothing at all. `AudioManager.speechLanguage` now decides once, from the script the words are written in and then from the chosen language, the queue keeps that decision, and the voice search ends at `null` so the engine chooses for the language instead of the game quietly changing it.
+
+**Nothing is said during a fight.** `Game.levelUp` no longer announces inside combat: it records `state.pendingLevelUp` and returns. The battle settlement speaks what the battle gave — `battle.won`, `battle.reward` and `battle.level` in English, Telugu and Hindi — after it is over, and clears the record. `battle-quiet-v816.js` says a level for a battle settled the older way, two seconds after the settlement has finished, once.
+
+**Three seconds.** The same sentence said again inside three seconds is the same news twice, and is dropped; `dropStale` already drops a line that a newer one has overtaken. Both windows are three seconds, and neither drops a line that carries a sound of its own.
+
 ## v8.15.0 The last of the list
 
 Two things were still outstanding: the English left in the interface of a Telugu game, and Saturday.

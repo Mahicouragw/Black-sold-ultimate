@@ -89,6 +89,9 @@ public class NotificationsPlugin extends Plugin {
         out.put("armed", store.getBoolean("armed", false));
         out.put("hour", store.getInt("hour", 9));
         out.put("minute", store.getInt("minute", 0));
+        out.put("language", store.getString("language", "en"));
+        out.put("lastShown", store.getInt("lastShown", 0));
+        out.put("today", Reminders.today());
         return out;
     }
 
@@ -144,16 +147,36 @@ public class NotificationsPlugin extends Plugin {
         call.resolve();
     }
 
-    /** The daily reminder, at the hour the player chose. */
+    /**
+     * The daily reminder, at the hour the player chose, in the language they read.
+     *
+     * <p>This answers honestly: {@code armed} is true only when Android accepted an
+     * alarm. A phone that has not allowed notices reports {@code granted:false} so
+     * the page can say what is missing instead of promising a notice that will
+     * never come.
+     */
     @PluginMethod
     public void scheduleDaily(PluginCall call) {
         Integer hour = call.getInt("hour", 9);
         Integer minute = call.getInt("minute", 0);
+        String language = call.getString("language", "en");
+        Reminders.setLanguage(getContext(), language);
         boolean armed = Reminders.armDaily(getContext(), hour == null ? 9 : hour, minute == null ? 0 : minute);
         JSObject out = new JSObject();
         out.put("armed", armed);
+        out.put("granted", Reminders.allowed(getContext()));
         out.put("hour", hour == null ? 9 : hour);
         out.put("minute", minute == null ? 0 : minute);
+        out.put("language", language);
+        call.resolve(out);
+    }
+
+    /** The reminder the phone forgot, drawn now if today's has not arrived. */
+    @PluginMethod
+    public void catchUp(PluginCall call) {
+        boolean shown = Reminders.catchUp(getContext());
+        JSObject out = new JSObject();
+        out.put("shown", shown);
         call.resolve(out);
     }
 

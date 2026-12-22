@@ -38,6 +38,9 @@ public class MainActivity extends BridgeActivity {
         // A notice from the server is drawn by Android while no page is running, so
         // the row it belongs to has to exist before anything else happens.
         Reminders.prepare(this);
+        // A reminder the phone forgot is drawn the moment the game is opened, so a
+        // day is never lost to a battery saver that killed the alarm.
+        Reminders.catchUp(this);
 
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView != null) {
