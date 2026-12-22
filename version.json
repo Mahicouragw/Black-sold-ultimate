@@ -1,8 +1,8 @@
 {
-  "version_name": "8.16.0",
-  "version_code": 92,
+  "version_name": "8.17.0",
+  "version_code": 93,
   "title": "Update to the latest version",
-  "changelog": "The reminder now arrives with the game closed, and it arrives in Telugu. It used to be set with an alarm Android was free to put off for hours — and on a full battery it could put it off for days, which is why nothing came for two days. It is now one alarm at a time, the kind Android does not delay because you can see it in the clock, and each morning's alarm sets the next. If the phone still loses it, the reminder is drawn the moment you open the game, so a day is never lost twice. The sentence itself is now Telugu — 'మీ రోజువారీ పెట్టె, దేవాలయ ఆశీర్వాదం సిద్ధంగా ఉన్నాయి' — and it changes the moment you change the language. And the voice: a Telugu sentence is now read by a Telugu voice and never handed to the English one, so the English reading over a Telugu game is gone. The same sentence heard twice inside three seconds is dropped. A level is no longer announced in the middle of a fight: the battle ends first, and then you hear what it gave — what fell, how much experience, how much gold, and which level you reached — in your language.",
+  "changelog": "నోటీసులకు ఉన్న అసలు తప్పు దొరికింది, మరియు అది సరిగ్గా చేయబడింది. మరో ఆటగాడి ఫ్రెండ్ రిక్వెస్ట్, ఆహ్వానం, మెసేజ్ — ఇవి ఆట మూసి ఉన్నప్పుడు రావాలంటే ఫోన్ చిరునామా ఖాతాలో నిల్వ ఉండాలి. ఆ నిల్వ కోసం రాసిన స్క్రిప్ట్ ప్రతి ఫంక్షన్‌లో ఒక టేబుల్‌ను వాడింది, కానీ ఆ టేబుల్‌ను ఎక్కడా తయారు చేయలేదు. అందుకే ఆ స్క్రిప్ట్ మొదటి లైన్‌లోనే ఆగిపోయింది: \"relation push_devices does not exist\". దాంతో ఫోన్ చిరునామాను దాచుకునే ఫంక్షన్ ఏర్పడలేదు, ఆట ఎప్పుడు అడిగినా \"function register_push is not available\" అనే సమాధానం వచ్చింది, చిరునామా ఫోన్‌లోనే ఉండిపోయింది, పంపేవాడికి ఎక్కడికి పంపాలో తెలియలేదు. అందుకే నోటీసులు ఆట తెరిచినప్పుడే వచ్చేవి. ఇప్పుడు ఆ టేబుల్ తయారవుతుంది — ప్రైవేట్ స్కీమాలో, బ్రౌజర్ ఏ మార్గంలోనూ చదవలేని విధంగా. దానితో పాటు ఒక స్వయం పరీక్ష కూడా ఇచ్చాను: select bsu_social.push_selftest(); — పదిహేను చెక్‌లు, ఏమీ మిగలకుండా తిరిగి రద్దు అవుతాయి. దీన్ని ఆన్‌లైన్ హోమ్‌లో ఒక్కసారి నడపాలి; తర్వాత నోటీసులు ఆట మూసినా వస్తాయి.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

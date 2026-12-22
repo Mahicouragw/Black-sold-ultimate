@@ -12,6 +12,16 @@ export async function loadChessAI() {
 
 export async function createServer() {
     const pg = new PGlite();
+    // Supabase's own furniture, so the same files run here unedited: the roles a
+    // browser-facing request carries, and the schema the extensions live in.
+    await pg.exec(`create schema if not exists extensions;
+      do $$ declare name text; begin
+        foreach name in array array['anon', 'authenticated', 'service_role'] loop
+          if not exists (select 1 from pg_roles where rolname = name) then
+            execute format('create role %I nologin', name);
+          end if;
+        end loop;
+      end $$;`);
     for (const file of ['bsu_001_schema.sql', 'bsu_002_functions.sql']) {
         await pg.exec(await readFile(new URL(`../../server/sql/${file}`, import.meta.url), 'utf8'));
     }

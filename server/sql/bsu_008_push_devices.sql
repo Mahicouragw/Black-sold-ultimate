@@ -16,7 +16,47 @@
 --     service role — the sender — can read it. A player can write their own row
 --     through this function and can read nothing.
 
+-- ------------------------------------------------------------------ the table
+-- 8.17.0 — the table this file has always used and never made.
+--
+-- Every function below reads and writes `bsu_social.push_devices`, and nothing
+-- anywhere created it. On a database built from these files the first statement
+-- of this migration therefore failed outright — "relation push_devices does not
+-- exist" — so `rpc_register_push` was never installed, the game's call to keep
+-- the phone's address was answered with "function register_push is not
+-- available", and no notice could ever be sent to a closed game. That is the
+-- whole of "notices only arrive while the game is open".
+--
+-- The table is closed by construction: it lives in the private schema, it has
+-- row level security on and *no policies at all*, and every privilege is taken
+-- away from the browser-facing roles. The only readers are the security-definer
+-- functions in this file (the player writing their own row) and the
+-- `public.bsu_push_targets` entry point, which only the service role may call.
+create table if not exists bsu_social.push_devices (
+  -- One row per address: the id is a one-way code of the address itself, so two
+  -- phones with the same address cannot appear twice.
+  id text primary key check (length(id) between 1 and 64),
+  uid text not null check (length(uid) between 1 and 128),
+  token text not null check (length(token) between 20 and 4096),
+  platform text check (platform is null or length(platform) <= 20),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+alter table bsu_social.push_devices enable row level security;
+do $$
+declare name text;
+begin
+  foreach name in array array['anon', 'authenticated', 'bsu_player'] loop
+    if exists (select 1 from pg_roles where rolname = name) then
+      execute format('revoke all on bsu_social.push_devices from %I', name);
+    end if;
+  end loop;
+end $$;
+
 create index if not exists push_devices_uid_idx on bsu_social.push_devices(uid);
+create unique index if not exists push_devices_token_idx on bsu_social.push_devices(token);
 
 -- ------------------------------------------------------------------ remember
 -- The game hands over the address it was given, once, after the player has
