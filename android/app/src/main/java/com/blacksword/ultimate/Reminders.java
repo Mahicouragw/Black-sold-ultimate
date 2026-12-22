@@ -178,22 +178,52 @@ final class Reminders {
         return when.getTimeInMillis();
     }
 
-    /** Ask Android to wake the app once a day at this time, from now on. */
+    /**
+     * Ask Android to wake the app at this time tomorrow, and every day after.
+     *
+     * <p>An inexact repeating alarm is the polite way to ask and the wrong way to
+     * keep a promise: Android is free to defer it for hours, and on a phone in
+     * deep sleep it can be deferred for days, which is a reminder that never
+     * arrives. This arms one alarm at a time with {@link AlarmManager#setAlarmClock}
+     * — the class Android exempts from Doze because the player can see it in the
+     * alarm icon — and the receiver arms tomorrow's alarm as soon as it draws
+     * today's. If a phone refuses that, the exact-with-idle form is used, and only
+     * then the inexact repeat as a last resort.
+     */
     static boolean armDaily(Context context, int hour, int minute) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return false;
         PendingIntent pending = dailyIntent(context);
         alarms.cancel(pending);
-        // Inexact repeating needs no special permission on any Android version,
-        // and a daily reminder does not have to be to the second.
-        alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP, nextTime(hour, minute),
-            AlarmManager.INTERVAL_DAY, pending);
+        long when = nextTime(hour, minute);
+        boolean armed = false;
+        try {
+            android.app.AlarmManager.AlarmClockInfo info =
+                new android.app.AlarmManager.AlarmClockInfo(when, openIntent(context, "notifications", "daily-reminder", ID_DAILY));
+            alarms.setAlarmClock(info, pending);
+            armed = true;
+        } catch (Exception ignored) { armed = false; }
+        if (!armed) {
+            try {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
+                    armed = true;
+                }
+            } catch (Exception ignored) { armed = false; }
+        }
+        if (!armed) {
+            try {
+                alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP, when, AlarmManager.INTERVAL_DAY, pending);
+                armed = true;
+            } catch (Exception ignored) { armed = false; }
+        }
         store(context).edit()
             .putInt("hour", hour)
             .putInt("minute", minute)
-            .putBoolean("armed", true)
+            .putBoolean("armed", armed)
+            .putLong("nextAt", when)
             .apply();
-        return true;
+        return armed;
     }
 
     static void cancelDaily(Context context) {
@@ -209,16 +239,90 @@ final class Reminders {
         armDaily(context, prefs.getInt("hour", 9), prefs.getInt("minute", 0));
     }
 
-    /** The daily sentence. It is about the day, not about one particular thing. */
-    static void showDaily(Context context) {
-        if (!allowed(context)) return;
+    /** Remember the language the daily sentence is written in. */
+    static void setLanguage(Context context, String language) {
+        String chosen = language == null ? "en" : language.trim().toLowerCase();
+        if (chosen.length() > 2) chosen = chosen.substring(0, 2);
+        if (!chosen.equals("te") && !chosen.equals("hi")) chosen = "en";
+        store(context).edit().putString("language", chosen).apply();
+    }
+
+    /** The day the reminder last reached the player, as year*10000+month*100+day. */
+    static int today() {
+        Calendar now = Calendar.getInstance();
+        return now.get(Calendar.YEAR) * 10000 + (now.get(Calendar.MONTH) + 1) * 100 + now.get(Calendar.DAY_OF_MONTH);
+    }
+
+    /**
+     * The daily sentence, in the language the player chose.
+     *
+     * <p>The reminder used to arrive in English only, which is half a reminder for
+     * a player who reads Telugu. The words are the same three sentences the page
+     * uses, kept here so they can be drawn by Android with no page running.
+     */
+    static String[] dailyWords(Context context) {
+        String language = store(context).getString("language", "en");
+        if ("te".equals(language)) {
+            return new String[]{
+                "బ్లాక్ స్వోర్డ్ ప్రపంచంలో కొత్త రోజు",
+                "మీ రోజువారీ పెట్టె, దేవాలయ ఆశీర్వాదం సిద్ధంగా ఉన్నాయి. తీసుకోవడానికి ఆటను తెరవండి."
+            };
+        }
+        if ("hi".equals(language)) {
+            return new String[]{
+                "ब्लैक स्वॉर्ड की दुनिया में नया दिन",
+                "आपका रोज़ का संदूक और मंदिर का आशीर्वाद तैयार है। लेने के लिए खेल खोलें।"
+            };
+        }
+        return new String[]{
+            "A new day in the Black Sword world",
+            "Your daily chest and the temple's blessing are ready. Open the game to collect them."
+        };
+    }
+
+    /**
+     * The daily reminder, drawn now.
+     *
+     * @return true when it was posted, false when the phone has not allowed
+     *         notices — the page then says so in words instead of failing quietly.
+     */
+    static boolean showDaily(Context context) {
+        if (!allowed(context)) return false;
+        // One sentence a day. An alarm and the app being opened can both want to
+        // draw it; whichever comes first keeps it, and the day is never doubled.
+        if (store(context).getInt("lastShown", 0) == today()) return false;
         NotificationManager manager = manager(context);
-        if (manager == null) return;
+        if (manager == null) return false;
         ensureChannel(context, CHANNEL_DAILY, "Daily reminder",
             "One sentence a day, at the hour you chose.", NotificationManager.IMPORTANCE_DEFAULT);
-        manager.notify(ID_DAILY, build(context, CHANNEL_DAILY,
-            "A new day in the Black Sword world",
-            "Your daily chest and the temple's blessing are ready. Open the game to collect them.",
+        String[] words = dailyWords(context);
+        manager.notify(ID_DAILY, build(context, CHANNEL_DAILY, words[0], words[1],
             openIntent(context, "notifications", "daily-reminder", ID_DAILY)));
+        store(context).edit().putInt("lastShown", today()).apply();
+        return true;
+    }
+
+    /**
+     * The reminder the phone forgot.
+     *
+     * <p>An alarm can be lost: a manufacturer's battery saver, a phone left in a
+     * drawer, an update that cleared the alarms. A player should not lose a day
+     * to that. When the app is opened and the chosen hour has already passed
+     * today and nothing has been shown today, the reminder is drawn at once — the
+     * same sentence, in the same language, that the alarm would have drawn.
+     */
+    static boolean catchUp(Context context) {
+        SharedPreferences prefs = store(context);
+        if (!prefs.getBoolean("armed", false)) return false;
+        if (prefs.getInt("lastShown", 0) == today()) return false;
+        int hour = prefs.getInt("hour", 9), minute = prefs.getInt("minute", 0);
+        Calendar now = Calendar.getInstance();
+        Calendar due = Calendar.getInstance();
+        due.set(Calendar.HOUR_OF_DAY, hour);
+        due.set(Calendar.MINUTE, minute);
+        due.set(Calendar.SECOND, 0);
+        due.set(Calendar.MILLISECOND, 0);
+        if (now.before(due)) return false;      // the alarm has not been due yet today
+        return showDaily(context);
     }
 }

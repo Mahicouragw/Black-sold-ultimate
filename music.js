@@ -1269,7 +1269,26 @@ class AudioManagerController {
      * Each item finishes speech before its first effect and each effect before
      * the next. Controls never await this queue unless their own logic chooses to.
      */
-    enqueueAudioEvent({ text = '', effects = [], voiceId = 'system:default', language = 'en-US', priority = false, channel = '', eventId = '', requireVoice = false, pitch = 1, rate = 1, character = false, enqueuedAt = 0 } = {}) {
+    /**
+     * 8.16.0 — the voice a line is read in.
+     *
+     * <p>Every line used to be read by an English voice unless its caller said
+     * otherwise, and almost no caller did. A Telugu sentence was therefore read by
+     * an English engine, word by word and badly, and the owner heard one English
+     * voice over a Telugu game. The language is now decided here, once: the script
+     * the words are actually written in comes first, then the language chosen in
+     * the game, and only then English.
+     */
+    speechLanguage(text = '') {
+        const words = String(text || '');
+        if (/[\u0C00-\u0C7F]/.test(words)) return 'te-IN';
+        if (/[\u0900-\u097F]/.test(words)) return 'hi-IN';
+        let chosen = 'en';
+        try { chosen = String(window.Narration?.lang?.() || 'en').slice(0, 2); } catch { chosen = 'en'; }
+        return { te: 'te-IN', hi: 'hi-IN', en: 'en-US' }[chosen] || 'en-US';
+    }
+
+    enqueueAudioEvent({ text = '', effects = [], voiceId = 'system:default', language = '', priority = false, channel = '', eventId = '', requireVoice = false, pitch = 1, rate = 1, character = false, enqueuedAt = 0 } = {}) {
         text = String(text || '').trim();
         effects = (Array.isArray(effects) ? effects : [effects]).filter(Boolean).map(String);
         if (this.pageSuspended || this.isDocumentHidden() || (!text && !effects.length)) return Promise.resolve(false);
@@ -1287,7 +1306,12 @@ class AudioManagerController {
         const recent = signature ? this.recentAudioEvents.get(signature) : 0;
         if (signature && recent && now - recent < 100) return Promise.resolve(false);
         if (text) {
-            if (this.recentVoice.has(text) && now - this.recentVoice.get(text) < 100 && !effects.length) return Promise.resolve(false);
+            // 8.16.0 — the three second rule. The same sentence said again inside
+            // three seconds is the same news twice: a blow counted twice, a line
+            // read once by the reader and once by the queue. It is dropped. A line
+            // that carries a sound of its own is never dropped, because the sound
+            // is part of the moment.
+            if (this.recentVoice.has(text) && now - this.recentVoice.get(text) < 3000 && !effects.length) return Promise.resolve(false);
             this.recentVoice.set(text, now);
             this.lastVoiceText = text;
             if (this.recentVoice.size > 100) this.recentVoice.delete(this.recentVoice.keys().next().value);
@@ -1311,7 +1335,7 @@ class AudioManagerController {
             if (channel) this.interruptChannel(channel);
             const item = {
                 id: ++this.audioEventSequence, channel, eventId, text: text.slice(0, 600), effects,
-                voiceId, language, character: Boolean(character),
+                voiceId, language: language || this.speechLanguage(text), character: Boolean(character),
                 priority: critical ? 'critical' : priority ? 'high' : 'normal',
                 pitch: Math.max(0.5, Math.min(1.5, Number(pitch) || 1)),
                 rate: Math.max(0.6, Math.min(1.6, Number(rate) || 1)),
@@ -1486,7 +1510,7 @@ class AudioManagerController {
                 resolve(success);
             };
             const cancel = () => finish(false);
-            utterance.lang = item.language || 'en-US';
+            utterance.lang = item.language || this.speechLanguage(item.text) || 'en-US';
             utterance.volume = this.voiceVolume;
             // A character's own speaking profile modulates the narrator's speed.
             utterance.rate = Math.max(0.5, Math.min(2, (this.settings.voiceRate || 1) * (item.rate || 1)));
@@ -1497,7 +1521,20 @@ class AudioManagerController {
             const language = utterance.lang.toLowerCase();
             const exact = voices.filter(voice => voice.lang?.toLowerCase() === language);
             const base = voices.filter(voice => voice.lang?.toLowerCase().startsWith(language.slice(0, 2)));
-            utterance.voice = (requestedName && requestedName !== 'default' ? voices.find(voice => voice.name === requestedName) : null) || exact[0] || base[0] || voices[0] || null;
+            /**
+             * 8.16.0 — a voice is chosen for the language that was asked for, and
+             * for no other. This used to end with `voices[0]`, which is the first
+             * voice in the phone's list and nearly always an English one: a Telugu
+             * sentence was handed to an English voice while the utterance still
+             * claimed to be Telugu, and the result was either silence or English.
+             * When the phone has no voice for this language the utterance keeps its
+             * language and lets the engine decide, which is the only honest choice
+             * left; it never quietly switches the player's game into English.
+             */
+            const named = requestedName && requestedName !== 'default'
+                ? voices.find(voice => voice.name === requestedName)
+                : null;
+            utterance.voice = named || exact[0] || base[0] || null;
             utterance.onstart = () => {
                 if (this.currentSpeechItem !== item || item.cancelled) return;
                 this.voiceStatus('Narrator speaking.');

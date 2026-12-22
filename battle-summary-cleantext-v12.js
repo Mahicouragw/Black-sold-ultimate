@@ -1,5 +1,16 @@
 /** Natural descriptions and one authoritative whole-battle reward settlement. */
 (() => {
+    /* 8.16.0 — the three sentences a battle ends with, in every language the game
+       speaks. Registered here so the settlement has them even when no feature file
+       has been loaded yet. Narration.add merges and never removes another file's. */
+    try {
+        window.Narration?.add?.({
+            'battle.won': ['You defeated {group}.', 'మీరు {group} ను ఓడించారు.', 'आपने {group} को हराया।'],
+            'battle.reward': ['Rewards: {gold} gold and {xp} experience.', 'బహుమతులు: {gold} రూపాయలు, {xp} అనుభవం.', 'इनाम: {gold} रुपये और {xp} अनुभव।'],
+            'battle.level': ['Level up! {name} reached level {level}.', 'స్థాయి పెరిగింది! {name} ఇప్పుడు స్థాయి {level}.', 'स्तर बढ़ा! {name} अब स्तर {level} पर है।']
+        });
+    } catch { /* a page without the narrator keeps the English lines */ }
+
     const cleanDescription=text=>String(text||'')
       .replace(/\b(?:physical\s+)?(?:forest\s+)?(?:branch|path|location|sector|district|chamber)\s+\d+\s+(?:of\s+\d+)?\s*[:.–-]?\s*/gi,'')
       .replace(/\b(?:level[- ]scaled|scalable)\s+(?:creatures?|monsters?|monster groups?)\b/gi,'dangerous creatures')
@@ -62,11 +73,21 @@
         this.updateHUD();
 
         const defeatedGroup=window.MonsterGroupFormatter?.format(summary.defeated)||summary.defeated.join(', ');
-        const victoryText=`You defeated ${defeatedGroup}.`;
-        const rewardText=window.RewardEconomy?.describe(transaction)||`Rewards: ${transaction.gold} gold and ${transaction.xp} experience.`;
+        // 8.16.0 — the end of a battle is where the numbers belong, and they are
+        // said in the language the player reads. The English is unchanged word for
+        // word, so logs and tests read as they always did; the Telugu and the Hindi
+        // are the same three facts: what fell, what was gained, what level.
+        const words=(key,english,values)=>{
+            const t=window.Narration?.t;
+            if(typeof t!=='function')return english;
+            try{const said=t(key,values);return said&&said!==key?said:english;}catch{return english;}
+        };
+        const victoryText=words('battle.won',`You defeated ${defeatedGroup}.`,{group:defeatedGroup});
+        const rewardText=window.RewardEconomy?.describe(transaction)||words('battle.reward',`Rewards: ${transaction.gold} gold and ${transaction.xp} experience.`,{gold:transaction.gold,xp:transaction.xp});
         await (this.emitGameEvent?.(victoryText,'treasure',{eventId:`${summary.id}:victory`})||Promise.resolve(this.addNarrative(victoryText,'treasure')));
         await (this.emitGameEvent?.(rewardText,'treasure',{eventId:`${summary.id}:reward`})||Promise.resolve(this.addNarrative(rewardText,'treasure')));
-        if(summary.levels){const text=`Level up! ${p.name} reached level ${p.level}.`;await(this.emitGameEvent?.(text,'treasure',{eventId:`${summary.id}:level`})||Promise.resolve(this.addNarrative(text,'treasure')));MusicSystem.playSFX('levelup');}
+        if(summary.levels){const text=words('battle.level',`Level up! ${p.name} reached level ${p.level}.`,{name:p.name,level:p.level});await(this.emitGameEvent?.(text,'treasure',{eventId:`${summary.id}:level`})||Promise.resolve(this.addNarrative(text,'treasure')));MusicSystem.playSFX('levelup');}
+        this.state.pendingLevelUp=0;
 
         if(summary.drops.length){
             const counts={};summary.drops.forEach(i=>counts[i.name]=(counts[i.name]||0)+1);

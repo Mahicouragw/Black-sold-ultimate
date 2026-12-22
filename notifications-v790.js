@@ -361,14 +361,36 @@
             }
         },
 
+        /**
+         * The daily reminder, in the language the player reads.
+         *
+         * <p>Three things used to go wrong here and all three are answered now:
+         * the reminder was asked for in English whatever language the game was in;
+         * the plugin's answer was taken as a promise without checking the phone had
+         * allowed notices at all; and a reminder the phone forgot was never drawn
+         * when the game was next opened.
+         */
         async scheduleDaily() {
             const plugin = service();
             if (!plugin) return false;
             try {
                 if (!this.enabled) { await plugin.cancelDaily(); return false; }
-                const answer = await plugin.scheduleDaily({ hour: this.hour, minute: this.minute });
-                return Boolean(answer?.armed);
+                const answer = await plugin.scheduleDaily({
+                    hour: this.hour,
+                    minute: this.minute,
+                    language: String(window.Narration?.lang?.() || 'en').slice(0, 2)
+                });
+                this.armed = Boolean(answer?.armed);
+                if (answer?.granted !== undefined) this.phoneReady = Boolean(answer.granted);
+                return this.armed;
             } catch { return false; }
+        },
+
+        /** A reminder the phone dropped is drawn the first time the game is opened. */
+        async catchUp() {
+            const plugin = service();
+            if (!plugin?.catchUp || !this.enabled) return false;
+            try { return Boolean((await plugin.catchUp())?.shown); } catch { return false; }
         },
 
         async setEnabled(on) {
@@ -585,8 +607,9 @@
             this.started = true;
             this.load();
             // The reminder is set again on every start: a phone that was restarted,
-            // or a game that was reinstalled, must not silently lose it.
-            if (this.enabled) this.scheduleDaily();
+            // or a game that was reinstalled, must not silently lose it. And a
+            // reminder the phone forgot is drawn now rather than lost for a day.
+            if (this.enabled) { this.scheduleDaily(); void this.catchUp(); }
             // Opening the game is not the moment to read the bell out loud. The
             // greeting already says how many things are waiting, and the bell itself
             // is one tap away with every one of them spelled out. Saying the count a
@@ -643,6 +666,9 @@
         if (toggle) {
             toggle.addEventListener('change', () => { void Notifications.setEnabled(toggle.checked); });
         }
+        // The reminder is a sentence in a language, so changing the language
+        // changes the sentence: it is set again in the language now chosen.
+        window.addEventListener('bsu-language', () => { if (Notifications.enabled) void Notifications.scheduleDaily(); });
         const time = el('settings-notifications-time');
         if (time) time.addEventListener('change', () => { void Notifications.setTime(time.value); });
         el('btn-notifications-test')?.addEventListener('click', () => { void Notifications.test(); });

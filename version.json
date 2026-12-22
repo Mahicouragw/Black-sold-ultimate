@@ -1,8 +1,8 @@
 {
-  "version_name": "8.15.0",
-  "version_code": 91,
+  "version_name": "8.16.0",
+  "version_code": 92,
   "title": "Update to the latest version",
-  "changelog": "The last English is gone from the parts of the game you touch. The title screen's doors, the choice of interface, the buttons of a fight, the command box and the panel headings are now in Telugu or Hindi too, in the language you chose — and back to English the moment you choose English. The story itself is untouched. And Saturday is now a day of its own: the market square of Kaliwasch keeps a fair, the fishwife holds back a parcel of two loaves for you, and the potter has an errand that pays twenty five gold and forty experience. Both belong to that Saturday only. On any other day the game tells you how many days it is until the next one, and the fair's own buttons appear only on the day.",
+  "changelog": "The reminder now arrives with the game closed, and it arrives in Telugu. It used to be set with an alarm Android was free to put off for hours — and on a full battery it could put it off for days, which is why nothing came for two days. It is now one alarm at a time, the kind Android does not delay because you can see it in the clock, and each morning's alarm sets the next. If the phone still loses it, the reminder is drawn the moment you open the game, so a day is never lost twice. The sentence itself is now Telugu — 'మీ రోజువారీ పెట్టె, దేవాలయ ఆశీర్వాదం సిద్ధంగా ఉన్నాయి' — and it changes the moment you change the language. And the voice: a Telugu sentence is now read by a Telugu voice and never handed to the English one, so the English reading over a Telugu game is gone. The same sentence heard twice inside three seconds is dropped. A level is no longer announced in the middle of a fight: the battle ends first, and then you hear what it gave — what fell, how much experience, how much gold, and which level you reached — in your language.",
   "apk_url": "https://github.com/Mahicouragw/Black-sold-ultimate/releases/download/android-latest/BlackSwordUltimate.apk",
   "force_update": false,
   "released_at": "2026-11-20"

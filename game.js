@@ -3032,7 +3032,18 @@ const Game = {
         p.dex += 1;
         p.int += 1;
 
+        /**
+         * 8.16.0 — a level is never announced in the middle of a fight.
+         *
+         * <p>The owner heard "level up" over the clash of a battle: it arrives
+         * before the fight is over, it lands on top of an attack, and it says
+         * nothing about the experience that caused it. During combat the level is
+         * kept and said once the battle has been settled, together with the
+         * experience and the gold — which is where the settlement speaks it in the
+         * player's own language. Outside combat nothing changes.
+         */
         if (!quiet) {
+            if (this.state.inCombat) { this.state.pendingLevelUp = p.level; return; }
             this.addNarrative(`⬆️ LEVEL UP! You are now level ${p.level}!`, 'treasure');
             MusicSystem.playSFX('levelup');
         }
