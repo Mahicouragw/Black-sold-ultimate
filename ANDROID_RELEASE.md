@@ -552,11 +552,34 @@ one is missing, in English, Telugu and Hindi. It never prints the phone's
 address and never asks for a password. When a test notice cannot be sent, the
 game says so instead of promising "close the game and it will still arrive".
 
+**8.17.0 — the table that was never made.** Step 3 could not work at all. The
+migration reads and writes `bsu_social.push_devices` in every function and nothing
+in the repository ever created that table, so running `bsu_008` on an empty
+database stopped at its first statement:
+
+```
+psql:bsu_008_push_devices.sql:44: ERROR:  relation "bsu_social.push_devices" does not exist
+```
+
+`rpc_register_push` was therefore never installed, the game's call to keep the
+phone's address was answered with `function register_push is not available`, the
+address stayed on the phone, and the sender had nowhere to send to. That is the
+whole of "notices arrive only while the game is open". `bsu_008` now creates the
+table (closed: private schema, row level security on, no policies, no browser
+privileges), and `server/sql/bsu_009_push_selftest.sql` proves the way round with
+made-up players and rolls everything back:
+
+```
+select bsu_social.push_selftest();
+-- {"passed": 15, "failed": [], "crash": null, "left_behind": 0}
+```
+
 The three fixes, in order of how often they are the cause:
 
 ```
-# 1. the account keeps the address
+# 1. the account keeps the address (run bsu_009 as well to prove it)
 psql "$SUPABASE_DB_URL" -f server/sql/bsu_008_push_devices.sql
+psql "$SUPABASE_DB_URL" -f server/sql/bsu_009_push_selftest.sql
 
 # 2. the sender exists
 supabase functions deploy bsu-push

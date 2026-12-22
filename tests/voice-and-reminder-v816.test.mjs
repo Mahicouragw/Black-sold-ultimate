@@ -129,14 +129,18 @@ test('a level from a battle that never speaks one is still said, once, afterward
     }
 });
 
-test('the version is 8.16.0 and the update can reach a phone that already has 8.15.0', async () => {
+test('8.16.0 was a real release: the version moved, and the phone can be updated to it', async () => {
+    // Later releases move the number again; what must stay true is that 8.16.0 was
+    // shipped as a version and that every place naming the version agrees.
     const version = JSON.parse(await read('version.json'));
-    assert.equal(version.version_name, '8.16.0');
-    assert.equal(version.version_code, 92);
+    const [major, minor] = String(version.version_name).split('.').map(Number);
+    assert.ok(major > 8 || (major === 8 && minor >= 16), `the version must include 8.16.0, not ${version.version_name}`);
+    assert.ok(Number(version.version_code) >= 92);
     assert.match(version.changelog, TELUGU, 'the changelog is written in the language he reads');
-    assert.match(await read('version.js'), /8\.16\.0/);
+    const scriptVersion = (await read('version.js')).match(/APP_VERSION = '([^']+)'/)[1];
+    assert.equal(scriptVersion, version.version_name, 'the page and the update file must not disagree');
     const gradle = await read('android/app/build.gradle');
-    assert.match(gradle, /versionCode 92/);
-    assert.match(gradle, /versionName "8\.16\.0"/);
-    assert.ok((await read('sw.js')).includes('black-sword-v8.16.0'));
+    assert.ok(Number(gradle.match(/versionCode (\d+)/)[1]) >= 92);
+    assert.ok(gradle.includes(`versionName "${version.version_name}"`), 'the installed app must carry the same version');
+    assert.ok((await read('sw.js')).includes(`black-sword-v${version.version_name}`), 'the service worker cache follows the version');
 });

@@ -1858,6 +1858,20 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.17.0 The table that was never made
+
+The half of "notices only arrive while the game is open" that 8.16.0 did not reach.
+
+**A hole with a feature behind it.** `server/sql/bsu_008_push_devices.sql` reads and writes `bsu_social.push_devices` in every function it defines, and no file in the repository ever created that table. On a database built from these files the migration stopped at its first statement — *relation "bsu_social.push_devices" does not exist* — so `rpc_register_push` was never installed. The game asked the account to remember the phone's address on every opening; the account answered *function register_push is not available*; the address stayed on the phone; and the sender — which exists, and composes a notice for each kind of waiting thing — had nothing to send to. Notices about another player could therefore never arrive with the game closed, while everything the page drew itself arrived normally.
+
+**The table, and the proof.** `bsu_008` now creates it: private schema, row level security on, no policies at all, every browser-facing privilege revoked, one row per address, at most eight phones per account. `bsu_009_push_selftest.sql` installs `bsu_social.push_selftest()`, which plays the whole way round with made-up players — an address kept, kept twice as one row, refused when it is not an address, proved from Settings, read by the sender, taken from an older account by a newer one, capped at eight, forgotten on request, and unreadable by a browser — and rolls everything back. Fifteen checks, one statement:
+
+```
+select bsu_social.push_selftest();
+```
+
+`tests/push-closed-app-v817.test.mjs` runs the same migrations in an in-process PostgreSQL on an empty database, so the hole cannot come back quietly: the first test is simply "every file the release notes tell the owner to run applies".
+
 ## v8.16.0 The reminder that arrives, in the language he reads
 
 Four things the owner reported after installing 8.15.0.
