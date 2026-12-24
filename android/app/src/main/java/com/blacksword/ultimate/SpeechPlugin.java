@@ -1,5 +1,7 @@
 package com.blacksword.ultimate;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -120,10 +122,33 @@ public class SpeechPlugin extends Plugin {
         final Double rateValue = call.getDouble("rate");
         final Double pitchValue = call.getDouble("pitch");
 
-        int available = engine.setLanguage(localeFrom(language));
-        if (available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED) {
-            // Fall back to the device's own language rather than going silent.
+        int available = engine.isLanguageAvailable(localeFrom(language));
+        boolean missing = available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED;
+        boolean strict = Boolean.TRUE.equals(call.getBoolean("strictLanguage", false));
+        if (missing && strict) {
+            /**
+             * 8.18.0 — a line is never read in a language it was not written in.
+             *
+             * <p>This used to fall back to the phone's own language, which is
+             * almost always English: the owner's Telugu game was read aloud by the
+             * English voice, word by word and badly, and he heard that as "only
+             * the English one speaks". If the voice for this language has not been
+             * installed, the honest answer is to say so and let the page offer to
+             * install it — not to change his language behind his back.
+             */
+            JSObject answer = new JSObject();
+            answer.put("spoken", false);
+            answer.put("missingVoice", true);
+            answer.put("language", language);
+            answer.put("status", statusOf(available));
+            call.resolve(answer);
+            return;
+        }
+        if (missing) {
+            // Not strict: an older caller still gets sound, in the phone's own voice.
             engine.setLanguage(Locale.getDefault());
+        } else {
+            engine.setLanguage(localeFrom(language));
         }
         if (voiceName != null && !voiceName.isEmpty()) {
             Voice chosen = findVoice(voiceName);
@@ -171,6 +196,96 @@ public class SpeechPlugin extends Plugin {
         }
         JSObject answer = new JSObject();
         answer.put("voices", list);
+        call.resolve(answer);
+    }
+
+    /** What Android says about one language: installed, downloadable, or unknown. */
+    private static String statusOf(int available) {
+        if (available == TextToSpeech.LANG_AVAILABLE) return "available";
+        if (available == TextToSpeech.LANG_COUNTRY_AVAILABLE) return "available";
+        if (available == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE) return "available";
+        if (available == TextToSpeech.LANG_MISSING_DATA) return "missing-data";
+        if (available == TextToSpeech.LANG_NOT_SUPPORTED) return "not-supported";
+        return "unknown";
+    }
+
+    /**
+     * 8.18.0 — is the voice for this language on this phone?
+     *
+     * <p>`missing-data` is the one that matters: the engine knows the language and
+     * offers to download it, which is exactly what a player who chose Telugu needs
+     * to be told, and told in his own language, once.
+     */
+    @PluginMethod
+    public void languageStatus(final PluginCall call) {
+        languageStatus(call, 0);
+    }
+
+    private void languageStatus(final PluginCall call, int attempt) {
+        if (!engineReady(call, () -> languageStatus(call, attempt + 1), attempt)) return;
+        String language = call.getString("language", "en-US");
+        Locale wanted = localeFrom(language);
+        int available = engine.isLanguageAvailable(wanted);
+        int installed = 0;
+        Set<Voice> voices = engine.getVoices();
+        if (voices != null) {
+            for (Voice voice : voices) {
+                if (voice == null || voice.getLocale() == null) continue;
+                if (voice.getLocale().getLanguage().equals(wanted.getLanguage())) installed++;
+            }
+        }
+        JSObject answer = new JSObject();
+        answer.put("language", language);
+        answer.put("status", statusOf(available));
+        answer.put("available", available >= TextToSpeech.LANG_AVAILABLE);
+        answer.put("canInstall", available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED);
+        answer.put("voices", installed);
+        answer.put("engine", engine.getDefaultEngine() == null ? "" : engine.getDefaultEngine());
+        call.resolve(answer);
+    }
+
+    /**
+     * 8.18.0 — install the voice, from inside the game.
+     *
+     * <p>Android keeps the voices for each language in the speech engine and lets
+     * an app ask the system to fetch one. The player taps once, a system screen
+     * offers the download, and the game re-checks the moment he comes back. If the
+     * phone has no such screen, the voice settings are opened instead, so he is
+     * never left without a next step.
+     */
+    @PluginMethod
+    public void installVoice(PluginCall call) {
+        String opened = "none";
+        try {
+            Intent install = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
+            install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(install);
+            opened = "install";
+        } catch (Exception missingInstaller) {
+            opened = "none";
+        }
+        if ("none".equals(opened)) {
+            try {
+                Intent settings = new Intent("com.android.settings.TTS_SETTINGS");
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(settings);
+                opened = "settings";
+            } catch (Exception noSettings) {
+                opened = "none";
+            }
+        }
+        if ("none".equals(opened)) {
+            try {
+                Intent settings = new Intent(android.provider.Settings.ACTION_SETTINGS);
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(settings);
+                opened = "settings";
+            } catch (Exception noSettings) {
+                opened = "none";
+            }
+        }
+        JSObject answer = new JSObject();
+        answer.put("opened", opened);
         call.resolve(answer);
     }
 

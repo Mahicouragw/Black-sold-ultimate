@@ -2543,3 +2543,20 @@ html[data-skin="sighted"] #settings-panel textarea {
     border: 1px solid rgba(217, 180, 95, .3);
     border-radius: 8px;
 }
+
+/* 8.18.0 — the voice card.
+   One paragraph and one button inside the settings card the game already has.
+   Nothing floats over the game, nothing moves, nothing takes focus: a player who
+   chose a language reads whether its voice is installed, and fixes it here. */
+html[data-skin="sighted"] .voice-install {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(217, 180, 95, .3);
+    border-radius: 10px;
+    background: rgba(10, 12, 18, .55);
+}
+html[data-skin="sighted"] .voice-install-heading { margin: 0 0 6px; font-weight: 600; }
+html[data-skin="sighted"] .voice-install-status { margin: 0 0 10px; line-height: 1.45; }
+html[data-skin="sighted"] .voice-install .menu-btn { width: auto; }
+html[data-skin="sighted"] .voice-install[hidden],
+html[data-skin="sighted"] .voice-install.hidden { display: none; }

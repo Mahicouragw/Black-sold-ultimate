@@ -528,6 +528,24 @@ it.
 `AndroidManifest.xml` declares the `TTS_SERVICE` query, without which Android 11
 and later hide the speech engine from the app.
 
+## 6c. The voice for the language chosen (8.18.0)
+
+Android downloads a voice **per language**. A phone with no Telugu voice data cannot
+say Telugu at all, and `SpeechPlugin` used to answer that by switching the engine to
+the phone's own language — English — and reading the Telugu words with it.
+
+`SpeechPlugin` now exposes `languageStatus({language})` (`available` / `missing-data` /
+`not-supported`, the number of voices, the engine's name) and `installVoice({language})`,
+which opens `TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA`, falling back to the voice
+settings screen and then to the settings app. `speak` accepts `strictLanguage`: the
+narrator passes it, so a missing voice returns `{spoken: false, missingVoice: true}`
+rather than being read in another language.
+
+`voice-install-v818.js` is the card in Settings: it names the language, says whether its
+voice is installed, and offers one button when it is not. Nothing else changed — the
+narrator still asks for the language it was configured with, and English sessions see no
+card at all.
+
 ## 6b. Notices when the game is closed (8.06.0)
 
 A notice travels four steps, and every one of them has to be in place:

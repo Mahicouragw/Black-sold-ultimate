@@ -1858,6 +1858,18 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.18.0 The voice that was never installed
+
+"The Telugu voice does not speak, only the English one does." 8.16.0 stopped the game from choosing an English voice for Telugu words. This is the half that lived in the phone.
+
+**A language is not a voice.** Android keeps the voice for each language in its own speech engine, downloaded per language. A phone that has never downloaded Telugu cannot say Telugu — and `SpeechPlugin` answered that by quietly setting the phone's own language, which is English, and reading the Telugu sentence with it. That is precisely the sound the owner heard.
+
+**What the app does now.** `Speech.languageStatus({language})` asks the engine about the chosen language and answers `available`, `missing-data` or `not-supported`, with the number of voices for it and the engine's name. `Speech.installVoice({language})` opens the phone's own installer (`ACTION_INSTALL_TTS_DATA`, then the voice settings, then the settings app — whichever this phone has). `voice-install-v818.js` puts one paragraph and one button inside the settings card the game already had: when the voice is there it says so and hides the button; when it is missing it says so **in Telugu** and offers *తెలుగు వాయిస్ ఇన్‌స్టాల్ చేయి*. Coming back from the installer re-checks the phone, and only when the voice is really there does it read one sample — Telugu words in a Telugu voice.
+
+**No more reading one language in another.** The narrator now speaks with `strictLanguage`, so a phone without the voice returns `{spoken: false, missingVoice: true}` instead of switching to English. `native-tts-v782.js` records the gap, fires `bsu-voice-missing`, and lets the queue move on. Silence with a reason beats English over Telugu.
+
+The card never speaks by itself, never writes the story log, adds no overlay, takes no focus, and is absent for English and in a browser.
+
 ## v8.17.0 The table that was never made
 
 The half of "notices only arrive while the game is open" that 8.16.0 did not reach.
