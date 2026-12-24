@@ -95,14 +95,30 @@
             // phone offers for that language — that is the voice a browser uses.
             const requested = utterance.voice?.name || bestVoice(utterance.lang);
             utterance.__voiceName = requested;
-            await plugin.speak({
+            // 8.18.0 — the line is asked for in its own language, and only in it.
+            // A phone without that voice answers "missing" instead of reading it in
+            // the phone's default language, which was English and sounded to the
+            // owner like the game changing language halfway through a sentence.
+            const answer = await plugin.speak({
                 id: utterance.__id,
                 text: utterance.text,
                 lang: utterance.lang || 'en-US',
                 rate: Number(utterance.rate) || 1,
                 pitch: Number(utterance.pitch) || 1,
-                voiceName: requested
+                voiceName: requested,
+                strictLanguage: true
             });
+            if (answer && answer.spoken === false && answer.missingVoice) {
+                if (window.NativeSpeech?.missing) window.NativeSpeech.missing[answer.language || utterance.lang] = Date.now();
+                try {
+                    window.dispatchEvent(new CustomEvent('bsu-voice-missing', { detail: { language: answer.language || utterance.lang } }));
+                } catch { /* an older page has no CustomEvent */ }
+                busy = false;
+                current = null;
+                fire(utterance, 'error', { error: 'missing-voice' });
+                fire(utterance, 'end');
+                window.setTimeout(pump, 20);
+            }
         } catch (error) {
             busy = false;
             current = null;
@@ -236,6 +252,9 @@
 
     window.NativeSpeech = {
         ready: false,
+        /** The languages this phone has no voice for, and when it was noticed. */
+        missing: {},
+        missingFor: lang => Boolean(window.NativeSpeech.missing[lang]),
         speak: text => { const u = new NativeUtterance(text); synth.speak(u); return u; },
         stop: () => synth.cancel(),
         voices: () => voices.slice()

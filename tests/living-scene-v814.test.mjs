@@ -65,7 +65,12 @@ test('the picture follows the place: city, forest, cave and snow each have their
     assert.equal(look('endless_cave_1').scene, 'cave');
     assert.equal(look('christmas_wood_0_0').scene, 'snow');
     assert.equal(look('grand_temple').scene, 'temple');
-    assert.equal(look('great_forest_path_2').weather, 'leaves', 'leaves fall in the wood');
+    // The wood is leaves by day and fireflies by night — the module follows the
+    // phone's own clock, so the test asks the clock rather than assuming noon.
+    const hour = new Date().getHours();
+    const night = hour >= 19 || hour < 6;
+    assert.equal(look('great_forest_path_2').weather, night ? 'fireflies' : 'leaves',
+        night ? 'fireflies in a night wood' : 'leaves fall in the wood');
 });
 
 test('moving to a new place repaints without adding one word to the story', async t => {
