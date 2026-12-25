@@ -370,6 +370,12 @@
         lastError: '',
         speechCache: new Map(),
 
+        /** The language the game is played in, as a short code the server knows. */
+        language() {
+            const chosen = String(window.Narration?.lang?.() || 'en').slice(0, 2);
+            return /^[a-z]{2}$/.test(chosen) ? chosen : 'en';
+        },
+
         endpoint() {
             return window.location.hostname === 'mahicouragw.github.io'
                 ? 'https://black-sold-ultimate.vercel.app/api/tts'
@@ -385,7 +391,10 @@
                 const response = await fetch(this.endpoint(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text, voice: this.neuralVoice(name) }),
+                    // 8.19.0 — the language travels with the words. A Telugu
+                    // reply must be spoken by the Telugu model, not by whichever
+                    // voice the server happened to load for English.
+                    body: JSON.stringify({ text, voice: this.neuralVoice(name), language: this.language() }),
                     signal: controller.signal
                 });
                 clearTimeout(timer);

@@ -1858,6 +1858,24 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.19.0 The characters' own voices, and free
+
+The NPC replies are spoken by `/api/tts`, which until now needed a paid key. **Coqui TTS** — the one sometimes spelled "cookie TTS" — is open source (MPL-2.0) and runs on a machine of ours, so a character can have a voice of their own without paying per sentence. Its AI4Bharat Indic models speak Telugu and Hindi; XTTS can speak in a voice copied from a short sample.
+
+**The provider.** `api/tts.js` asks Coqui **first** — it is the free one — through the server's own shape, `GET /api/tts?text=…&speaker_id=…&language_id=…`. `COQUI_TTS_URL` turns it on, `COQUI_TTS_KEY` guards it if it sits behind a key, `COQUI_VOICE_MAP` gives each character a speaker, `COQUI_LANGUAGE_MAP` gives each language its model. The key never leaves the environment and never appears in an answer. A Coqui server that is down falls through to Gemini, Google or ElevenLabs; nothing configured still answers `tts-not-configured`, so the phone's own voice reads the line exactly as before.
+
+**The language travels with the words.** `npc-voices.js` now sends `language` with every reply, taken from the language the game is played in, and the endpoint's memory of what it has already spoken is keyed by voice *and* language — so the same sentence in Telugu and in Hindi is never one recording.
+
+Run it once on any machine:
+
+```
+pip install "coqui-tts"
+coqui-tts-server --model_name tts_models/te/ai4bharat/indic-tts-coqui-telugu-female
+COQUI_TTS_URL=http://your-machine:5002
+```
+
+The steps, the caveats (the server must be awake; XTTS cloning is non-commercial) are in `ANDROID_RELEASE.md` §6d.
+
 ## v8.18.0 The voice that was never installed
 
 "The Telugu voice does not speak, only the English one does." 8.16.0 stopped the game from choosing an English voice for Telugu words. This is the half that lived in the phone.
