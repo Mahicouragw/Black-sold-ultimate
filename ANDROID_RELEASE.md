@@ -528,6 +528,45 @@ it.
 `AndroidManifest.xml` declares the `TTS_SERVICE` query, without which Android 11
 and later hide the speech engine from the app.
 
+## 6d. The characters' own voices, free (8.19.0)
+
+The game's NPC replies are spoken by `/api/tts`, which until now needed a paid key
+(Gemini, Google Cloud or ElevenLabs). **Coqui TTS** — the one sometimes spelled
+"cookie TTS" — is open source (MPL-2.0), runs on a machine of ours, and costs
+nothing per sentence. Its AI4Bharat Indic models speak Telugu and Hindi, and XTTS
+can speak in a voice copied from a short sample, so a character can have a voice of
+their own.
+
+Start it once on any machine (a laptop, a small server, a GPU box):
+
+```
+pip install "coqui-tts"            # the maintained fork of coqui-ai/TTS
+coqui-tts-server --model_name tts_models/te/ai4bharat/indic-tts-coqui-telugu-female
+# answers GET /api/tts?text=...&speaker_id=...&language_id=...
+```
+
+Then point the website at it — one setting:
+
+```
+COQUI_TTS_URL=http://your-machine:5002
+COQUI_TTS_KEY=...                  # only if the server sits behind a key
+COQUI_SPEAKER=prakash              # the model's default speaker
+COQUI_VOICE_MAP={"Kore":"lalitha","Puck":"prakash"}
+COQUI_LANGUAGE_MAP={"te":"te","hi":"hi"}
+```
+
+`api/tts.js` asks Coqui **first** (it is the free one), falls through to the paid
+providers if it is down, and still answers `tts-not-configured` when nothing is
+set — in which case the phone's own voice reads the line, exactly as before. The
+game sends the character's voice and the language being played; the mapping from
+those to a speaker belongs to whoever runs the server, never to the browser. The
+key never appears in an answer.
+
+Two notes, honestly: a Coqui server is a machine that must stay awake — a free
+laptop or a small VPS is enough, a GPU makes it fast; and XTTS voice cloning is
+licensed for non-commercial use, so the cloned voices are for the person whose
+voice it is, not for sale.
+
 ## 6c. The voice for the language chosen (8.18.0)
 
 Android downloads a voice **per language**. A phone with no Telugu voice data cannot

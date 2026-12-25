@@ -7,6 +7,8 @@
  * is never sent to the browser and never appears in a response.
  *
  * PROVIDERS (the first configured one wins):
+ *   COQUI_TTS_URL        -> Coqui TTS, run by us (free, open source; the
+ *                           AI4Bharat Indic models speak Telugu and Hindi)
  *   GEMINI_API_KEY       -> Gemini TTS (prebuilt voices: Kore, Puck, Charon…)
  *   GOOGLE_TTS_API_KEY   -> Google Cloud Text-to-Speech (Neural2/Studio)
  *   ELEVENLABS_API_KEY   -> ElevenLabs (ELEVENLABS_VOICE_ID default voice,
@@ -51,6 +53,66 @@ const reasonFor = failure => failure?.status === 429 ? 'tts-quota'
 
 const pickGeminiVoice = voice => GEMINI_VOICES.includes(voice) ? voice : 'Kore';
 const pickCloudVoice = voice => CLOUD_VOICES[voice] || 'en-IN-Neural2-A';
+
+/**
+ * 8.19.0 — Coqui TTS ("cookie TTS"), the free one.
+ *
+ * Coqui TTS is an open-source speech engine (MPL-2.0) that runs on a machine of
+ * our own instead of a paid service: its AI4Bharat Indic models speak Telugu and
+ * Hindi, and XTTS can speak in a voice copied from a short sample. The game asks
+ * this endpoint, this endpoint asks the Coqui server, and the phone hears a
+ * character's own voice.
+ *
+ * The Coqui server is started by whoever runs the game (one command, in
+ * `ANDROID_RELEASE.md`), and this file never assumes more than its standard
+ * `GET /api/tts?text=…&speaker_id=…&language_id=…` shape.
+ *
+ * Nothing secret is ever returned: the address of the server is not a secret, but
+ * the key, if one is set, never leaves the environment.
+ */
+const COQUI_TIMEOUT = Number(process.env.COQUI_TTS_TIMEOUT_MS) || 25000;
+
+function coquiBase() {
+    return String(process.env.COQUI_TTS_URL || '').trim().replace(/\/+$/, '');
+}
+
+function coquiVoiceMap() {
+    try {
+        const map = JSON.parse(process.env.COQUI_VOICE_MAP || '{}');
+        return map && typeof map === 'object' ? map : {};
+    } catch { return {}; }
+}
+
+function coquiLanguageMap() {
+    try {
+        const map = JSON.parse(process.env.COQUI_LANGUAGE_MAP || '{}');
+        return map && typeof map === 'object' ? map : {};
+    } catch { return {}; }
+}
+
+/** Coqui's own server takes the text and a speaker in the query string. */
+async function coquiSpeech(text, voice, language = '') {
+    const base = coquiBase();
+    if (!base) throw new Error('coqui not configured');
+    const speaker = coquiVoiceMap()[voice] || process.env.COQUI_SPEAKER || '';
+    const lang = coquiLanguageMap()[language] || coquiLanguageMap()[String(language).slice(0, 2)] || '';
+    const url = new URL(`${base}/api/tts`);
+    url.searchParams.set('text', text);
+    if (speaker) url.searchParams.set('speaker_id', speaker);
+    if (lang) url.searchParams.set('language_id', lang);
+    const headers = {};
+    if (process.env.COQUI_TTS_KEY) headers.Authorization = `Bearer ${process.env.COQUI_TTS_KEY}`;
+    const response = await fetch(url.toString(), { headers, signal: AbortSignal.timeout(COQUI_TIMEOUT) });
+    if (!response.ok) {
+        const failure = new Error(`coqui ${response.status}`);
+        failure.status = response.status;
+        throw failure;
+    }
+    const audio = Buffer.from(await response.arrayBuffer());
+    if (!audio.length) throw new Error('coqui empty');
+    const type = String(response.headers?.get?.('content-type') || 'audio/wav').split(';')[0].trim();
+    return { audio, type: /^audio\//.test(type) ? type : 'audio/wav', model: speaker || 'coqui' };
+}
 
 function elevenVoiceMap() {
     try {
@@ -194,6 +256,7 @@ module.exports = async function handler(req, res) {
     // configured. No key, secret or account detail is ever returned.
     if (req.method === 'GET') {
         const listed = [];
+        if (coquiBase()) listed.push({ name: 'coqui', free: true, model: process.env.COQUI_SPEAKER || 'default' });
         if (process.env.GEMINI_API_KEY) listed.push({ name: 'gemini', model: GEMINI_TTS_MODELS[0] });
         if (process.env.GOOGLE_TTS_API_KEY) listed.push({ name: 'google' });
         if (process.env.ELEVENLABS_API_KEY) listed.push({ name: 'elevenlabs' });
@@ -212,6 +275,7 @@ module.exports = async function handler(req, res) {
             return res.end(JSON.stringify({ configured: listed.length > 0, ok: false, error: 'rate limited' }));
         }
         const calls = [];
+        if (coquiBase()) calls.push(['coqui', (text, voice) => coquiSpeech(text, voice, '')]);
         if (process.env.GEMINI_API_KEY) calls.push(['gemini', geminiSpeech]);
         if (process.env.GOOGLE_TTS_API_KEY) calls.push(['google', cloudSpeech]);
         if (process.env.ELEVENLABS_API_KEY) calls.push(['elevenlabs', elevenSpeech]);
@@ -242,6 +306,10 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
     const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
     const voice = String(body.voice || '').replace(/[^A-Za-z]/g, '').slice(0, 30);
+    // 8.19.0 — which language the line is in. Coqui's Indic models are one
+    // language each, and the mapping is the operator's, not the caller's, so an
+    // unknown value simply means "the server's own language".
+    const language = String(body.language || '').replace(/[^A-Za-z-]/g, '').slice(0, 12);
     if (!text) {
         res.statusCode = 400;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -256,6 +324,8 @@ module.exports = async function handler(req, res) {
     }
 
     const providers = [];
+    // The free one goes first: a server we run costs nothing per sentence.
+    if (coquiBase()) providers.push(['coqui', (line, name) => coquiSpeech(line, name, language)]);
     if (process.env.GEMINI_API_KEY) providers.push(['gemini', geminiSpeech]);
     if (process.env.GOOGLE_TTS_API_KEY) providers.push(['google', cloudSpeech]);
     if (process.env.ELEVENLABS_API_KEY) providers.push(['elevenlabs', elevenSpeech]);
@@ -266,7 +336,7 @@ module.exports = async function handler(req, res) {
         return res.end(JSON.stringify({ error: 'tts-not-configured' }));
     }
 
-    const memoKey = `${voice || 'default'}|${text}`;
+    const memoKey = `${voice || 'default'}|${language || 'any'}|${text}`;
     const memo = SPOKEN.get(memoKey);
     if (memo) {
         res.statusCode = 200;
