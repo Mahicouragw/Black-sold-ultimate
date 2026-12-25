@@ -232,7 +232,7 @@
         const t = today();
         const done = Object.keys(j.done).length;
         const secrets = Object.keys(j.secret).length;
-        return `Christmas doors: ${done} of 25 finished, ${secrets} secret words found. Today is December ${t.d}; only door ${t.d} can open, and it opens by itself at midnight India time. Say christmas doors to hear each door's state, or christmas map for the streets.`;
+        return `Christmas doors: ${done} of 25 finished, ${secrets} secret words found. Today is December ${t.d}, so every door up to ${t.d} stands open${t.d < 25 ? `, and door ${t.d} opened by itself at midnight India time` : ' — the whole row, on the last day'} — a door you passed stays open until the city closes. Say christmas doors to hear each door's state, or christmas map for the streets.`;
     }
 
     function doorsReport(game) {
@@ -556,7 +556,7 @@
         if (doors < 25) {
             const missing = DAYS.filter(d => !j.done[d.n]).map(d => d.n);
             w.MusicSystem?.playSFX('board-error');
-            say(game, `Santa checks his list twice. ${doors} of 25 doors stand open, but the sack stays tied until the last one does. Still waiting: ${missing.join(', ')}. The great present is for the whole road, not part of it.`);
+            say(game, `Santa checks his list twice. ${doors} of 25 doors are finished, but the sack stays tied until the last one is. Still waiting: ${missing.join(', ')}. Every door whose date has passed stays open today, so the road can still be walked. The great present is for the whole road, not part of it.`);
             return { given: false, reason: 'unfinished', doors };
         }
         j.santaGift = Date.now();

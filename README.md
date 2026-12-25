@@ -1858,6 +1858,16 @@ Cancel — are written in all three.
 and Escape closes it. The player lands back on the title with the Google button
 in focus, never in a dead end.
 
+## v8.20.0 Christmas morning, on the day itself
+
+The twenty-fifth used to play exactly like the twenty-fourth: same crier, same doors, same nothing-new. The day now has one thing of its own — `christmas-morning-v820.js`.
+
+**The Day Keeper.** Say `christmas morning` at the Grand Christmas Tree on December 25 (India time) and Santa's Day Keeper hands over one small parcel a year: **25 gold**, a hot winter stew, and a **Christmas Day Keepsake** — a brass bell from the tree, worth nothing in a fight, which is the point. It asks for no doors at all. Santa's great present still asks for all twenty-five, and this parcel never pretends otherwise.
+
+**The road, honestly counted.** The same keeper says how many of the twenty-five doors are finished, how many are left, and that the city closes after tonight. A door whose date has passed stays open until the city closes, so the whole road can still be walked on the last day. The Advent status line and Santa's refusal were both corrected: they used to say *only* one door could open, which stopped being true the day the doors started staying open.
+
+**Once, and in the player's language.** A parcel is handed out once per hero per year; the greeting when a hero first steps into the fair on the twenty-fifth is said once too, never on a re-entry. Every line is written in English, Telugu and Hindi, and read aloud in whichever language the game is being played in. No overlay, no control, no extra announcement — a command, and one line.
+
 ## v8.19.0 The characters' own voices, and free
 
 The NPC replies are spoken by `/api/tts`, which until now needed a paid key. **Coqui TTS** — the one sometimes spelled "cookie TTS" — is open source (MPL-2.0) and runs on a machine of ours, so a character can have a voice of their own without paying per sentence. Its AI4Bharat Indic models speak Telugu and Hindi; XTTS can speak in a voice copied from a short sample.
