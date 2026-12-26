@@ -241,10 +241,11 @@ test('the committed Firebase file and the signing key are checked against each o
 });
 
 // ── 5. The page in Chrome ────────────────────────────────────────────────
-test('the sign-in page always shows the way back, and hands over a fresh token', async () => {
+test('the sign-in page always shows the way back, and hands over Google\'s token', async () => {
     const bridge = await readFile('auth-bridge.html', 'utf8');
     assert.match(bridge, /blacksword:\/\/auth-callback/);
-    assert.match(bridge, /getIdToken\(true\)/, 'a token minted now, not one held from an hour ago');
+    assert.match(bridge, /credential\?\.idToken/, 'the page hands over Google\'s own ID token, which the game signs in with');
+    assert.doesNotMatch(bridge, /getIdToken\(/, 'a Firebase token is never handed to the game');
     assert.match(bridge, /openApp\.href = plain/, 'the manual way back is set before the jump is tried');
     // 7.88.0: the page leaves for Google itself, and the way back is an intent
     // link first (no prompt from Chrome) with the plain link behind it.

@@ -10,6 +10,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.net.Uri;
 import android.os.Build;
 
 import java.util.Calendar;
@@ -45,11 +47,20 @@ final class Reminders {
      * the server now has a channel of its own that can be loud from the start —
      * a banner over whatever the player is doing, with sound and vibration.
      */
-    static final String CHANNEL_NOTICES = "blacksword_notices_v2";
-    /** The channel the first build made, kept only so it can be removed. */
+    static final String CHANNEL_NOTICES = "blacksword_notices_v3";
+    /** The channels earlier builds made, kept only so they can be removed. */
     private static final String CHANNEL_NOTICES_OLD = "blacksword_notices";
-    /** The once-a-day reminder. */
-    static final String CHANNEL_DAILY = "blacksword_daily";
+    private static final String CHANNEL_NOTICES_V2 = "blacksword_notices_v2";
+    /** The once-a-day reminder, with the game's own chime. */
+    static final String CHANNEL_DAILY = "blacksword_daily_v2";
+    private static final String CHANNEL_DAILY_OLD = "blacksword_daily";
+    /** The game's own sound (res/raw/blacksword_chime.wav), for every game notice. */
+    static final int SOUND_RES = R.raw.blacksword_chime;
+    /** Extra on the alarm intent: which kind of alarm woke the receiver. */
+    static final String EXTRA_KIND = "blacksword_alarm_kind";
+    static final String KIND_TEST = "test";
+    static final int REQUEST_TEST = 4713;
+    static final int ID_TEST = 4714;
 
     static final String EXTRA_ROUTE = "blacksword_notice_route";
     /**
@@ -96,7 +107,19 @@ final class Reminders {
         // A notice about another player is worth a banner over whatever is on the
         // screen; that is what "high" means to Android.
         channel.setShowBadge(true);
+        // The game's own chime, not the phone's default. Android reads the sound
+        // only when the channel is created, which is why every channel that
+        // needs it has its own new id.
+        channel.setSound(gameSound(context), new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build());
         manager.createNotificationChannel(channel);
+    }
+
+    /** The Uri of the game's own chime, as Android needs it to play it. */
+    static Uri gameSound(Context context) {
+        return Uri.parse("android.resource://" + context.getPackageName() + "/" + SOUND_RES);
     }
 
     /**
@@ -112,7 +135,9 @@ final class Reminders {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager manager = manager(context);
         if (manager == null) return;
-        try { manager.deleteNotificationChannel(CHANNEL_NOTICES_OLD); } catch (Exception ignored) { /* it was never there */ }
+        for (String old : new String[]{CHANNEL_NOTICES_OLD, CHANNEL_NOTICES_V2, CHANNEL_DAILY_OLD}) {
+            try { manager.deleteNotificationChannel(old); } catch (Exception ignored) { /* it was never there */ }
+        }
         ensureChannel(context, CHANNEL_NOTICES, "Game notices",
             "Requests, invitations and messages from other players.", NotificationManager.IMPORTANCE_HIGH);
     }
@@ -239,6 +264,33 @@ final class Reminders {
         armDaily(context, prefs.getInt("hour", 9), prefs.getInt("minute", 0));
     }
 
+    /**
+     * A test notice at a fixed delay, drawn by Android with the game closed.
+     *
+     * <p>Used by the Settings "test" button: the player closes the game and the
+     * notice still arrives on time, which is the thing the daily reminder relies on.
+     */
+    static long scheduleTest(Context context, int minutes) {
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        long when = System.currentTimeMillis() + Math.max(1, minutes) * 60_000L;
+        if (alarms == null) return 0L;
+        Intent intent = new Intent(context, ReminderReceiver.class);
+        intent.putExtra(EXTRA_KIND, KIND_TEST);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pending = PendingIntent.getBroadcast(context, REQUEST_TEST, intent, flags);
+        alarms.cancel(pending);
+        // setAlarmClock fires on time even in deep sleep, like the daily reminder.
+        alarms.setAlarmClock(new AlarmManager.AlarmClockInfo(when, openIntent(context, "notifications", "test-notification", ID_TEST)), pending);
+        return when;
+    }
+
+    /** The test notice itself, with the game's chime. */
+    static boolean postTest(Context context) {
+        return post(context, "Black Sword test notification",
+            "Notifications are working. This is the game's own sound.", "test-notification", "notifications");
+    }
+
     /** Remember the language the daily sentence is written in. */
     static void setLanguage(Context context, String language) {
         String chosen = language == null ? "en" : language.trim().toLowerCase();
@@ -294,7 +346,7 @@ final class Reminders {
         NotificationManager manager = manager(context);
         if (manager == null) return false;
         ensureChannel(context, CHANNEL_DAILY, "Daily reminder",
-            "One sentence a day, at the hour you chose.", NotificationManager.IMPORTANCE_DEFAULT);
+            "One sentence a day, at the hour you chose.", NotificationManager.IMPORTANCE_HIGH);
         String[] words = dailyWords(context);
         manager.notify(ID_DAILY, build(context, CHANNEL_DAILY, words[0], words[1],
             openIntent(context, "notifications", "daily-reminder", ID_DAILY)));

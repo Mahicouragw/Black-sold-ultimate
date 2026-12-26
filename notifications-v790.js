@@ -533,33 +533,32 @@
                 this.say(line);
                 return false;
             }
+            // The test is a notice 30 minutes from now, so the player can close the
+            // game and check that it arrives with the game's own sound.
+            let armed = false;
             try {
-                await plugin.show({
-                    title: 'Notifications are working',
-                    body: 'This is what a notice looks like. Anything waiting for you will arrive the same way.',
-                    tag: 'test-notification',
-                    route: 'notifications-panel'
-                });
+                armed = Boolean((await plugin.scheduleTest?.({ minutes: 30 }))?.armed);
             } catch { /* reported through the status line below */ }
-            // The same notice again, this time through the notice service, so the
-            // player can close the game and watch it arrive with the game closed.
-            // A player who is not signed in gets the phone's own notice only: there
-            // is no account to post it from, and no promise to make about it.
+            // The same test through the notice service, so the player can also see
+            // a notice arrive from the server with the game closed. A player who is
+            // not signed in has no account to post from, and gets the local one only.
             const signedIn = Boolean(window.OnlineSystem?.user?.id);
             const away = signedIn ? await this.keepToken(this.token || readToken()) : false;
             const posted = away ? await this.testFromOutside() : false;
-            // Only promise a notice with the game closed when the sender really took
-            // it: the old wording promised it whenever the address was merely kept.
-            const line = posted
-                ? 'A test notification has been sent to your phone. Close the game and it will still arrive.'
+            // Only promise a notice with the game closed when the sender really took it.
+            const serverLine = posted
+                ? ' A server notice was sent too.'
                 : away
-                    ? `The phone is registered, but no notice could be sent from the game's server${this.lastOutside?.why ? ` — ${this.lastOutside.why}` : ''}. Notices will arrive while the game is open. Tap Check notices for the full way round.`
+                    ? ` The phone is registered, but the game's server did not send a notice${this.lastOutside?.why ? ` — ${this.lastOutside.why}` : ''}.`
                     : signedIn
-                        ? `This phone could not be registered for notices${this.lastTokenError ? ` — ${this.lastTokenError}` : ''}. Notices will arrive while the game is open. Tap Check notices for the full way round.`
-                        : 'A test notification has been sent to your phone.';
+                        ? ` This phone could not be registered for server notices${this.lastTokenError ? ` — ${this.lastTokenError}` : ''}.`
+                        : '';
+            const line = armed
+                ? `A test notification is set for 30 minutes from now. Close the game; it will arrive with the game's sound.${serverLine}`
+                : `The test notification could not be scheduled on this phone.${serverLine}`;
             if (status) status.textContent = line;
             this.say(line);
-            return true;
+            return armed;
         },
 
         /** Ask the game to post one notice to every phone kept for this account. */

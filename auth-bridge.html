@@ -143,12 +143,6 @@
         return;
     }
 
-    /** A freshly minted token: one held before sign-in may already be an hour old. */
-    const tokenFor = async user => {
-        try { return await user.getIdToken(true); }
-        catch (error) { return user.getIdToken(); }
-    };
-
     // Coming back from Google: the answer is waiting here, on arrival.
     const returning = (async () => {
         if (typeof auth.getRedirectResult !== 'function') return false;
@@ -156,6 +150,14 @@
         try { result = await auth.getRedirectResult(); }
         catch (error) { fail(error); return false; }
         const user = result?.user;
+        // The game signs in with Google's own ID token, not Firebase's. Firebase
+        // keeps Google's token on the redirect result; a Firebase token here is
+        // rejected by GoogleAuthProvider.credential() and the player stays a guest.
+        const googleToken = result?.credential?.idToken || '';
+        if (user && !googleToken) {
+            fail({ code: 'auth/no-google-token', message: 'Google did not return its sign-in token.' });
+            return false;
+        }
         if (!user) {
             // This page left for Google a moment ago and has come back with no
             // answer at all: say so, instead of looking exactly like the page
@@ -170,7 +172,7 @@
         }
         try { window.sessionStorage.removeItem('black_sword_bridge_started'); } catch (error) { /* private mode */ }
         say(`Signed in as ${user.displayName || user.email || 'your account'}. Returning to the game…`);
-        returnToGame(`id_token=${encodeURIComponent(await tokenFor(user))}`);
+        returnToGame(`id_token=${encodeURIComponent(googleToken)}`);
         return true;
     })();
 
