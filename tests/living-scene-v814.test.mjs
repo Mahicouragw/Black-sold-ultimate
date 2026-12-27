@@ -63,7 +63,11 @@ test('the picture follows the place: city, forest, cave and snow each have their
     assert.equal(look('kaliwasch_district_3').scene, 'city');
     assert.equal(look('great_forest_path_2').scene, 'forest');
     assert.equal(look('endless_cave_1').scene, 'cave');
-    assert.equal(look('christmas_wood_0_0').scene, 'snow');
+    // The Christmas Wood is part of the Christmas season (1–25 December, India time).
+    // Outside it the wood is closed, so the scene is the wild one. The test follows the
+    // calendar, as it follows the clock below, so it passes in any month.
+    const woodOpen = (window.SeasonalEvents?.activeEvents?.(new Date()) || []).some(event => event.id === 'christmas');
+    assert.equal(look('christmas_wood_0_0').scene, woodOpen ? 'snow' : 'wild');
     assert.equal(look('grand_temple').scene, 'temple');
     // The wood is leaves by day and fireflies by night — the module follows the
     // phone's own clock, so the test asks the clock rather than assuming noon.
