@@ -20,6 +20,7 @@
     // A real engine (browser or an older shell that has one) is left alone.
     if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) return;
 
+    const TELUGU = 'te-IN';
     const queue = [];
     let current = null;
     let busy = false;
@@ -31,7 +32,7 @@
     class NativeUtterance {
         constructor(text = '') {
             this.text = String(text ?? '');
-            this.lang = '';
+            this.lang = TELUGU;
             this.rate = 1;
             this.pitch = 1;
             this.volume = 1;
@@ -67,7 +68,7 @@
     // the first voice that speaks it when the phone has no network voice.
     function bestVoice(lang) {
         if (!voices.length) return '';
-        const wanted = String(lang || 'en').toLowerCase().slice(0, 2);
+        const wanted = String(lang || 'te').toLowerCase().slice(0, 2);
         const matches = voice => String(voice.lang || '').toLowerCase().startsWith(wanted);
         const network = voices.find(voice => !voice.localService && matches(voice));
         if (network) return network.name;
@@ -93,7 +94,8 @@
         try {
             // A line with no voice picked for it still gets the richest one the
             // phone offers for that language — that is the voice a browser uses.
-            const requested = utterance.voice?.name || bestVoice(utterance.lang);
+            // 8.21.1 — Telugu only: every line is read in te-IN, whatever the caller set.
+            const requested = utterance.voice?.name || bestVoice(TELUGU);
             utterance.__voiceName = requested;
             // 8.18.0 — the line is asked for in its own language, and only in it.
             // A phone without that voice answers "missing" instead of reading it in
@@ -102,7 +104,7 @@
             const answer = await plugin.speak({
                 id: utterance.__id,
                 text: utterance.text,
-                lang: utterance.lang || 'en-US',
+                lang: TELUGU,
                 rate: Number(utterance.rate) || 1,
                 pitch: Number(utterance.pitch) || 1,
                 voiceName: requested,
@@ -138,7 +140,8 @@
             const failed = current;
             if (failed.__voiceName && !failed.__retried) {
                 // The voice that was asked for could not speak (offline, or the
-                // voice was removed): read the same line in the phone's own voice.
+                // voice was removed): read the same line again in another Telugu
+                // voice the phone has. Still Telugu: strictLanguage stays on.
                 failed.__retried = true;
                 failed.__voiceName = '';
                 failed.voice = null;

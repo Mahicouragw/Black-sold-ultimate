@@ -14,7 +14,8 @@
 (function () {
     'use strict';
     const LANGS = ['en', 'te', 'hi'];
-    const TAGS = { en: 'en-US', te: 'te-IN', hi: 'hi-IN' };
+    const TELUGU = 'te';
+    const TAGS = { te: 'te-IN' };
     const STORE = 'black_sword_game_language';
 
     const DIRS = {
@@ -93,20 +94,14 @@
     const cache = new Map();
     const N = {
         LANGS, TAGS,
-        lang() {
-            let value = 'en';
-            try { value = localStorage.getItem(STORE) || 'en'; } catch { /* private mode */ }
-            return LANGS.includes(value) ? value : 'en';
-        },
+        /** 8.21.1 — Telugu is the only language the game speaks and writes. The
+         *  column table keeps its English and Hindi columns, but nothing selects
+         *  them, so no line is ever read in an English or Hindi voice. */
+        lang() { return TELUGU; },
         index() { return LANGS.indexOf(this.lang()); },
         /** Voice language for a piece of text, judged by its script so that an
          *  untranslated English line is never read by a Telugu or Hindi voice. */
-        tagFor(text) {
-            const s = String(text || '');
-            if (/[\u0C00-\u0C7F]/.test(s)) return TAGS.te;
-            if (/[\u0900-\u097F]/.test(s)) return TAGS.hi;
-            return TAGS.en;
-        },
+        tagFor() { return TAGS.te; },
         add(entries) { Object.assign(TEXT, entries); cache.clear(); },
         /** Feature files add their own line shapes: [[/^English$/, 'తెలుగు', 'हिन्दी'], …].
          *  A feature's rows are tried before the older ones, so the newest line
@@ -138,27 +133,13 @@
                 return params[name] === undefined || params[name] === null ? '' : String(params[name]);
             });
         },
-        /** Rewrite an older English line into the chosen language when we know how. */
+        /** 8.21.1 — Telugu only: every line is already written in Telugu, so nothing is rewritten. */
         localize(text) {
-            const lang = this.lang();
-            if (lang === 'en' || typeof text !== 'string' || !text || this.tagFor(text) !== TAGS.en) return text;
-            const hit = cache.get(lang + '|' + text);
-            if (hit !== undefined) return hit;
-            let out = text;
-            const column = lang === 'te' ? 1 : 2;
-            for (const row of PATTERNS) {
-                const match = row[0].exec(text);
-                if (!match) continue;
-                out = row[column].replace(/\$D(\d)/g, (w, i) => String(match[+i] || '').split(/,\s*/).map(part => this.dir(part.trim(), lang)).join(', '))
-                    .replace(/\$(\d)/g, (w, i) => match[+i] === undefined ? '' : match[+i]);
-                break;
-            }
-            if (cache.size > 400) cache.clear();
-            cache.set(lang + '|' + text, out);
-            return out;
+            return text;
         },
         setLang(value, { announce = true } = {}) {
-            if (!LANGS.includes(value)) value = 'en';
+            // Telugu only: any other request is answered with Telugu.
+            value = TELUGU;
             try { localStorage.setItem(STORE, value); } catch { /* private mode */ }
             if (window.TranslationService) window.TranslationService.target = value;
             const select = document.getElementById('game-language');
@@ -202,14 +183,14 @@
             A.enqueueAudioEvent = function (event = {}) {
                 if (!event || !event.text) return enqueue(event);
                 const text = N.localize(String(event.text));
-                const language = event.language && event.language !== 'en-US' ? event.language : N.tagFor(text);
+                const language = N.tagFor(text);
                 return enqueue({ ...event, text, language });
             };
         }
         const select = document.getElementById('game-language');
         if (select && !select.dataset.narrationBound) {
             select.dataset.narrationBound = 'true';
-            select.addEventListener('change', event => { if (LANGS.includes(event.target.value)) N.setLang(event.target.value); else document.documentElement.setAttribute('data-game-language', 'en'); });
+            select.addEventListener('change', () => N.setLang(TELUGU));
         }
         document.documentElement.setAttribute('data-game-language', N.lang());
     }

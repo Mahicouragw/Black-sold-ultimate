@@ -6,13 +6,12 @@
  * audio from a neural voice service. The provider key stays on the server; it
  * is never sent to the browser and never appears in a response.
  *
- * PROVIDERS (the first configured one wins):
+ * PROVIDERS (the first configured one wins). Telugu only: the game speaks
+ * Telugu, so only the Telugu-capable services are used, and every line is sent
+ * as Telugu whatever the caller asks for:
  *   COQUI_TTS_URL        -> Coqui TTS, run by us (free, open source; the
- *                           AI4Bharat Indic models speak Telugu and Hindi)
- *   GEMINI_API_KEY       -> Gemini TTS (prebuilt voices: Kore, Puck, Charon…)
- *   GOOGLE_TTS_API_KEY   -> Google Cloud Text-to-Speech (Neural2/Studio)
- *   ELEVENLABS_API_KEY   -> ElevenLabs (ELEVENLABS_VOICE_ID default voice,
- *                           optional ELEVENLABS_VOICE_MAP JSON {name: voiceId})
+ *                           AI4Bharat Indic Telugu model)
+ *   GOOGLE_TTS_API_KEY   -> Google Cloud Text-to-Speech, te-IN voices
  *
  * With no key configured it answers 503 tts-not-configured, and the game falls
  * back to the device voice it already has — nothing goes silent.
@@ -26,33 +25,37 @@ const SPOKEN_MAX = 48;
 const RATE_LIMIT = 30;          // requests per minute per IP
 const MAX_TEXT = 500;
 
-/** Gemini prebuilt voices used by the game. */
-const GEMINI_VOICES = [
-    'Kore', 'Puck', 'Charon', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr',
-    'Callirrhoe', 'Autonoe', 'Enceladus', 'Iapetus', 'Umbriel', 'Algieba',
-    'Despina', 'Erinome', 'Algenib', 'Rasalgethi', 'Laomedeia', 'Achernar',
-    'Alnilam', 'Schedar', 'Gacrux', 'Pulcherrima', 'Achird', 'Zubenelgenubi',
-    'Vindemiatrix', 'Sadachbia', 'Sadaltager', 'Sulafat'
-];
-
-/** Google Cloud TTS voices: our palette name -> a real Cloud voice name. */
 const CLOUD_VOICES = {
-    Kore: 'en-IN-Neural2-A', Puck: 'en-IN-Neural2-B', Charon: 'en-IN-Neural2-C',
-    Fenrir: 'en-IN-Wavenet-D', Aoede: 'en-IN-Wavenet-A', Leda: 'en-GB-Neural2-A',
-    Orus: 'en-GB-Neural2-B', Zephyr: 'en-GB-Neural2-C', Callirrhoe: 'en-US-Neural2-D',
-    Autonoe: 'en-US-Neural2-F', Enceladus: 'en-US-Neural2-J', Iapetus: 'en-AU-Neural2-A',
-    Umbriel: 'en-AU-Neural2-B', Algieba: 'en-GB-Wavenet-D', Despina: 'en-US-Wavenet-H',
-    Erinome: 'en-US-Wavenet-K', Algenib: 'en-GB-Wavenet-F', Rasalgethi: 'en-IN-Wavenet-B',
-    Laomedeia: 'en-IN-Wavenet-C', Achernar: 'en-US-Studio-M', Alnilam: 'en-US-Studio-O',
-    Schedar: 'en-GB-Studio-B', Gacrux: 'en-GB-Studio-C'
+    Kore: 'te-IN-Standard-A',
+    Puck: 'te-IN-Standard-B',
+    Charon: 'te-IN-Standard-C',
+    Fenrir: 'te-IN-Standard-D',
+    Aoede: 'te-IN-Standard-A',
+    Leda: 'te-IN-Standard-B',
+    Orus: 'te-IN-Standard-C',
+    Zephyr: 'te-IN-Standard-D',
+    Callirrhoe: 'te-IN-Standard-A',
+    Autonoe: 'te-IN-Standard-B',
+    Enceladus: 'te-IN-Standard-C',
+    Iapetus: 'te-IN-Standard-D',
+    Umbriel: 'te-IN-Standard-A',
+    Algieba: 'te-IN-Standard-B',
+    Despina: 'te-IN-Standard-C',
+    Erinome: 'te-IN-Standard-D',
+    Algenib: 'te-IN-Standard-A',
+    Rasalgethi: 'te-IN-Standard-B',
+    Laomedeia: 'te-IN-Standard-C',
+    Achernar: 'te-IN-Standard-D',
+    Alnilam: 'te-IN-Standard-A',
+    Schedar: 'te-IN-Standard-B',
+    Gacrux: 'te-IN-Standard-C'
 };
 
 const reasonFor = failure => failure?.status === 429 ? 'tts-quota'
     : [401, 403].includes(failure?.status) ? 'tts-auth-failed'
     : 'tts-unavailable';
 
-const pickGeminiVoice = voice => GEMINI_VOICES.includes(voice) ? voice : 'Kore';
-const pickCloudVoice = voice => CLOUD_VOICES[voice] || 'en-IN-Neural2-A';
+const pickCloudVoice = voice => CLOUD_VOICES[voice] || 'te-IN-Standard-A';
 
 /**
  * 8.19.0 — Coqui TTS ("cookie TTS"), the free one.
@@ -114,32 +117,6 @@ async function coquiSpeech(text, voice, language = '') {
     return { audio, type: /^audio\//.test(type) ? type : 'audio/wav', model: speaker || 'coqui' };
 }
 
-function elevenVoiceMap() {
-    try {
-        const map = JSON.parse(process.env.ELEVENLABS_VOICE_MAP || '{}');
-        return map && typeof map === 'object' ? map : {};
-    } catch { return {}; }
-}
-
-/** Wrap 16-bit mono PCM in a WAV container the browser can play. */
-function pcmToWav(pcm, sampleRate = 24000) {
-    const header = Buffer.alloc(44);
-    header.write('RIFF', 0);
-    header.writeUInt32LE(36 + pcm.length, 4);
-    header.write('WAVE', 8);
-    header.write('fmt ', 12);
-    header.writeUInt32LE(16, 16);
-    header.writeUInt16LE(1, 20);
-    header.writeUInt16LE(1, 22);
-    header.writeUInt32LE(sampleRate, 24);
-    header.writeUInt32LE(sampleRate * 2, 28);
-    header.writeUInt16LE(2, 32);
-    header.writeUInt16LE(16, 34);
-    header.write('data', 36);
-    header.writeUInt32LE(pcm.length, 40);
-    return Buffer.concat([header, pcm]);
-}
-
 function rateFor(ip, now) {
     for (const [key, times] of RATE) if (!times.length || now - times.at(-1) >= 60000) RATE.delete(key);
     const bucket = (RATE.get(ip) || []).filter(t => now - t < 60000);
@@ -148,95 +125,26 @@ function rateFor(ip, now) {
     return bucket.length <= RATE_LIMIT;
 }
 
-/**
- * Gemini TTS model names move on, so try the configured one first and then the
- * other speech models. A retired model id must not silence the whole cast.
- */
-const GEMINI_TTS_MODELS = [
-    process.env.GEMINI_TTS_MODEL,
-    'gemini-2.5-flash-preview-tts',
-    'gemini-2.5-pro-preview-tts',
-    'gemini-2.0-flash-preview-tts'
-].filter(Boolean);
-
-async function geminiSpeech(text, voice) {
-    let lastError = null;
-    for (const model of [...new Set(GEMINI_TTS_MODELS)]) {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=` +
-            encodeURIComponent(process.env.GEMINI_API_KEY), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text }] }],
-                generationConfig: {
-                    responseModalities: ['AUDIO'],
-                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: pickGeminiVoice(voice) } } }
-                }
-            }),
-            signal: AbortSignal.timeout(20000)
-        });
-        if (!response.ok) {
-            const status = response.status;
-            lastError = Object.assign(new Error(`gemini tts ${status}`), { status });
-            // A bad or unpaid key will fail the same way on every model.
-            if (status === 401 || status === 403 || status === 429) throw lastError;
-            continue;
-        }
-        const data = await response.json();
-        const inline = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData)?.inlineData;
-        if (!inline?.data) {
-            lastError = new Error('gemini tts empty');
-            continue;
-        }
-        const bytes = Buffer.from(inline.data, 'base64');
-        const mime = inline.mimeType || '';
-        if (mime.startsWith('audio/wav') || mime.startsWith('audio/mpeg')) {
-            return { audio: bytes, type: mime.split(';')[0], model };
-        }
-        const rate = Number(mime.match(/rate=(\d+)/)?.[1] || 24000);
-        return { audio: pcmToWav(bytes, rate), type: 'audio/wav', model };
-    }
-    throw lastError || new Error('gemini tts unavailable');
-}
-
+/** Google Cloud Text-to-Speech, Telugu (te-IN) only. */
 async function cloudSpeech(text, voice) {
-    const response = await fetch(
-        'https://texttospeech.googleapis.com/v1/text:synthesize?key=' +
-        encodeURIComponent(process.env.GOOGLE_TTS_API_KEY), {
+    const response = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': process.env.GOOGLE_TTS_API_KEY },
         body: JSON.stringify({
             input: { text },
-            voice: { languageCode: 'en-IN', name: pickCloudVoice(voice) },
+            voice: { languageCode: 'te-IN', name: pickCloudVoice(voice) },
             audioConfig: { audioEncoding: 'MP3', speakingRate: 1, pitch: 0 }
         }),
         signal: AbortSignal.timeout(20000)
     });
-    if (!response.ok) throw new Error(`cloud tts ${response.status}`);
+    if (!response.ok) {
+        const failure = new Error(`cloud tts ${response.status}`);
+        failure.status = response.status;
+        throw failure;
+    }
     const data = await response.json();
     if (!data.audioContent) throw new Error('cloud tts empty');
     return { audio: Buffer.from(data.audioContent, 'base64'), type: 'audio/mpeg' };
-}
-
-async function elevenSpeech(text, voice) {
-    const id = elevenVoiceMap()[voice] || process.env.ELEVENLABS_VOICE_ID;
-    if (!id) throw new Error('elevenlabs voice missing');
-    const response = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}?output_format=mp3_44100_128`, {
-        method: 'POST',
-        headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            text,
-            model_id: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
-            voice_settings: { stability: 0.4, similarity_boost: 0.75, style: 0.15, use_speaker_boost: true }
-        }),
-        signal: AbortSignal.timeout(25000)
-    });
-    if (!response.ok) throw new Error(`elevenlabs ${response.status}`);
-    const audio = Buffer.from(await response.arrayBuffer());
-    if (!audio.length) throw new Error('elevenlabs empty');
-    return { audio, type: 'audio/mpeg' };
 }
 
 module.exports = async function handler(req, res) {
@@ -257,9 +165,7 @@ module.exports = async function handler(req, res) {
     if (req.method === 'GET') {
         const listed = [];
         if (coquiBase()) listed.push({ name: 'coqui', free: true, model: process.env.COQUI_SPEAKER || 'default' });
-        if (process.env.GEMINI_API_KEY) listed.push({ name: 'gemini', model: GEMINI_TTS_MODELS[0] });
         if (process.env.GOOGLE_TTS_API_KEY) listed.push({ name: 'google' });
-        if (process.env.ELEVENLABS_API_KEY) listed.push({ name: 'elevenlabs' });
         res.statusCode = 200;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
@@ -276,13 +182,11 @@ module.exports = async function handler(req, res) {
         }
         const calls = [];
         if (coquiBase()) calls.push(['coqui', (text, voice) => coquiSpeech(text, voice, '')]);
-        if (process.env.GEMINI_API_KEY) calls.push(['gemini', geminiSpeech]);
         if (process.env.GOOGLE_TTS_API_KEY) calls.push(['google', cloudSpeech]);
-        if (process.env.ELEVENLABS_API_KEY) calls.push(['elevenlabs', elevenSpeech]);
         let failure = null;
         for (const [name, call] of calls) {
             try {
-                const { audio, model } = await call('Hello.', 'Kore');
+                const { audio, model } = await call('నమస్కారం.', 'Kore');
                 return res.end(JSON.stringify({
                     configured: true, ok: true, provider: name, model: model || null, bytes: audio.length, providers: listed
                 }));
@@ -309,7 +213,8 @@ module.exports = async function handler(req, res) {
     // 8.19.0 — which language the line is in. Coqui's Indic models are one
     // language each, and the mapping is the operator's, not the caller's, so an
     // unknown value simply means "the server's own language".
-    const language = String(body.language || '').replace(/[^A-Za-z-]/g, '').slice(0, 12);
+    // 8.21.1 — Telugu only. Whatever a caller asks for, the line is spoken in Telugu.
+    const language = 'te';
     if (!text) {
         res.statusCode = 400;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -326,9 +231,7 @@ module.exports = async function handler(req, res) {
     const providers = [];
     // The free one goes first: a server we run costs nothing per sentence.
     if (coquiBase()) providers.push(['coqui', (line, name) => coquiSpeech(line, name, language)]);
-    if (process.env.GEMINI_API_KEY) providers.push(['gemini', geminiSpeech]);
     if (process.env.GOOGLE_TTS_API_KEY) providers.push(['google', cloudSpeech]);
-    if (process.env.ELEVENLABS_API_KEY) providers.push(['elevenlabs', elevenSpeech]);
 
     if (!providers.length) {
         res.statusCode = 503;

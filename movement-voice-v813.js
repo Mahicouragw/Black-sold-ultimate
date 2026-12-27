@@ -207,8 +207,8 @@
         button.textContent = 'Test the narrator in my language';
         button.setAttribute('aria-label', 'Test the narrator in the language chosen in Settings');
         button.addEventListener('click', () => {
-            const lang = String(window.Narration?.lang?.() || 'en').slice(0, 2);
-            const tag = { te: 'te-IN', hi: 'hi-IN' }[lang] || 'en-US';
+            const lang = 'te';
+            const tag = 'te-IN';
             const sample = sentence({ direction: 'south', place: 'West Forest', exits: ['north', 'east'], lang });
             const said = window.AudioManager?.playVoice?.(sample, { language: tag, priority: 'critical', channel: 'system' });
             if (!said) window.Narration?.say?.('The narrator is switched off. Turn on "Device voice and TTS" above, then press this button again.', 'system');

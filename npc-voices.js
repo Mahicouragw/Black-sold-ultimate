@@ -343,7 +343,7 @@
         profile(name) {
             const hash = liveHash(name);
             let voices = [];
-            try { voices = (window.speechSynthesis?.getVoices?.() || []).filter(v => /^en/i.test(v.lang || '')); } catch { voices = []; }
+            try { voices = (window.speechSynthesis?.getVoices?.() || []).filter(v => /^te/i.test(v.lang || '')); } catch { voices = []; }
             const chosen = voices.length ? voices[(hash >>> 7) % voices.length] : null;
             return {
                 voiceId: chosen ? `system:${chosen.name}` : 'system:default',
@@ -372,7 +372,7 @@
 
         /** The language the game is played in, as a short code the server knows. */
         language() {
-            const chosen = String(window.Narration?.lang?.() || 'en').slice(0, 2);
+            const chosen = String(window.Narration?.lang?.() || 'te').slice(0, 2);
             return /^[a-z]{2}$/.test(chosen) ? chosen : 'en';
         },
 

@@ -23,7 +23,7 @@
 (() => {
     'use strict';
 
-    const LANGS = { en: 'en-US', te: 'te-IN', hi: 'hi-IN' };
+    const LANGS = { te: 'te-IN' };
     const CACHE_KEY = 'bsu_say_cache_v806';
     const ENDPOINT = 'https://black-sold-ultimate.vercel.app/api/translate';
     const MAX_CACHE = 240;
@@ -35,7 +35,8 @@
         try { value = clean(window.Narration?.lang?.()); } catch { /* no narrator */ }
         if (!value) { try { value = clean(localStorage.getItem('black_sword_game_language')); } catch { /* private mode */ } }
         value = value.slice(0, 2).toLowerCase();
-        return LANGS[value] ? value : 'en';
+        // 8.21.1 — Telugu only.
+        return 'te';
     };
 
     /** Which script these words are written in, or '' when they are Latin. */
@@ -47,7 +48,8 @@
     };
 
     /** The voice for these words: their own script when they have one. */
-    const voiceFor = (text, fallback) => LANGS[scriptOf(text)] || LANGS[fallback] || 'en-US';
+    // 8.21.1 — Telugu is the only spoken language.
+    const voiceFor = () => LANGS.te;
 
     /* ---------- what has already been translated ---------- */
 
@@ -173,7 +175,7 @@
         let queue = Promise.resolve();
         engine.enqueueAudioEvent = function (event, ...rest) {
             const target = chosen();
-            if (target === 'en' || !event || typeof event.text !== 'string' || !event.text.trim()) {
+            if (!event || typeof event.text !== 'string' || !event.text.trim()) {
                 return inner.call(engine, event, ...rest);
             }
             // 8.10.0 — when the game said it, not when the words arrived.
@@ -189,12 +191,10 @@
             const job = queue.then(async () => {
                 if (!critical && Date.now() - saidAt > 3000) return false;
                 const said = await line(event.text);
-                const script = scriptOf(said);
-                // Telugu or Hindi words take their own voice. English words left
-                // untranslated keep English: a Telugu voice reading English is
-                // worse than an honest English line.
-                const language = script ? LANGS[script] : event.language;
-                const words = script ? said : event.text;
+                // 8.21.1 — Telugu only: every line is read by the Telugu voice,
+                // whatever script the words came back in.
+                const language = LANGS.te;
+                const words = said;
                 if (!critical && Date.now() - saidAt > 3000) return false;
                 return inner.call(engine, { ...event, text: words, language, enqueuedAt: saidAt }, ...rest);
             });
@@ -310,7 +310,7 @@
         /** Speak one authored line — used by the story, which has its own player. */
         async speak(text, channel = 'narration') {
             const said = await line(text);
-            const language = scriptOf(said) ? voiceFor(said, chosen()) : 'en-US';
+            const language = LANGS.te;
             try {
                 return await window.AudioManager?.playVoice?.(said, { channel, priority: 'high', language });
             } catch { return false; }

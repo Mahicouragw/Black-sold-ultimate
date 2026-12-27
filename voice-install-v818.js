@@ -25,7 +25,7 @@
     'use strict';
     if (typeof window === 'undefined' || window.VoiceInstall) return;
 
-    const TAG = { te: 'te-IN', hi: 'hi-IN', en: 'en-US' };
+    const TAG = { te: 'te-IN' };
     const LANG_NAME = { te: 'Telugu', hi: 'Hindi', en: 'English' };
     /** A language's name written in another language, so no sentence mixes two. */
     const NAMES = {
@@ -53,9 +53,9 @@
     const clean = value => String(value == null ? '' : value).trim();
     const chosen = () => {
         const lang = String(window.Narration?.lang?.() || 'en').slice(0, 2);
-        return TAG[lang] ? lang : 'en';
+        return 'te';
     };
-    const tagOf = lang => TAG[lang] || 'en-US';
+    const tagOf = () => TAG.te;
     const nameOf = (lang, inLanguage = lang) => (NAMES[inLanguage] || NAMES.en)[lang] || LANG_NAME[lang] || 'English';
 
     /** The words, in the language chosen, by hand — the narrator may be silent. */

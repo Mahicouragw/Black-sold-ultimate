@@ -54,7 +54,7 @@
                 return;
             }
             try {
-                const answer = await service.start({ language: commands.language || 'en-IN' });
+                const answer = await service.start({ language: 'te-IN' });
                 if (answer?.refused) { this.refused(); return; }
                 if (answer?.available === false) {
                     const line = 'This phone has no speech recogniser. The typed command box still works.';

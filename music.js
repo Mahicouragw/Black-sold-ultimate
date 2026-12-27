@@ -1279,13 +1279,9 @@ class AudioManagerController {
      * the words are actually written in comes first, then the language chosen in
      * the game, and only then English.
      */
-    speechLanguage(text = '') {
-        const words = String(text || '');
-        if (/[\u0C00-\u0C7F]/.test(words)) return 'te-IN';
-        if (/[\u0900-\u097F]/.test(words)) return 'hi-IN';
-        let chosen = 'en';
-        try { chosen = String(window.Narration?.lang?.() || 'en').slice(0, 2); } catch { chosen = 'en'; }
-        return { te: 'te-IN', hi: 'hi-IN', en: 'en-US' }[chosen] || 'en-US';
+    /** 8.21.1 — Telugu is the only spoken language; no line is read in English or Hindi. */
+    speechLanguage() {
+        return 'te-IN';
     }
 
     enqueueAudioEvent({ text = '', effects = [], voiceId = 'system:default', language = '', priority = false, channel = '', eventId = '', requireVoice = false, pitch = 1, rate = 1, character = false, enqueuedAt = 0 } = {}) {
@@ -1510,7 +1506,7 @@ class AudioManagerController {
                 resolve(success);
             };
             const cancel = () => finish(false);
-            utterance.lang = item.language || this.speechLanguage(item.text) || 'en-US';
+            utterance.lang = item.language || this.speechLanguage(item.text) || 'te-IN';
             utterance.volume = this.voiceVolume;
             // A character's own speaking profile modulates the narrator's speed.
             utterance.rate = Math.max(0.5, Math.min(2, (this.settings.voiceRate || 1) * (item.rate || 1)));
