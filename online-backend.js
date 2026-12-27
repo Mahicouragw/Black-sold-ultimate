@@ -435,6 +435,26 @@
          * player chooses an account, and the tab comes back signed in. No popup, no
          * window.opener, nothing for a phone browser to break.
          */
+        /**
+         * Sign in with a Google ID token that came from outside the page: the
+         * Android account sheet, the Chrome bridge page, or the website's own
+         * Google button (Google Identity Services). Firebase swaps it for its own
+         * session, which keeps the player signed in after the token expires.
+         */
+        async function signInWithGoogleToken(idToken) {
+            if (!auth || !sdk || !idToken) return noGoogle();
+            try {
+                const credential = sdk.auth.GoogleAuthProvider.credential(idToken);
+                const result = await auth.signInWithCredential(credential);
+                const user = auth.currentUser || result.user;
+                const mergeOffered = offerGuest(user);
+                identity.leaveGuest();
+                return { data: { session: session(user), user: wrapUser(user), upgraded: false, mergeOffered }, error: null };
+            } catch (error) {
+                return { data: { session: null, user: null }, error };
+            }
+        }
+
         async function startRedirect() {
             if (!auth || !sdk) return { data: { session: null, user: null }, error: noGoogle().error };
             if (typeof auth.signInWithRedirect !== 'function') {
@@ -519,18 +539,20 @@
              * phone itself: the installed app asks Android for a Google account and
              * passes the ID token back here, so nothing opens a popup.
              */
-            async signInWithGoogleIdToken(idToken) {
-                if (!auth || !sdk || !idToken) return noGoogle();
-                try {
-                    const credential = sdk.auth.GoogleAuthProvider.credential(idToken);
-                    const result = await auth.signInWithCredential(credential);
-                    const user = auth.currentUser || result.user;
-                    const mergeOffered = offerGuest(user);
-                    identity.leaveGuest();
-                    return { data: { session: session(user), user: wrapUser(user), upgraded: false, mergeOffered }, error: null };
-                } catch (error) {
-                    return { data: { session: null, user: null }, error };
+            signInWithGoogleIdToken(idToken) { return signInWithGoogleToken(idToken); },
+            /**
+             * The shape the website's own Google button calls:
+             * signInWithIdToken({ provider: 'google', token }). The token is
+             * Google's ID token, the same one signInWithGoogleIdToken takes. Without
+             * this method the call threw a TypeError and every web sign-in ended in
+             * "Google sign-in could not finish just now".
+             */
+            signInWithIdToken(params = {}) {
+                const provider = String(params?.provider || 'google').toLowerCase();
+                if (provider !== 'google') {
+                    return Promise.resolve({ data: { session: null, user: null }, error: Object.assign(new Error('Only Google sign-in is supported here.'), { code: 'auth/provider-not-supported' }) });
                 }
+                return signInWithGoogleToken(params?.token);
             },
             /** Is there a hero from before the sign-in, waiting to be asked about? */
             guestMergePending() { return Boolean(pendingGuest) && Boolean(identity.current() && !identity.current().isAnonymous); },
