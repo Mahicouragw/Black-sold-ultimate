@@ -431,11 +431,6 @@
         }
 
         /**
-         * Google sign-in as a full-page redirect: the tab leaves for Google, the
-         * player chooses an account, and the tab comes back signed in. No popup, no
-         * window.opener, nothing for a phone browser to break.
-         */
-        /**
          * Sign in with a Google ID token that came from outside the page: the
          * Android account sheet, the Chrome bridge page, or the website's own
          * Google button (Google Identity Services). Firebase swaps it for its own
@@ -455,6 +450,11 @@
             }
         }
 
+        /**
+         * Google sign-in as a full-page redirect: the tab leaves for Google, the
+         * player chooses an account, and the tab comes back signed in. No popup, no
+         * window.opener, nothing for a phone browser to break.
+         */
         async function startRedirect() {
             if (!auth || !sdk) return { data: { session: null, user: null }, error: noGoogle().error };
             if (typeof auth.signInWithRedirect !== 'function') {
