@@ -533,6 +533,7 @@
                 this.say(line);
                 return false;
             }
+            // A notice on the spot, so the player can see and hear it work now.
             try {
                 await plugin.show({
                     title: 'Notifications are working',
@@ -541,22 +542,25 @@
                     route: 'notifications-panel'
                 });
             } catch { /* reported through the status line below */ }
-            // The same notice again, this time through the notice service, so the
-            // player can close the game and watch it arrive with the game closed.
-            // A player who is not signed in gets the phone's own notice only: there
-            // is no account to post it from, and no promise to make about it.
+            // A second notice 30 minutes from now, so the player can close the game and
+            // check that it arrives with the game's own sound.
+            let armed = false;
+            try {
+                armed = Boolean((await plugin.scheduleTest?.({ minutes: 30 }))?.armed);
+            } catch { /* reported through the status line below */ }
+            // The same test through the notice service, so a notice from the server can be
+            // seen arriving with the game closed. A player who is not signed in has no account
+            // to post from, and gets the local notice only.
             const signedIn = Boolean(window.OnlineSystem?.user?.id);
             const away = signedIn ? await this.keepToken(this.token || readToken()) : false;
             const posted = away ? await this.testFromOutside() : false;
-            // Only promise a notice with the game closed when the sender really took
-            // it: the old wording promised it whenever the address was merely kept.
-            const line = posted
-                ? 'A test notification has been sent to your phone. Close the game and it will still arrive.'
-                : away
-                    ? `The phone is registered, but no notice could be sent from the game's server${this.lastOutside?.why ? ` — ${this.lastOutside.why}` : ''}. Notices will arrive while the game is open. Tap Check notices for the full way round.`
-                    : signedIn
-                        ? `This phone could not be registered for notices${this.lastTokenError ? ` — ${this.lastTokenError}` : ''}. Notices will arrive while the game is open. Tap Check notices for the full way round.`
-                        : 'A test notification has been sent to your phone.';
+            // Only promise a notice with the game closed when the sender really took it.
+            const parts = ['A test notification has been sent to your phone.'];
+            if (posted) parts.push('Close the game and it will still arrive.');
+            else if (away) parts.push(`The phone is registered, but the game's server did not send a notice${this.lastOutside?.why ? ` — ${this.lastOutside.why}` : ''}.`);
+            else if (signedIn) parts.push(`This phone could not be registered for server notices${this.lastTokenError ? ` — ${this.lastTokenError}` : ''}.`);
+            if (armed) parts.push('One more is set for 30 minutes from now, and will arrive with the game closed.');
+            const line = parts.join(' ');
             if (status) status.textContent = line;
             this.say(line);
             return true;

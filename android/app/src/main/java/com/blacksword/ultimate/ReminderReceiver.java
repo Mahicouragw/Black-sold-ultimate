@@ -16,6 +16,11 @@ public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (context == null) return;
+        if (intent != null && Reminders.KIND_TEST.equals(intent.getStringExtra(Reminders.EXTRA_KIND))) {
+            // The 30-minute test notice. It keeps no state and touches no daily reminder.
+            Reminders.postTest(context);
+            return;
+        }
         // Draw today's sentence, then set tomorrow's alarm. A chain of one alarm
         // at a time is what survives Doze: Android refuses to defer an alarm the
         // player can see in the clock, and each one sets the next.

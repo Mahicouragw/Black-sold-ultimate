@@ -25,11 +25,14 @@ const pages = () => {
     return source;
 };
 
+// Firebase's redirect result: the user, plus Google's own ID token in `credential`.
+// The game signs in with that Google token; a Firebase token is rejected there.
 const GOOGLE_USER = {
     displayName: 'Mahi',
     email: 'mahi@example.test',
-    getIdToken: async (fresh) => `token${fresh ? '-fresh' : '-old'}`
+    getIdToken: async (fresh) => `firebase-token${fresh ? '-fresh' : '-old'}`
 };
+const GOOGLE_RESULT = { user: GOOGLE_USER, credential: { idToken: 'google-id-token' } };
 
 /** The page, with Firebase replaced by something that answers as asked. */
 function bridge({ redirectUser = null, redirectError = null, popupWorks = false } = {}) {
@@ -41,7 +44,8 @@ function bridge({ redirectUser = null, redirectError = null, popupWorks = false 
         currentUser: null,
         async getRedirectResult() {
             if (redirectError) throw redirectError;
-            return { user: redirectUser };
+            if (redirectUser && redirectUser.__result) return redirectUser.__result;
+            return { user: redirectUser, credential: redirectUser ? { idToken: 'google-id-token' } : null };
         },
         async signInWithRedirect() { calls.redirect++; },
         async signInWithPopup() { calls.popup++; if (!popupWorks) return new Promise(() => {}); return { user: GOOGLE_USER }; }
@@ -86,12 +90,13 @@ test('tapping Continue with Google sends the page itself to Google', async () =>
     assert.match(w.__bridge.state().status, /Choose your account in Google/i);
 });
 
-test('coming back from Google mints a fresh token and fills the app link', async () => {
+test('coming back from Google hands the game Google\'s ID token, not Firebase\'s', async () => {
     const { w } = bridge({ redirectUser: GOOGLE_USER });
     await settle(30);
     const href = w.document.getElementById('open-app').getAttribute('href');
     assert.match(href, /^blacksword:\/\/auth-callback\?id_token=/, 'the game link carries the token');
-    assert.match(href, /token-fresh/, 'a freshly minted token, never an hour-old one');
+    assert.match(href, /id_token=google-id-token/, 'the Google token is what the game signs in with');
+    assert.doesNotMatch(href, /firebase-token/, 'a Firebase token would be rejected by the game sign-in');
     assert.match(w.__bridge.state().status, /Signed in|Opening the game/i);
 });
 
@@ -134,7 +139,8 @@ test('a dead sign-in never says "Waiting for Google" for ever', async () => {
 });
 
 test('the game link is URL-encoded, so a token with symbols survives Android', async () => {
-    const { w } = bridge({ redirectUser: { getIdToken: async () => 'a+b/c=d&e' } });
+    const odd = { getIdToken: async () => 'x' };
+    const { w } = bridge({ redirectUser: { ...odd, __result: { user: odd, credential: { idToken: 'a+b/c=d&e' } } } });
     await settle(30);
     const href = w.document.getElementById('open-app').getAttribute('href');
     assert.match(href, /id_token=a%2Bb%2Fc%3Dd%26e/, 'the token is encoded');

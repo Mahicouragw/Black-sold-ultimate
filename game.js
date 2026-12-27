@@ -3898,8 +3898,35 @@ const Game = {
             companions: this.state.companions,
             guild: this.state.guild,
             combatGroup: this.state.combatGroup,
-            racing: this.state.racing || null
+            racing: this.state.racing || null,
+            // Everything a hero has done that must be remembered: palace quests
+            // and blessings (sacred), houses, economy, spell mastery, achievements.
+            // Without this block they were lost on every reload and sign-in.
+            progress: this.progressSnapshot()
         };
+    },
+
+    /** The per-hero state that is saved with the hero and restored on load. */
+    PROGRESS_KEYS: ['sacred', 'housing', 'economy', 'spellMastery', 'achievements',
+        'achievementStats', 'fishing', 'artifacts', 'doors', 'specialDoors',
+        'regeneration', 'spellCooldowns'],
+
+    progressSnapshot() {
+        const out = {};
+        for (const key of this.PROGRESS_KEYS) {
+            const value = this.state[key];
+            if (value === undefined) continue;
+            try { out[key] = JSON.parse(JSON.stringify(value)); } catch { /* not plain data */ }
+        }
+        return out;
+    },
+
+    /** Put a saved hero's progress back into the live state. Missing keys stay default. */
+    restoreProgress(progress) {
+        if (!progress || typeof progress !== 'object') return;
+        for (const key of this.PROGRESS_KEYS) {
+            if (progress[key] !== undefined && progress[key] !== null) this.state[key] = progress[key];
+        }
     },
 
     getCloudData() {
@@ -3972,6 +3999,7 @@ const Game = {
         this.state.friends = data.friends || [];
         this.state.friendRequests = data.friendRequests || [];
         this.state.companions = data.companions || [];
+        this.restoreProgress(data.progress);
         this.state.messages = data.messages || [];
         this.state.guild = data.guild || null;
         this.state.combatGroup = data.combatGroup || [];

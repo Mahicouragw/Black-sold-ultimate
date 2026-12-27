@@ -75,7 +75,7 @@
              turning the daily reminder off. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="blacksword_notices_v2" />
+            android:value="blacksword_notices_v3" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notice" />

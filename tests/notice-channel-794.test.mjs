@@ -52,17 +52,17 @@ test('that channel is loud: a banner, a sound and a vibration', () => {
         'a notice about another player is never filed under a quiet channel');
 });
 
-test('the daily reminder keeps a channel of its own, and stays gentle', () => {
-    assert.equal(constant('CHANNEL_DAILY'), 'blacksword_daily');
-    assert.match(reminders, /CHANNEL_DAILY, "Daily reminder",[\s\S]{0,200}IMPORTANCE_DEFAULT/,
-        'the reminder is a nudge, not an alarm');
+test('the daily reminder keeps a channel of its own, with the game chime', () => {
+    assert.equal(constant('CHANNEL_DAILY'), 'blacksword_daily_v2');
+    assert.match(reminders, /CHANNEL_DAILY, "Daily reminder",[\s\S]{0,200}IMPORTANCE_HIGH/,
+        'the reminder is heard, so it is high importance');
     assert.notEqual(constant('CHANNEL_NOTICES'), constant('CHANNEL_DAILY'),
         'turning game notices off must not silence the daily reminder');
 });
 
-test('the first, quiet channel is removed, so Settings shows one row and not two', () => {
+test('the older channels are removed, so Settings shows one row and not two', () => {
     assert.match(reminders, /CHANNEL_NOTICES_OLD\s*=\s*"blacksword_notices"/);
-    assert.match(reminders, /deleteNotificationChannel\(CHANNEL_NOTICES_OLD\)/);
+    assert.match(reminders, /deleteNotificationChannel\(old\)/);
     assert.match(reminders, /static void prepare\(Context context\)/, 'and it happens in one place');
 });
 

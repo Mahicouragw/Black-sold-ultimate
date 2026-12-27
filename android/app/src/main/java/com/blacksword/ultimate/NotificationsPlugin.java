@@ -171,6 +171,18 @@ public class NotificationsPlugin extends Plugin {
         call.resolve(out);
     }
 
+    /** A test notice 30 minutes from now, so the player can close the game and hear it. */
+    @PluginMethod
+    public void scheduleTest(PluginCall call) {
+        Integer minutes = call.getInt("minutes", 30);
+        long when = Reminders.scheduleTest(getContext(), minutes == null ? 30 : minutes);
+        JSObject out = new JSObject();
+        out.put("armed", when > 0);
+        out.put("at", when);
+        out.put("granted", Reminders.allowed(getContext()));
+        call.resolve(out);
+    }
+
     /** The reminder the phone forgot, drawn now if today's has not arrived. */
     @PluginMethod
     public void catchUp(PluginCall call) {
