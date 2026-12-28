@@ -36,7 +36,7 @@
         },
         {
             where: 'grand_temple',
-            line: 'The temple priest does not look up from the flames. "The city that never lets Christmas end has a pond the fishermen will not cross after dark. They tie ribbons on the safe holes. Where the ribbons are knotted, the water is quiet — and the fir stands at the edge of it."'
+            line: 'The temple priest does not look up from the flames. "The city of the twelve lights has a pond the fishermen will not cross after dark. They tie ribbons on the safe holes. Where the ribbons are knotted, the water is quiet — and the fir stands at the edge of it."'
         },
         {
             where: 'forest',

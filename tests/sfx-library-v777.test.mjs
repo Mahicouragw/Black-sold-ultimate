@@ -70,7 +70,7 @@ test('the catalogue is grouped by what the player is doing', async t => {
     const sections = w.SoundLibrary.sections;
     assert.deepEqual(
         [...sections].map(section => section.id),
-        ['fishing', 'cooking', 'farming', 'presents', 'christmas', 'christmas-music', 'items', 'world', 'doors']
+        ['fishing', 'cooking', 'farming', 'presents', 'items', 'world', 'doors']
     );
     assert.ok(sections.every(section => section.cues.length >= 1));
     assert.ok(sections.every(section => section.title && section.about));
@@ -199,18 +199,6 @@ test('a door opens with the lock turning first, and only then', async t => {
     assert.equal(heard.slice(before.length).includes('door-unlock'), false, 'a door that stays shut makes no unlocking sound');
 });
 
-test('the chapel bells ring in Christmas City', async t => {
-    const { w, G, heard } = await ready(t, { at: 'starlight_city_1_0' });
-    assert.equal(typeof G.ringCandleBells, 'function');
-    const night = new w.Date('2026-12-05T20:00:00Z');
-    const rung = G.ringCandleBells(night);
-    assert.equal(rung, true, 'the chapel answers');
-    assert.ok(heard.includes('bell-chapel'), 'and it is heard');
-    // A second ring the same night is refused, in the story and in sound.
-    const before = heard.slice();
-    assert.equal(G.ringCandleBells(night), false);
-    assert.equal(heard.slice(before.length).includes('bell-chapel'), false);
-});
 
 test('a published recording replaces a built-in on the next load', async t => {
     const { w } = await ready(t);

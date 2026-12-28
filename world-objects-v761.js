@@ -236,7 +236,7 @@
             const opened = Boolean(G()?.state?.player?.advent?.toyChest);
             list.push({
                 label: 'toy chest', kind: 'chest',
-                describe: `The toymaker’s wooden chest, here in ${place()}. ${opened ? 'It is open and empty.' : 'It is closed; the Christmas command opens it.'}`,
+                describe: `The toymaker’s wooden chest, here in ${place()}. ${opened ? 'It is open and empty.' : 'It is closed; the 12 Lights command opens it.'}`,
                 run: () => G()?.processCommand?.('christmas open chest')
             });
         }

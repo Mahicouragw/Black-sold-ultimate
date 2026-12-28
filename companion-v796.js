@@ -447,8 +447,7 @@
 
             game.companionTurn = function () {
                 return this.combatSequence(async () => {
-                    window.StarlightFair?.elf(this);
-                    for (const companion of this.presentCompanions()) {
+                            for (const companion of this.presentCompanions()) {
                         if (!this.state.enemy || this.state.enemy.hp <= 0) break;
                         Companion.act(this, companion);
                         this.updateHUD?.();

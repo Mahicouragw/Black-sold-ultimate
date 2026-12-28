@@ -67,39 +67,6 @@
             ]
         },
         {
-            id: 'christmas', title: 'Christmas City', about: 'The season: singing, bells and boots in snow.',
-            cues: [
-                { cue: 'carol-raise', name: 'The arch answers', files: [F('carol-raise.ogg')], about: 'voices rising in a stone arch, short', terms: 'choir aah short, voices reverb hall' },
-                { cue: 'bell-chapel', name: 'The chapel bell', files: [F('bell-chapel.ogg')], about: 'one deep bell, allowed to ring out', terms: 'church bell deep, cathedral bell single' },
-                { cue: 'snow-crunch', name: 'Boots in snow', files: [F('snow-crunch.wav')], about: 'two steps in dry snow', terms: 'walking snow crunch, footsteps snow' }
-            ]
-        },
-        {
-            // The fifteen Christmas tracks. `music: true` means these are not
-            // sound effects: they are never registered as one, and the studio
-            // treats them as recordings that replace a track, not a cue.
-            id: 'christmas-music', music: true,
-            title: 'Christmas music (real recordings)',
-            about: 'Fifteen instrumental Christmas carols for the season: the city, the fair, the Advent doors and every winter place. Publish a recording onto a row and the rotation plays it instead.',
-            cues: [
-                { cue: 'christmas-music-1', name: 'Away in a Manger', files: ['assets/audio/music/christmas-away-in-a-manger.mp3'], about: 'gentle guitar and bells, the lullaby carol', terms: 'away in a manger instrumental, christmas lullaby guitar' },
-                { cue: 'christmas-music-2', name: 'Hark! the Herald Angels Sing', files: ['assets/audio/music/christmas-hark-the-herald.mp3'], about: 'bright brass and strings, the herald carol', terms: 'hark the herald angels sing instrumental, christmas brass carol' },
-                { cue: 'christmas-music-3', name: 'I Saw Three Ships', files: ['assets/audio/music/christmas-i-saw-three-ships.mp3'], about: 'a skipping folk tune, fiddles and hand percussion', terms: 'i saw three ships instrumental, english carol folk' },
-                { cue: 'christmas-music-4', name: 'Joy to the World', files: ['assets/audio/music/christmas-joy-to-the-world.mp3'], about: 'full and triumphant, strings leading the tune', terms: 'joy to the world instrumental, christmas strings triumphant' },
-                { cue: 'christmas-music-5', name: 'Noel', files: ['assets/audio/music/christmas-noel.mp3'], about: 'a quiet piano reading of the first noel', terms: 'the first noel instrumental piano, christmas piano carol' },
-                { cue: 'christmas-music-6', name: 'We Wish You a Merry Christmas', files: ['assets/audio/music/christmas-we-wish-you-merry-christmas.mp3'], about: 'warm and close, the carol played without words', terms: 'we wish you a merry christmas instrumental, carol instrumental' },
-                { cue: 'christmas-music-7', name: 'Angels We Have Heard on High', files: ['assets/audio/music/christmas-angels-we-have-heard.mp3'], about: 'the long gloria held over strings and bells', terms: 'angels we have heard on high instrumental, gloria carol' },
-                { cue: 'christmas-music-8', name: 'Deck the Halls', files: ['assets/audio/music/christmas-deck-the-halls.ogg'], about: 'a brisk dance, harp and woodwind', terms: 'deck the halls instrumental, christmas dance carol' },
-                { cue: 'christmas-music-9', name: 'Jingle Bells', files: ['assets/audio/music/christmas-jingle-bells.ogg'], about: 'sleigh bells at a walking pace, calm rather than rushed', terms: 'jingle bells instrumental calm, sleigh bells christmas' },
-                { cue: 'christmas-music-10', name: 'O Christmas Tree', files: ['assets/audio/music/christmas-o-christmas-tree.ogg'], about: 'a warm mid-tempo reading, strings and bells', terms: 'o christmas tree instrumental, o tannenbaum instrumental' },
-                { cue: 'christmas-music-11', name: 'O Holy Night', files: ['assets/audio/music/christmas-o-holy-night.ogg'], about: 'slow and wide, the midnight carol', terms: 'o holy night instrumental, christmas midnight carol' },
-                { cue: 'christmas-music-12', name: 'O Little Town of Bethlehem', files: ['assets/audio/music/christmas-o-little-town-of-bethlehem.ogg'], about: 'small and still, a music box in the snow', terms: 'o little town of bethlehem instrumental, quiet christmas carol' },
-                { cue: 'christmas-music-13', name: 'Silent Night', files: ['assets/audio/music/christmas-silent-night.ogg'], about: 'slow and quiet, a single line of melody', terms: 'silent night instrumental, calm christmas carol' },
-                { cue: 'christmas-music-14', name: 'Dance of the Sugar Plum Fairy', files: ['assets/audio/music/christmas-sugar-plum-fairy.ogg'], about: 'celesta and strings, three-four time', terms: 'dance of the sugar plum fairy instrumental, nutcracker celesta' },
-                { cue: 'christmas-music-15', name: 'Up on the Housetop', files: ['assets/audio/music/christmas-up-on-the-housetop.mp3'], about: 'pizzicato strings and woodwind, something being wrapped', terms: 'up on the housetop instrumental, playful christmas carol' }
-            ]
-        },
-        {
             id: 'items', title: 'Picking up and putting down',
             about: 'The bag. Five ways of taking something, three ways of letting it go — cloth, paper, metal, coin and a heavy thing.',
             cues: [

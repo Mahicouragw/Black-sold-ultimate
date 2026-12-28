@@ -69,25 +69,6 @@ test('sixteen signs, each with its own name and its own lore', async t => {
     }
 });
 
-test('signs are priced in diamonds in one shop, beside the Christmas decorations', async t => {
-    const { w, G } = await ready(t);
-    G.state.location = 'arcane_enchantery';
-    G.showRuneShop();
-    const text = w.document.getElementById('shop-content').textContent;
-    assert.match(text, /The Rune Shop/);
-    for (const sign of w.Signs.catalogue) assert.ok(text.includes(sign.name), `${sign.name} is on the one counter`);
-    assert.match(text, new RegExp(`${w.Signs.catalogue[0].price} diamonds`), 'signs cost diamonds');
-    const sections = new Set(w.SignShop.stock.map(entry => entry.section));
-    assert.ok(sections.has('Signs'), 'signs are sold');
-    assert.ok(sections.has('Christmas decorations'), 'decorations share the same counter');
-    const diamondShelf = w.SignShop.stock.filter(entry => entry.currency === 'diamonds').map(entry => entry.id);
-    assert.equal(diamondShelf.length, 17, 'the sixteen signs and the incense ask for diamonds');
-    assert.ok(diamondShelf.includes('incense'), 'the incense is diamond money too');
-    for (const entry of w.SignShop.stock) {
-        assert.equal(entry.stage, undefined, 'there are no shop stages');
-        assert.equal(entry.tier, undefined, 'there are no tiers');
-    }
-});
 
 test('buying a sign spends diamonds and not one rupee', async t => {
     const { w, G } = await ready(t);
@@ -303,93 +284,11 @@ test('incense sweetens the odds, and its description gives nothing away', async 
 
 /* ───────────────────────────── the Christmas tree ───────────────────────────── */
 
-test('the tree asks for thirty balls and a changing run of lights', async t => {
-    const { w } = await ready(t);
-    const tonight = w.ChristmasTree.tonight();
-    assert.equal(tonight.need.balls, 30, 'thirty balls, always');
-    assert.ok([10, 20, 50].includes(tonight.need.lights), 'the lights come in tens, twenties or fifties');
-    assert.ok(tonight.need.garland > 0 && tonight.need.bells > 0, 'garland and bells are asked for too');
-    assert.equal(tonight.key, '2026-12-10');
-});
 
-test('every decoration is sold in the same one shop as the signs', async t => {
-    const { w, G } = await ready(t);
-    for (const item of w.ChristmasTree.decor) {
-        assert.ok(w.WorldData.items[item.id], `${item.name} exists as an item`);
-        assert.ok(item.desc.length > 40, `${item.name} has a description of its own`);
-        assert.equal(w.SignShop.stock.find(entry => entry.id === item.id)?.currency, 'rupees');
-    }
-    G.state.location = 'arcane_enchantery';
-    G.showRuneShop();
-    const text = w.document.getElementById('shop-content').textContent;
-    assert.match(text, /Christmas Tree Ball/);
-    assert.match(text, /Christmas Lights/);
-    assert.match(text, /Sign of Fire/, 'signs and decorations are on the one counter');
-});
 
-test('the tree hangs what you carry, rings a bell each time, and answers with a fanfare', async t => {
-    const { w, G } = await ready(t);
-    w.StarlightFair.sync(G);
-    G.state.location = 'starlight_city_4_2';
-    const played = [];
-    w.MusicSystem.playSFX = name => played.push(name);
-    for (const [id, n] of [['christmas_tree_ball', 30], ['christmas_lights', 50], ['christmas_garland', 10], ['christmas_bell', 5]]) give(w, G, id, n);
-    const diamonds = G.state.player.diamonds;
 
-    assert.equal(G.useChristmasTree(), true);
-    const text = narrative(w);
-    assert.match(text, /finished for tonight|the whole tree answers/);
-    assert.equal(w.ChristmasTree.complete(G), true, 'the tree is dressed');
-    assert.equal(G.state.christmasTree.done, true);
-    assert.equal(played.filter(name => name === 'ladder-up').length, 4, 'a recorded bell for every kind hung');
-    assert.equal(played.at(-1), 'game-win', 'the finished tree is a victory, with its own recording');
-    assert.equal(G.state.player.diamonds, diamonds + 2, 'the tree leaves two diamonds among the branches');
-    assert.ok(G.state.inventory.some(item => item.id === 'gingerbread'), 'and a warm gingerbread man');
-    assert.ok(G.state.inventory.some(item => item.id === 'spiced_cider'), 'with a cup of cider');
-    assert.equal(G.state.inventory.some(item => item.id === 'wrapped_parcel'), false, 'the tree wraps no shop paper');
-    assert.equal(G.state.christmasTree.nights, 1);
-    // The whole stock was used: nothing is left in the bag.
-    for (const item of w.ChristmasTree.decor) {
-        assert.equal(G.state.inventory.filter(i => i.id === item.id).length, 0, `${item.name} went onto the tree`);
-    }
-    // A finished tree cannot be dressed again the same night.
-    give(w, G, 'christmas_tree_ball');
-    assert.equal(G.placeChristmasDecoration('balls'), false);
-    assert.match(narrative(w), /already finished for tonight/);
-});
 
-test('a bare bag is told exactly what the tree still wants', async t => {
-    const { w, G } = await ready(t);
-    w.StarlightFair.sync(G);
-    G.state.location = 'starlight_city_4_2';
-    assert.equal(G.useChristmasTree(), false);
-    const text = narrative(w);
-    assert.match(text, /30 christmas tree balls/);
-    assert.match(text, new RegExp(`${w.ChristmasTree.tonight().need.lights} christmas lights`));
-    assert.match(text, /rune shop sells every piece/);
-});
 
-test('the tree is not dressed from another room, nor outside the season', async t => {
-    const { w, G } = await ready(t);
-    w.StarlightFair.sync(G);
-    G.state.location = 'kaliwasch';
-    give(w, G, 'christmas_tree_ball', 40);
-    assert.equal(G.placeChristmasDecoration('balls'), false);
-    assert.match(narrative(w), /Grand Christmas Tree stands on the top row/);
-    G.state.location = 'starlight_city_4_2';
-    assert.equal(w.ChristmasTree.season(new w.Date('2026-06-10T09:00:00Z')), false, 'no tree in June');
-});
-
-test('the tree speaks for itself on arrival and from the Christmas map', async t => {
-    const { w, G } = await ready(t);
-    w.StarlightFair.sync(G);
-    G.state.location = 'starlight_square';
-    G.enterLocation('starlight_city_4_2');
-    assert.match(narrative(w), /christmas tree/i, 'arriving at the tree explains the dressing');
-    G.processCommand('christmas tree');
-    assert.match(narrative(w), /Tonight it asks for 30 christmas tree balls/);
-    assert.match(narrative(w), /still to hang/);
-});
 
 /* ──────────────────────────────── the seasons ──────────────────────────────── */
 

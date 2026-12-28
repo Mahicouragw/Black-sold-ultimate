@@ -102,16 +102,6 @@ test('the speech engine really receives the character pitch and speed', async t 
     assert.ok(Math.abs(made[0].rate - profile.rate) < 0.001, 'and the character speed');
 });
 
-test('a free-form question to the crier is answered live, not with a fixed clip', async t => {
-    const { w, G } = await ready(t);
-    w.ChristmasCrier.sync(G);
-    G.state.location = 'kaliwasch';
-    const text = w.ChristmasCrier.smallTalk ? '' : '';
-    assert.equal(text, ''); // the crier has no canned picker any more
-    const answered = w.ChristmasCrier.ask(G, 'would you like some tea?');
-    assert.equal(answered, false, 'an off-script question goes to the live NPC brain');
-    assert.equal(w.ChristmasCrier.ask(G, 'hello there'), true, 'a greeting is answered at once');
-});
 
 test('an NPC voice speaks even when narration TTS is off', async t => {
     const { w } = await ready(t);
@@ -163,19 +153,6 @@ test('you can choose which of several people answers', async t => {
     assert.ok(spy.spoken.some(item => item.text.startsWith('Temple Priest says: You have')), 'and they keep the conversation');
 });
 
-test('the Christmas crier question is answered at once, without the network', async t => {
-    const { w, G } = await ready(t);
-    let fetches = 0;
-    w.fetch = async () => { fetches++; throw new Error('no network'); };
-    const spy = spySpeech(w, G);
-    assert.equal(await w.AiNpc.ask('where is the christmas crier'), true);
-    spy.restore();
-    assert.equal(fetches, 0, 'the local answer needs no round trip');
-    // The same local answer either way: the dates while the city is shut, the
-    // open season while it is running.
-    assert.match(spy.spoken[0].text, /first of December|December|open today/i, 'it explains the season');
-    assert.match(spy.spoken[0].text, /Kaliwasch Market Square/, 'and where the crier stands');
-});
 
 test('a stuck request is released instead of blocking the player forever', async t => {
     const { w, G } = await ready(t);
@@ -223,7 +200,6 @@ test('each door keeps its recorded story and falls back to the keeper voice', as
     const { w, G } = await ready(t);
     const BaseDate = w.Date;
     w.Date = class extends BaseDate { constructor(...args) { super(...(args.length ? args : ['2026-12-07T10:00:00Z'])); } };
-    w.StarlightFair.sync(G);
     G.state.location = 'starlight_city_1_2';
     w.AdventCalendar.sync(G);
     // The ready() clock is 7 December, so door 7 is the one open tonight.

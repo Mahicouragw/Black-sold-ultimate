@@ -46,8 +46,8 @@
         const rows = [
             'A great beast, or the beast at the end of the row, sometimes leaves one in the spoils.',
             'The Arena counts them out at every twenty-fifth wave.',
-            'Behind the Christmas doors, in Santa’s sack, and at the foot of the Grand Christmas Tree when it is finished for the night.',
-            'The twelfth-night bounty board pays in them for the frost-prowlers.',
+            'Behind the twelve doors of the lights, and at the foot of the Grand Tree when it is finished for the night.',
+            'The bounty board pays in them for the frost-prowlers.',
             'Nobody sells a diamond for rupees. The estate agent takes them for a deed, the rune shop for its signs, and the Wrapped Parcel asks for them across its counter.'
         ];
         const due = typeof game.houseDueNow === 'function' ? game.houseDueNow() : 0;

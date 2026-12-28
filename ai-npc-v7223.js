@@ -182,7 +182,6 @@
             const room = window.WorldData?.locations?.[game?.state?.location];
             const place = room?.name || 'here';
             const date = new Date();
-            const christmas = window.SeasonalEvents?.activeEvents?.(date)?.some(event => event.id === 'christmas');
             const player = game?.state?.player || {};
             // Only the questions whose answers live in the game itself are
             // answered without the AI: where and when things are. Anything
@@ -190,24 +189,6 @@
             // so a character never gives one canned reply to every subject.
             const asksPlaceOrDate = /where|when|which date|what date|open|close|opens|closes|start|begin|season|dates?/.test(q);
             const asksHow = /how (do|can|does)|what can i|how to/.test(q);
-            if (asksPlaceOrDate && /christmas|advent|xmas|santa|crier|starlight/.test(q)) {
-                if (christmas) {
-                    return `Christmas City is open today. Walk northeast from Kaliwasch Market Square to Starlight Fair; Crier Bell stands on the square and in the tavern with the news, and Advent Row runs from door one to door twenty-five.`;
-                }
-                const day = `${date.getDate()} ${date.toLocaleString('en-US', { month: 'long' })}`;
-                const variants = [
-                    `Christmas City opens on the first of December and closes on the twenty-fifth. Today is ${day}, so Crier Bell is not on the square yet: on December the first he takes his place on Kaliwasch Market Square and in the tavern.`,
-                    `The season runs from the first to the twenty-fifth of December. Today is ${day}, so the Christmas city is still closed and the crier will not be at the market square until December the first.`,
-                    `Not yet — Christmas opens on December the first and closes on the twenty-fifth. Today is ${day}. Crier Bell waits with the news on Kaliwasch Market Square and in the tavern once the season begins.`
-                ];
-                return variants[this.hash(npc.name + q) % variants.length];
-            }
-            if ((asksPlaceOrDate || asksHow) && /game hall|chess|ludo|carrom|snake|blackjack/.test(q)) {
-                return 'The Christmas Game Hall is off Advent Gate, with rooms for chess, carrom, snakes and ladders, ludo and blackjack. Stand in the hall and say play chess, or use the actions menu.';
-            }
-            if ((asksPlaceOrDate || asksHow) && /cook|recipe|ingredient|scroll|kitchen/.test(q)) {
-                return 'The kitchen lives at Greta\'s tavern. Cooking scrolls drop in Christmas fights and the candy cane stall sells ingredients. Say christmas kitchen to see what you carry, and christmas read scroll to open a scroll.';
-            }
             if (/\b(gold|money|coins)\b/.test(q)) return `You carry ${Number(player.gold) || 0} gold.`;
             if (/\b(health|hit points|hurt|wounded)\b/.test(q)) return `You have ${Number(player.hp) || 0} of ${Number(player.maxHp) || 0} health.`;
             if (/\b(quest|mission|task)\b/.test(q)) {

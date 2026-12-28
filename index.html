@@ -10,11 +10,6 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="styles.css">
-    <style>
-        /* 8.21.0: Christmas is hidden outside December until the season script says otherwise. */
-        html:not([data-christmas="on"]) [data-season="christmas"],
-        [data-season="christmas"][hidden] { display: none !important; }
-    </style>
 </head>
 <body>
     <section id="interface-mode-dialog" class="interface-mode-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="interface-mode-title" aria-describedby="interface-mode-description">
@@ -341,30 +336,11 @@
                     <button class="dir-btn dir-up" data-cmd="up" title="Up (U)">▲ Up</button>
                     <button class="dir-btn dir-down" data-cmd="down" title="Down (J)">▼ Down</button>
                 </div>
-                <button data-season="christmas" type="button" class="action-btn" data-cmd="christmas">Christmas fair guide</button>
-                <details data-season="christmas"><summary>Christmas City map and quest actions</summary>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas map">Read Christmas City map</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas quest">Read tree quest progress</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas protect">Protect a lantern fawn</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas ring bell">Ring the lobby bell</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas recruit">Ask the elf for help</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas decorate">Decorate the Grand Christmas Tree</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas gift">Collect Santa’s gift</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas open">Open tonight’s Advent door</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas story">Hear this door’s story</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas search">Search this door’s room</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas present">Open this door’s present</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas doors">Read all twenty-five doors</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas news">Crier Bell: latest news</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas games">Christmas Game Hall</button>
-                    <button class="action-btn" data-cmd="play chess">Play chess</button>
-                    <button class="action-btn" data-cmd="play ludo">Play ludo</button>
-                    <button class="action-btn" data-cmd="play snakes">Play snakes and ladders</button>
-                    <button class="action-btn" data-cmd="play carrom">Play carrom</button>
-                    <button class="action-btn" data-cmd="play blackjack">Play blackjack</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas kitchen">Christmas kitchen and scrolls</button>
-                    <button data-season="christmas" class="action-btn" data-cmd="christmas read scroll">Read a cooking scroll</button>
-                </details>
+                <button class="action-btn" type="button" data-cmd="christmas open">12 Lights: open tonight’s door</button>
+                <button class="action-btn" type="button" data-cmd="christmas story">12 Lights: hear this door’s story</button>
+                <button class="action-btn" type="button" data-cmd="christmas search">12 Lights: search this door’s room</button>
+                <button class="action-btn" type="button" data-cmd="christmas present">12 Lights: open this door’s present</button>
+                <button class="action-btn" type="button" data-cmd="christmas doors">12 Lights: read all twenty-five doors</button>
                 <!-- 8.15.0 — the Saturday fair. Shown only on a Saturday, so the
                      day is a thing that can be seen and touched, and reachable by
                      gesture like every other control on this screen. -->
@@ -814,17 +790,6 @@
                 <button class="menu-btn close-btn" type="button">Close</button>
             </div>
 
-            <!-- The Christmas Wood: what the reindeer carry, and the tree -->
-            <div id="christmas-wood-panel" class="panel hidden" data-season="christmas" aria-label="The Christmas Wood">
-                <h3>🦌 The Christmas Wood</h3>
-                <p id="christmas-wood-summary" class="settings-note" aria-live="polite"></p>
-                <div id="christmas-wood-list" aria-label="Ornaments"></div>
-                <button id="btn-hang-ornaments" class="menu-btn" type="button">🎄 Hang what I carry</button>
-                <button id="btn-wood-guide" class="menu-btn" type="button">🧭 The way out of the wood</button>
-                <button id="btn-read-christmas-wood" class="menu-btn" type="button">🔊 Read this aloud</button>
-                <button class="menu-btn close-btn" type="button">Close</button>
-            </div>
-
             <!-- The hero from before you signed in -->
             <div id="hero-merge-panel" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="hero-merge-title">
                 <h3 id="hero-merge-title">👤 A hero from this phone</h3>
@@ -865,7 +830,7 @@
                     <div class="stat-row"><span>Player ID</span><strong id="settings-player-code">Generating…</strong></div>
                     <div class="stat-row"><span>Active Hero</span><strong id="settings-hero-name">No hero selected</strong></div>
                     <div class="stat-row"><span>Account</span><span id="settings-account-status">Connecting…</span></div>
-                    <div class="stat-row"><span>Version</span><span id="settings-version">8.21.0</span></div>
+                    <div class="stat-row"><span>Version</span><span id="settings-version">8.22.0</span></div>
                     <!-- Shown only to the studio owner, so the studio is one press away
                          from the top of Settings instead of a long scroll. -->
                     <button type="button" id="btn-open-sound-studio" class="menu-btn" hidden>🎚️ Open the Sound Studio</button>
@@ -927,11 +892,6 @@
                         <input id="admin-story-file" type="file" accept="audio/wav,audio/mpeg,audio/ogg,audio/mp4,audio/aac,audio/flac,audio/*">
                         <button id="admin-story-publish" class="menu-btn" type="button">Publish this story recording</button>
                         <p id="admin-story-status" role="status" aria-live="polite"></p>
-                        <div data-season="christmas">
-                        <h4>Christmas event</h4>
-                        <p id="admin-christmas-status">Reading the Christmas state…</p>
-                        <button id="admin-christmas-read" class="menu-btn" type="button">Read the Christmas status aloud</button>
-                        </div>
                         <h4>Players</h4>
                         <div id="admin-players-list">Reading the player list…</div>
                         <button id="admin-story-refresh" class="menu-btn" type="button">Refresh owner panel</button>
@@ -1198,21 +1158,13 @@
     <script type="module" src="game-hall.js"></script>
     <script type="module" src="game-hall-v755.js"></script>
     <script defer src="halloween-narration.js"></script>
-    <script defer src="starlight-fair.js"></script>
     <script defer src="seasonal-events-v729.js"></script>
-    <script defer src="season-gate-v821.js"></script>
     <script src="pwa.js"></script>
 <script defer src="gesture-accessibility.js"></script>
     <script defer src="advent-calendar-v730.js"></script>
-    <script defer src="christmas-crier-v731.js"></script>
-    <script defer src="christmas-games-v731.js"></script>
     <script defer src="gift-shop-v771.js"></script>
-    <script defer src="twelfth-night-v771.js"></script>
     <script defer src="signs-v772.js"></script>
-    <script defer src="christmas-decor-v772.js"></script>
     <script defer src="purse-v773.js"></script>
-    <script defer src="christmas-town-v776.js"></script>
-    <script defer src="christmas-music-v779.js"></script>
     <script defer src="sfx-library-v777.js"></script>
     <script defer src="kitchen-v777.js"></script>
     <script defer src="farm-v777.js"></script>
@@ -1257,19 +1209,15 @@
 <script defer src="companion-kit-v797.js"></script>
 <script defer src="quiet-opening-v798.js"></script>
 <script defer src="companion-foes-v798.js"></script>
-<script defer src="christmas-wood-v798.js"></script>
 <script defer src="combat-round-v799.js"></script>
 <script defer src="companion-care-v799.js"></script>
 <script defer src="panel-touch-v799.js"></script>
 <script defer src="gear-v800.js"></script>
-<script defer src="tree-hang-v800.js"></script>
 <script defer src="item-use-v800.js"></script>
 <script defer src="set-bonus-v801.js"></script>
 <script defer src="fishing-catch-v801.js"></script>
-<script defer src="christmas-foes-v801.js"></script>
 <script defer src="forest-words-v801.js"></script>
 <script defer src="economy-v801.js"></script>
-<script defer src="christmas-streets-v802.js"></script>
 <script defer src="bell-book-v803.js"></script>
 <script defer src="movement-voice-v813.js"></script>
 <script defer src="living-scene-v814.js"></script>
@@ -1278,7 +1226,6 @@
 <script defer src="battle-quiet-v816.js"></script>
 <script defer src="voice-install-v818.js"></script>
 <script defer src="saturday-special-v815.js"></script>
-<script defer src="christmas-morning-v820.js"></script>
 <script defer src="gift-quest-v812.js"></script>
 <script defer src="death-rules-v811.js"></script>
 <script defer src="language-first-v811.js"></script>

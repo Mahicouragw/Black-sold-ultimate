@@ -11,7 +11,7 @@ async function ready(t, iso = '2026-12-07T10:00:00Z') {
     G.state.player = { name: 'Advent Tester', hp: 20, maxHp: 20, gold: 0, diamonds: 0, inventory: [], xp: 0 };
     G.state.screen = 'game-screen';
     G.save = () => true; G.updateHUD = () => {};
-    return { w, G, A: w.AdventCalendar, Fair: w.StarlightFair, rooms: w.WorldData.locations };
+    return { w, G, A: w.AdventCalendar, rooms: w.WorldData.locations };
 }
 
 const row = n => `starlight_advent_row_${n}`;
@@ -19,7 +19,7 @@ const room = n => `starlight_advent_room_${n}`;
 
 test('Advent Row is a real street of twenty-five doors and only tonight’s door opens', async t => {
     const { w, G, A, Fair, rooms } = await ready(t);
-    Fair.sync(G); A.sync(G);
+    A.sync(G);
     const advent = Object.keys(rooms).filter(id => id.startsWith('starlight_advent_'));
     assert.equal(advent.length, 51, 'gate, twenty-five stoops and twenty-five door rooms');
     assert.ok(rooms.starlight_candy_cane_lane, 'Candy Cane Lane is a street too');
@@ -97,7 +97,6 @@ test('cooking finishes a kitchen door and the wrong action never does', async t 
 
 test('Advent Row lives only inside the season and closes itself afterwards', async t => {
     const { w, G, A, Fair } = await ready(t, '2026-12-26T10:00:00Z');
-    Fair.sync(G);
     assert.equal(A.sync(G), false);
     assert.equal(Object.keys(w.WorldData.locations).filter(id => id.startsWith('starlight_advent_')).length, 0);
     G.state.location = row(3);
@@ -105,13 +104,3 @@ test('Advent Row lives only inside the season and closes itself afterwards', asy
     assert.match(w.document.getElementById('narrative')?.textContent || '', /.|^$/);
 });
 
-test('Christmas locations play only real recorded, licensed instrumentals', async t => {
-    const { w } = await ready(t);
-    const keys = w.AudioManager.playlists.CHRISTMAS;
-    // 7.79.2 — fifteen real Christmas carols of their own, not five borrowed tunes.
-    assert.equal(new Set(keys).size, 15);
-    for (const key of keys) {
-        assert.match(w.AudioManager.music[key].src, /^assets\/audio\/music\/christmas-/, 'its own real recording from the licensed library, never generated audio');
-        assert.doesNotMatch(w.AudioManager.music[key].src, /assets\/fair\//);
-    }
-});

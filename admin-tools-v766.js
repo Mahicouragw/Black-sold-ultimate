@@ -112,26 +112,6 @@
         }
     }
 
-    /* ── Christmas event ─────────────────────────────────────────────────── */
-
-    function renderChristmas() {
-        const box = el('admin-christmas-status');
-        if (!box) return;
-        const out = [];
-        const india = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
-        out.push(`India time now: ${india}.`);
-        let christmas = null;
-        try { christmas = (window.SeasonalEvents?.activeEvents?.() || []).find(event => event.id === 'christmas') || null; } catch { christmas = null; }
-        out.push(christmas ? 'Christmas City is OPEN right now.' : 'Christmas City is closed right now.');
-        out.push('The season runs December 1 to December 25, India time; door N opens only on December N.');
-        const advent = window.Game?.state?.player?.advent;
-        const done = Object.keys(advent?.done || {}).length;
-        const secrets = Object.keys(advent?.secret || {}).length;
-        out.push(`This hero has finished ${done} of 25 doors and found ${secrets} of 25 secret words.`);
-        out.push('Commands for players: christmas map, christmas doors, christmas story, christmas open, christmas present.');
-        box.textContent = out.join(' ');
-    }
-
     /* ── player list (hero names only) ───────────────────────────────────── */
 
     async function renderPlayers() {
@@ -176,7 +156,6 @@
         if (state.admin) {
             line('admin-status', 'Owner access confirmed. These tools are not shown to other players.');
             renderStory();
-            renderChristmas();
             renderPlayers();
         }
         return state.admin;
@@ -186,11 +165,7 @@
         const section = el('admin-section');
         if (!section) return;
         el('admin-story-publish')?.addEventListener('click', publishStory);
-        el('admin-story-refresh')?.addEventListener('click', () => { renderStory(); renderChristmas(); renderPlayers(); });
-        el('admin-christmas-read')?.addEventListener('click', () => {
-            renderChristmas();
-            say(el('admin-christmas-status')?.textContent || 'Christmas status is not available.', true);
-        });
+        el('admin-story-refresh')?.addEventListener('click', () => { renderStory(); renderPlayers(); });
         // The cue list is read from the story module, so it can never drift.
         const select = el('admin-story-cue');
         if (select && window.StoryIntro) {
@@ -218,5 +193,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire, { once: true });
     else wire();
 
-    window.AdminTools = { checkOwner, renderStory, renderChristmas, renderPlayers, publishStory, state };
+    window.AdminTools = { checkOwner, renderStory, renderPlayers, publishStory, state };
 })();

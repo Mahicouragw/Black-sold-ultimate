@@ -1,10 +1,10 @@
 {
   "status": "PASS",
-  "generatedAt": "2026-12-27T07:13:27.084Z",
-  "manifestAssets": 145,
-  "actualAssets": 145,
-  "referencedAssets": 145,
-  "musicAssets": 34,
+  "generatedAt": "2026-12-28T15:49:06.314Z",
+  "manifestAssets": 130,
+  "actualAssets": 130,
+  "referencedAssets": 130,
+  "musicAssets": 19,
   "sfxAssets": 111,
   "issues": []
 }
