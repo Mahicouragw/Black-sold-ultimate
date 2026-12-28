@@ -186,24 +186,50 @@
      * button is not allowed on this address.
      */
     const clientId = String(config.googleClientId || '').trim();
-    function useGoogleButton() {
-        const box = document.getElementById('google-button');
-        if (!clientId || !box || !window.google?.accounts?.id) return false;
+
+    /*
+     * 8.21.2 — Google Identity Services first.
+     *
+     * The Firebase redirect leaves this page for firebaseapp.com and needs the
+     * browser to keep that site's storage. Chrome on phones blocks that, so the
+     * player came back to "Google did not finish signing in" with no account
+     * (the screen this fix answers). Google's own sign-in hands the ID token to
+     * this page directly, with no redirect, so it is used first. The redirect is
+     * only the fallback for when Google will not show its prompt here.
+     */
+    let googleReady = false;
+    function initGoogle() {
+        if (googleReady) return true;
+        if (!clientId || !window.google?.accounts?.id) return false;
         try {
             window.google.accounts.id.initialize({
                 client_id: clientId,
                 auto_select: false,
                 cancel_on_tap_outside: true,
                 use_fedcm_for_prompt: false,
-                callback: response => {
-                    if (!response?.credential) {
-                        say('Google did not return an answer. Tap the button again.');
-                        return;
-                    }
-                    say('Signed in. Returning to the game…');
-                    returnToGame(`id_token=${encodeURIComponent(response.credential)}`);
-                }
+                callback: onGoogleCredential
             });
+            googleReady = true;
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function onGoogleCredential(response) {
+        if (!response?.credential) {
+            say('Google did not return an answer. Tap Continue with Google to try again.');
+            ready();
+            return;
+        }
+        say('Signed in. Returning to the game…');
+        returnToGame(`id_token=${encodeURIComponent(response.credential)}`);
+    }
+
+    function useGoogleButton() {
+        const box = document.getElementById('google-button');
+        if (!box || !initGoogle()) return false;
+        try {
             window.google.accounts.id.renderButton(box, {
                 type: 'standard', theme: 'filled_black', size: 'large',
                 text: 'continue_with', shape: 'pill', logo_alignment: 'left', width: 320
@@ -225,9 +251,8 @@
         }
     }
 
-    button.addEventListener('click', async () => {
-        waiting();
-        say('Choose your account in Google. This page comes back by itself.');
+    // The Firebase redirect: the fallback only.
+    async function startRedirect() {
         try {
             const provider = new window.firebase.auth.GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
@@ -245,6 +270,24 @@
         } catch (error) {
             fail(error);
         }
+    }
+
+    button.addEventListener('click', () => {
+        waiting();
+        if (initGoogle()) {
+            say('Choose your account in Google. This page comes back by itself.');
+            window.google.accounts.id.prompt(note => {
+                if (note?.isNotDisplayed?.() || note?.isSkippedMoment?.()) {
+                    startRedirect();
+                } else if (note?.isDismissedMoment?.()) {
+                    say('The Google window closed before an account was chosen. Tap Continue with Google to try again, or go back to the game.');
+                    ready();
+                }
+            });
+            return;
+        }
+        say('Choose your account in Google. This page comes back by itself.');
+        startRedirect();
     });
 
     // The chooser always appears, even when this browser already holds a Google

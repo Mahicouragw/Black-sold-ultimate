@@ -54,6 +54,22 @@ const reasonFor = failure => failure?.status === 429 ? 'tts-quota'
 const pickGeminiVoice = voice => GEMINI_VOICES.includes(voice) ? voice : 'Kore';
 const pickCloudVoice = voice => CLOUD_VOICES[voice] || 'en-IN-Neural2-A';
 
+/** BCP-47 tag Google expects for each game language. Unknown means English. */
+const CLOUD_LANGUAGE = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
+
+/**
+ * Google's voice for a game language. Telugu and Hindi have Standard voices
+ * (A-D); the letter follows the character's English voice, so a character keeps
+ * the same letter in every language.
+ */
+function cloudVoiceFor(voice, language) {
+    const english = pickCloudVoice(voice);
+    if (language === 'te' || language === 'hi') {
+        return `${CLOUD_LANGUAGE[language]}-Standard-${english.slice(-1)}`;
+    }
+    return english;
+}
+
 /**
  * 8.19.0 — Coqui TTS ("cookie TTS"), the free one.
  *
@@ -200,20 +216,25 @@ async function geminiSpeech(text, voice) {
     throw lastError || new Error('gemini tts unavailable');
 }
 
-async function cloudSpeech(text, voice) {
-    const response = await fetch(
-        'https://texttospeech.googleapis.com/v1/text:synthesize?key=' +
-        encodeURIComponent(process.env.GOOGLE_TTS_API_KEY), {
+async function cloudSpeech(text, voice, language = 'en') {
+    const languageCode = CLOUD_LANGUAGE[language] || CLOUD_LANGUAGE.en;
+    // The key travels in a header, never in the URL, so it cannot reach a log.
+    const response = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': process.env.GOOGLE_TTS_API_KEY },
         body: JSON.stringify({
             input: { text },
-            voice: { languageCode: 'en-IN', name: pickCloudVoice(voice) },
+            voice: { languageCode, name: cloudVoiceFor(voice, language) },
             audioConfig: { audioEncoding: 'MP3', speakingRate: 1, pitch: 0 }
         }),
         signal: AbortSignal.timeout(20000)
     });
-    if (!response.ok) throw new Error(`cloud tts ${response.status}`);
+    if (!response.ok) {
+        // The status is kept, so a rejected key is reported as a key problem.
+        const failure = new Error(`cloud tts ${response.status}`);
+        failure.status = response.status;
+        throw failure;
+    }
     const data = await response.json();
     if (!data.audioContent) throw new Error('cloud tts empty');
     return { audio: Buffer.from(data.audioContent, 'base64'), type: 'audio/mpeg' };
@@ -233,7 +254,11 @@ async function elevenSpeech(text, voice) {
         }),
         signal: AbortSignal.timeout(25000)
     });
-    if (!response.ok) throw new Error(`elevenlabs ${response.status}`);
+    if (!response.ok) {
+        const failure = new Error(`elevenlabs ${response.status}`);
+        failure.status = response.status;
+        throw failure;
+    }
     const audio = Buffer.from(await response.arrayBuffer());
     if (!audio.length) throw new Error('elevenlabs empty');
     return { audio, type: 'audio/mpeg' };
@@ -327,7 +352,7 @@ module.exports = async function handler(req, res) {
     // The free one goes first: a server we run costs nothing per sentence.
     if (coquiBase()) providers.push(['coqui', (line, name) => coquiSpeech(line, name, language)]);
     if (process.env.GEMINI_API_KEY) providers.push(['gemini', geminiSpeech]);
-    if (process.env.GOOGLE_TTS_API_KEY) providers.push(['google', cloudSpeech]);
+    if (process.env.GOOGLE_TTS_API_KEY) providers.push(['google', (line, name) => cloudSpeech(line, name, String(language).slice(0, 2).toLowerCase())]);
     if (process.env.ELEVENLABS_API_KEY) providers.push(['elevenlabs', elevenSpeech]);
 
     if (!providers.length) {
