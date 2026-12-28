@@ -114,7 +114,7 @@ test('a character voice and the game language are mapped by the operator, not th
     });
 });
 
-test('the same sentence asked in two languages is one Telugu recording', async () => {
+test('the same sentence in two languages is never one recording', async () => {
     await withEnv({ COQUI_TTS_URL: 'http://127.0.0.1:5002', COQUI_SPEAKER: 'prakash' }, async () => {
         let calls = 0;
         global.fetch = async () => { calls += 1; return response(WAV); };
@@ -124,7 +124,7 @@ test('the same sentence asked in two languages is one Telugu recording', async (
         await HANDLER(post({ text: 'Hello there.', voice: 'Kore', language: 'hi' }), second);
         const third = res();
         await HANDLER(post({ text: 'Hello there.', voice: 'Kore', language: 'hi' }), third);
-        assert.equal(calls, 1, 'every line is Telugu, so Hindi asks get the same Telugu recording');
+        assert.equal(calls, 2, 'Telugu and Hindi are two recordings; the repeat is the cache');
         assert.equal(third.state.headers['x-voice-cache'], 'hit');
     });
 });
@@ -161,19 +161,18 @@ test('no provider configured is still "not configured", and the phone voice stay
     });
 });
 
-test('a Coqui server that is down falls through to Google te-IN instead of going silent', async () => {
-    await withEnv({ COQUI_TTS_URL: 'https://voice.example.test', GOOGLE_TTS_API_KEY: 'google-key' }, async () => {
+test('a Coqui server that is down falls through to the next provider instead of going silent', async () => {
+    await withEnv({ COQUI_TTS_URL: 'https://voice.example.test', GEMINI_API_KEY: 'gemini-key' }, async () => {
         const seen = [];
-        global.fetch = async (url, options) => {
+        global.fetch = async url => {
             if (String(url).startsWith('https://voice.example.test/')) { seen.push('coqui'); return response({ error: 'down' }, { status: 502, type: 'application/json' }); }
-            seen.push('google');
-            assert.equal(JSON.parse(options.body).voice.languageCode, 'te-IN', 'Telugu voice');
-            return response({ audioContent: Buffer.from(WAV).toString('base64') }, { type: 'application/json' });
+            seen.push('gemini');
+            return response({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: Buffer.from(WAV).toString('base64') } }] } }] }, { type: 'application/json' });
         };
         const out = res();
         await HANDLER(post({ text: 'The free engine is down for this one.', voice: 'Kore' }), out);
-        assert.deepEqual(seen, ['coqui', 'google'], 'the free engine is tried, then Google');
-        assert.equal(out.state.headers['x-voice-provider'], 'google');
+        assert.deepEqual(seen, ['coqui', 'gemini'], 'the free engine is tried, then the paid one');
+        assert.equal(out.state.headers['x-voice-provider'], 'gemini');
     });
 });
 

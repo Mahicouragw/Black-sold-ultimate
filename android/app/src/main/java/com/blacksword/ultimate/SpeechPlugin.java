@@ -117,16 +117,15 @@ public class SpeechPlugin extends Plugin {
             return;
         }
         final String id = call.getString("id", String.valueOf(System.nanoTime()));
-        final String language = call.getString("lang", "te-IN");
+        final String language = call.getString("lang", "en-US");
         final String voiceName = call.getString("voiceName", "");
         final Double rateValue = call.getDouble("rate");
         final Double pitchValue = call.getDouble("pitch");
 
         int available = engine.isLanguageAvailable(localeFrom(language));
         boolean missing = available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED;
-        // 8.21.1 — Telugu is the only spoken language. A line whose voice is missing
-        // is never read by the phone's own (English) voice, strict or not.
-        if (missing) {
+        boolean strict = Boolean.TRUE.equals(call.getBoolean("strictLanguage", false));
+        if (missing && strict) {
             /**
              * 8.18.0 — a line is never read in a language it was not written in.
              *
@@ -145,7 +144,12 @@ public class SpeechPlugin extends Plugin {
             call.resolve(answer);
             return;
         }
-        engine.setLanguage(localeFrom(language));
+        if (missing) {
+            // Not strict: an older caller still gets sound, in the phone's own voice.
+            engine.setLanguage(Locale.getDefault());
+        } else {
+            engine.setLanguage(localeFrom(language));
+        }
         if (voiceName != null && !voiceName.isEmpty()) {
             Voice chosen = findVoice(voiceName);
             if (chosen != null) engine.setVoice(chosen);
@@ -219,7 +223,7 @@ public class SpeechPlugin extends Plugin {
 
     private void languageStatus(final PluginCall call, int attempt) {
         if (!engineReady(call, () -> languageStatus(call, attempt + 1), attempt)) return;
-        String language = call.getString("language", "te-IN");
+        String language = call.getString("language", "en-US");
         Locale wanted = localeFrom(language);
         int available = engine.isLanguageAvailable(wanted);
         int installed = 0;

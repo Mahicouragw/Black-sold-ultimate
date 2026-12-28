@@ -176,7 +176,7 @@
             }
             try {
                 const hearing = new Recognition();
-                hearing.lang = 'te-IN';
+                hearing.lang = w.VoiceCommands?.language || 'en-IN';
                 hearing.continuous = false;
                 hearing.interimResults = false;
                 hearing.maxAlternatives = 1;

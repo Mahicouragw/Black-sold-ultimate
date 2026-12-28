@@ -1027,16 +1027,19 @@
                     <select id="settings-chat-voice" aria-label="Default spoken chat voice"></select>
                     <label for="rpg-difficulty">RPG battle difficulty</label>
                     <select id="rpg-difficulty"><option value="story">Story — early auto-rescue, lose up to 1 item</option><option value="fair" selected>Fair — balanced auto-rescue, lose up to 1 item</option><option value="hard">Hard — rescue only on defeat, lose up to 2 items</option></select>
-                    <label for="game-language">ఆట భాష</label>
-                    <select id="game-language" disabled aria-describedby="game-language-note">
-                        <option value="te" selected>తెలుగు</option>
+                    <label for="game-language">Game language</label>
+                    <select id="game-language">
+                        <option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option>
+                        <option value="es">Español</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="it">Italiano</option>
+                        <option value="pt">Português</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option>
                     </select>
-                    <p id="game-language-note" class="settings-note">ఆట తెలుగులో మాత్రమే మాట్లాడుతుంది మరియు రాస్తుంది.</p>
                     <label><input type="checkbox" id="auto-translate-chat"> Automatically translate recent incoming chat</label>
                     <div id="translation-status" class="settings-note">Optional translation is off by default to keep chat responsive on slow connections.</div>
-                    <label for="voice-command-language">వాయిస్ ఆదేశాల భాష</label>
-                    <select id="voice-command-language" disabled>
-                        <option value="te-IN" selected>తెలుగు</option>
+                    <label for="voice-command-language">Voice-command language</label>
+                    <select id="voice-command-language">
+                        <option value="en-IN">English (India)</option><option value="en-US">English (US)</option>
+                        <option value="hi-IN">हिन्दी</option><option value="fr-FR">Français</option>
+                        <option value="de-DE">Deutsch</option><option value="es-ES">Español</option>
                     </select>
                     <div id="voice-command-status" class="settings-note">Voice commands are idle.</div>
                     <div class="legal-links">

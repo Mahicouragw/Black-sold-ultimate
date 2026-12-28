@@ -119,6 +119,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- The daily reminder is set again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The daily reminder and the 30-minute test notice must arrive on time even
+         when the game is closed. Alarm-clock alarms need no permission; these two
+         cover the exact-alarm fallback on Android 12 and later. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- The microphone is part of voice commands. It is asked for when the player
          taps the voice button, never at start-up. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

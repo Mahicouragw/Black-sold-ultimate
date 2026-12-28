@@ -282,9 +282,10 @@ const OnlineSystem = {
     },
 
     /** One line in the player's narration language (English, Telugu or Hindi). */
-    pick(en, te) {
-        // 8.21.1 — Telugu is the only language the game speaks.
-        return te;
+    pick(en, te, hi) {
+        let lang = 'en';
+        try { lang = String(window.Narration?.lang?.() || 'en').slice(0, 2); } catch { /* English */ }
+        return lang === 'te' ? te : lang === 'hi' ? hi : en;
     },
 
     /** Live updates belong to one account: start them again when the account changes. */
@@ -324,7 +325,7 @@ const OnlineSystem = {
         ['chat-voice','settings-chat-voice'].forEach(selectId => { const el=document.getElementById(selectId); if(el) el.value=id; });
     },
 
-    speakText(text, voiceId = this.selectedVoice, language = 'te-IN', options = {}) {
+    speakText(text, voiceId = this.selectedVoice, language = 'en-US', options = {}) {
         if (!window.AudioManager || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
             window.Game?.addNarrative?.('Spoken chat is not supported by this browser.', 'system');
             return Promise.resolve(false);
@@ -339,7 +340,7 @@ const OnlineSystem = {
         });
     },
 
-    testSelectedVoice() { if(!window.AudioManager?.voiceEnabled){window.Game?.addNarrative?.('Application text to speech is off. Turn on "Device voice and TTS" in Settings to hear the voice test.','system');return;} const name=this.selectedVoice.startsWith('system:')?this.selectedVoice.slice(7):this.voiceProfiles.find(v=>v.id===this.selectedVoice)?.label;this.speakText(`బ్లాక్ స్వార్డ్ చాట్‌లో ఇది ${name&&name!=='default'?name:'ఫోన్ డిఫాల్ట్ గొంతు'}.`,this.selectedVoice,'te-IN'); },
+    testSelectedVoice() { if(!window.AudioManager?.voiceEnabled){window.Game?.addNarrative?.('Application text to speech is off. Turn on "Device voice and TTS" in Settings to hear the voice test.','system');return;} const name=this.selectedVoice.startsWith('system:')?this.selectedVoice.slice(7):this.voiceProfiles.find(v=>v.id===this.selectedVoice)?.label;this.speakText(`This is ${name&&name!=='default'?name:'the default device voice'} in Black Sword chat.`,this.selectedVoice,'en-US'); },
     async speakMessageById(id) { const m=this.messageCache.find(x=>String(x.id)===String(id)); if(m){const text=await (window.TranslationService?.translate?.(m.body,m.source_language||'en')||Promise.resolve(m.body));this.speakText(`${m.sender?.display_name||'Hero'} says: ${text}`,m.voice_id||'system:default',window.TranslationService?.target||'en');} },
 
     setupHeroAutocomplete() {
