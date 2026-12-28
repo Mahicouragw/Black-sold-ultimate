@@ -67,7 +67,6 @@ const Game = {
         if (!active) return; // No hero — show title screen as normal
         // If the player was in the middle of a game (has a location), resume directly
         let savedLoc = active.location || active.state?.location;
-        if (savedLoc?.startsWith('starlight_') && !window.StarlightFair?.sync(this)) savedLoc = 'kaliwasch';
         if (!savedLoc || !WorldData.locations[savedLoc]) return;
         // Resume through the one real loader. Copying a few fields by hand used
         // to skip `sacred`, quests and the voyage ledger, so a page refresh could
@@ -2757,7 +2756,6 @@ const Game = {
 
     companionTurn() {
         return this.combatSequence(async () => {
-            window.StarlightFair?.elf(this);
             const active = this.state.companions.filter(c => c.hp > 0).slice(0, 3);
             for (const companion of active) {
                 if (!this.state.enemy || this.state.enemy.hp <= 0) break;
@@ -3766,10 +3764,9 @@ const Game = {
         this.addNarrative("encounters on/off - Full or reduced forest encounters", 'system');
         this.addNarrative("storage / throw [item] / take loot [item] - Manual item management", 'system');
         this.addNarrative("enchantment shop / enchant [item] [attribute] - Permanent equipment runes", 'system');
-        this.addNarrative("signs / rune shop - Sixteen signs for diamonds, sold beside the Christmas decorations", 'system');
+        this.addNarrative("signs / rune shop - Sixteen signs for diamonds, sold at the rune shop", 'system');
         this.addNarrative("enchant [item] - Bind three signs into a weapon, armour piece or piece of jewellery; the trio names it", 'system');
         this.addNarrative("incense - Light a twist of it and let the smoke do what it does", 'system');
-        this.addNarrative("christmas tree / use christmas tree - Tonight's dressing on the Christmas map", 'system');
         this.addNarrative("watch/view/examine [target] - Inspect monsters, companions, and items", 'system');
         this.addNarrative("give/take items to/from companions; sell [item]; revive hero", 'system');
         this.addNarrative("inventory weapon/armor/potion/item/gold; buy/sell [quantity] [item]", 'system');

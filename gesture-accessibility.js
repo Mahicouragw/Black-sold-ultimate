@@ -856,13 +856,6 @@
             try {
                 const now = new Date();
                 const live = window.SeasonalEvents?.activeEvents?.(now) || [];
-                if (live.some(event => event.id === 'christmas')) {
-                    choices.splice(11, 0,
-                        option('Christmas: doors, story and presents', command('christmas doors')),
-                        option('Christmas map', command('christmas map')),
-                        option('Christmas games', command('christmas games'))
-                    );
-                }
                 if (live.some(event => event.id === 'halloween')) choices.splice(11, 0, option('Halloween: the lanterns tonight', command('events')));
             } catch (error) { /* no calendar, no seasonal line */ }
             this.open('Game actions', choices);

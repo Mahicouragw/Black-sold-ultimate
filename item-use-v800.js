@@ -53,7 +53,7 @@
                     if (found?.kind === 'wood') return tree.hangWood(game, found.item);
                     return tree.use(game);
                 }
-                game.addNarrative?.(`${item.name} is meant for the Christmas tree. Carry it to the tree and use it there.`, 'system');
+                game.addNarrative?.(`${item.name} is meant for a tree. Carry it to the tree and use it there.`, 'system');
                 return false;
             }
 

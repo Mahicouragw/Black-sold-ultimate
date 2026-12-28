@@ -189,7 +189,6 @@ test('a companion struck in the same turn is a rarer, lighter blow', async t => 
 test('advent doors stay open after their night, and the future stays sealed', async t => {
     const { w, G } = await ready(t, { iso: '2026-12-20T10:00:00Z' });
     const A = w.AdventCalendar;
-    w.StarlightFair.sync(G);
     A.sync(G);
     assert.equal(A.doorState(3), 'past');
     assert.equal(A.doorOpen(3), true, 'a missed night can still be walked');
@@ -210,7 +209,6 @@ test('advent doors stay open after their night, and the future stays sealed', as
 test('every door still gives its story, secret and present', async t => {
     const { w, G } = await ready(t, { iso: '2026-12-20T10:00:00Z' });
     const A = w.AdventCalendar;
-    w.StarlightFair.sync(G);
     A.sync(G);
     G.state.location = 'starlight_advent_room_3';
     G.processCommand('christmas story');

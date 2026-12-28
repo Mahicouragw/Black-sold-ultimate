@@ -87,8 +87,8 @@
     ];
 
     const DECORATION_NAMES = {
-        christmas_tree_ball: 'Christmas Tree Ball', christmas_lights: 'Christmas Lights',
-        christmas_garland: 'Christmas Garland', christmas_bell: 'Christmas Bell'
+        christmas_tree_ball: 'Festive Tree Ball', christmas_lights: 'Festive Lights',
+        christmas_garland: 'Garland', christmas_bell: 'Brass Bell'
     };
 
     /**
@@ -199,7 +199,7 @@
     /** Every honest way a diamond reaches a hero. */
     Game.diamondReport = function () {
         const p = this.state.player;
-        say(this, `Diamonds in your purse: ${p?.diamonds || 0}. Every diamond in the world is earned: the hands of fallen monsters and bosses, the arena on its long waves, behind the Christmas doors and in Santa’s sack, the Grand Christmas Tree when it is finished for the night, and the twelfth-night bounty board. Nobody anywhere sells a diamond for money. The estate agent takes them for a deed and for the monthly due, and the Wrapped Parcel asks for them on its counter.`, 'location');
+        say(this, `Diamonds in your purse: ${p?.diamonds || 0}. Every diamond in the world is earned: the hands of fallen monsters and bosses, the arena on its long waves, behind the twelve doors of the lights, and the Grand Tree when it is finished for the night, and the twelfth-night bounty board. Nobody anywhere sells a diamond for money. The estate agent takes them for a deed and for the monthly due, and the Wrapped Parcel asks for them on its counter.`, 'location');
     };
 
     Game.showGiftShop = function () {
@@ -237,7 +237,7 @@
         const paid = present.currency === 'diamonds' ? 'diamonds' : 'rupees';
         const purse = (present.currency === 'diamonds' ? p.diamonds : p.gold) || 0;
         if (purse < cost) {
-            say(this, `${count > 1 ? `${count} ${present.name}s` : `a ${present.name}`} cost${count > 1 ? '' : 's'} ${cost} ${paid} and you carry ${purse}. ${paid === 'diamonds' ? 'Diamonds are earned in battle, in the arena, at the Christmas tree and on the bounty board; say "diamonds" to hear every way.' : 'Monsters, quests and the arena fill a purse quickly.'}`, 'system');
+            say(this, `${count > 1 ? `${count} ${present.name}s` : `a ${present.name}`} cost${count > 1 ? '' : 's'} ${cost} ${paid} and you carry ${purse}. ${paid === 'diamonds' ? 'Diamonds are earned in battle, in the arena, and on the bounty board; say "diamonds" to hear every way.' : 'Monsters, quests and the arena fill a purse quickly.'}`, 'system');
             sfx('board-error');
             return false;
         }

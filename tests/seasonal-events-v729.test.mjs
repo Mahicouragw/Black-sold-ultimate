@@ -42,7 +42,7 @@ test('v729 halloween window and Oct 31 climax', () => {
 
 test('v729 christmas new year easter india', () => {
     const S = loadSeasonal();
-    assert.ok(S.activeEvents(new Date('2026-12-25T12:00:00+05:30')).some(e => e.id === 'christmas'));
+    assert.ok(!S.activeEvents(new Date('2026-12-25T12:00:00+05:30')).some(e => e.id === 'christmas'), 'Christmas is no longer a season');
     assert.ok(S.activeEvents(new Date('2026-12-31T23:00:00+05:30')).some(e => e.id === 'newyear'));
     assert.ok(S.activeEvents(new Date('2026-01-10T12:00:00+05:30')).some(e => e.id === 'newyear'));
     const easter2026 = S.westernEaster(2026);

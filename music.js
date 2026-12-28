@@ -96,11 +96,9 @@ class AudioManagerController {
             victory: { src: 'assets/audio/music/victory.mp3', title: 'Victory' }
         };
 
-        // Christmas City plays only real recorded, licensed instrumental music from
-        // the shipped library. The season's pool below is the pre-7.79 fallback;
-        // christmas-music-v779.js replaces it with the fifteen shipped Christmas
-        // carols before any location is entered. No generated audio is used for
-        // music anywhere in the game.
+        // The twelve lights (Advent Row) play only real recorded, licensed
+        // instrumental music from the shipped library. No generated audio is used
+        // for music anywhere in the game.
         const christmasKeys = ['temple', 'epicExplore', 'palace', 'inn', 'town'];
         this.playlists = {
             CHRISTMAS: christmasKeys,

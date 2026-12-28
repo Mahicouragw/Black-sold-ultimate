@@ -152,7 +152,6 @@
             game.companionFoesInstalled = true;
             game.companionTurn = function () {
                 return this.combatSequence(async () => {
-                    window.StarlightFair?.elf(this);
                     await Turn.run(this);
                 });
             };

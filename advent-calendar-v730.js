@@ -132,8 +132,9 @@
     };
     const pick = (list, seed) => list[hash(seed) % list.length];
 
-    const festivalOpen = date => w.SeasonalEvents.activeEvents(date).some(e => e.id === 'christmas');
     const today = date => w.SeasonalEvents.parts(date || new Date());
+    // The twelve lights keep their own schedule: December 1 to 25, India time.
+    const festivalOpen = date => { const t = today(date); return t.m === 12 && t.d >= 1 && t.d <= 25; };
     /** The only rule that opens a numbered door: the real India-time date. */
     // A door opens on its own night and stays open for the rest of the festival:
     // a hero who arrives late can still walk every door, and Santa's present is
@@ -166,8 +167,8 @@
         const gateRoom = {
             id: gate, name: 'Advent Gate', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS',
             description: 'Two candy-striped pillars mark the foot of Advent Row. A brass plate reads: one door each night, December the first to the twenty-fifth, and no spell opens a door before its date. North is Advent Row. East is Candy Cane Lane. West returns to Carolers’ Arch.',
-            exits: { west: 'starlight_city_0_0', north: row(1), east: lane }, items: [], enemies: [], features: [],
-            exitMetadata: { west: { kind: 'portal' } }
+            exits: { south: market, north: row(1), east: lane }, items: [], enemies: [], features: [],
+            exitMetadata: { south: { kind: 'portal' } }
         };
         const laneRoom = {
             id: lane, name: 'Candy Cane Lane', region: 'Christmas City', safe: true, music: 'CHRISTMAS', musicContext: 'CHRISTMAS',
@@ -176,12 +177,10 @@
         };
         for (const room of [gateRoom, laneRoom]) if (!L[room.id]) L[room.id] = room;
 
-        // The city edge opens onto the gate, and the pond has a lane entrance too.
-        // The arch opens west into the gate; the gate's own way back to the arch
-        // is a threshold, so it is declared as one instead of a broken exit.
-        if (L['starlight_city_0_0']) {
-            L['starlight_city_0_0'].exits.west = gate;
-            L['starlight_city_0_0'].exitMetadata = { ...(L['starlight_city_0_0'].exitMetadata || {}), west: { kind: 'portal' } };
+        // Kaliwasch Market Square opens northeast onto the gate, as a threshold.
+        if (L[market]) {
+            L[market].exits.northeast = gate;
+            L[market].exitMetadata = { ...(L[market].exitMetadata || {}), northeast: { kind: 'portal' } };
         }
         // The pond hangs off the lane's north end, and the lane's south is the row.
         if (L['starlight_pond']) L['starlight_pond'].exits.south = lane;
@@ -219,8 +218,6 @@
             N[streetId] = [{ name: day.keeper, role: 'door keeper', dialog: [day.story] }];
         }
         registerTreasure();
-        w.ChristmasGames?.build?.();
-        w.StarlightFair?.ensureSchema?.();
         return Boolean(L[gate]);
     }
 
@@ -663,7 +660,7 @@
         const L = w.WorldData.locations;
         // The city street exists only while the season runs, so the map is honest.
         if (!active) {
-            if (L['starlight_city_0_0']?.exits?.west === gate) delete L['starlight_city_0_0'].exits.west;
+            if (L[market]?.exits?.northeast === gate) delete L[market].exits.northeast;
             if (L['starlight_pond']?.exits?.south === lane) delete L['starlight_pond'].exits.south;
             for (const id of Object.keys(L)) if (/^starlight_(advent_|candy_stall|toy_vault|clock_vault|game_hall)/.test(id)) delete L[id];
             return false;
