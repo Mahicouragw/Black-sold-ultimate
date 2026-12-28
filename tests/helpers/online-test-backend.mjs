@@ -62,5 +62,6 @@ export function createFakeSdk(user) {
     };
     const sdk = { apps: [{}], initializeApp() {}, auth: () => auth, nextGoogleUser: null, redirects: [], redirectUser: null };
     sdk.auth.GoogleAuthProvider = class { setCustomParameters() {} };
+    sdk.auth.GoogleAuthProvider.credential = (idToken, accessToken) => ({ providerId: 'google.com', idToken, accessToken });
     return sdk;
 }
