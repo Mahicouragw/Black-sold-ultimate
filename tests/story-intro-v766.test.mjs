@@ -172,7 +172,6 @@ test('(09/10) the owner panel exists, starts hidden and lists the story lines', 
     assert.ok(section, 'the admin panel is in Settings');
     assert.equal(section.hidden, true, 'a guest never sees the owner tools');
     assert.ok(d.getElementById('admin-story-cue'), 'there is a story line chooser');
-    assert.ok(d.getElementById('admin-christmas-status'), 'there is a Christmas status line');
     assert.ok(d.getElementById('admin-players-list'), 'there is a player list');
     const tools = w.AdminTools;
     assert.ok(tools, 'the admin module is loaded');

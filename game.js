@@ -67,7 +67,6 @@ const Game = {
         if (!active) return; // No hero — show title screen as normal
         // If the player was in the middle of a game (has a location), resume directly
         let savedLoc = active.location || active.state?.location;
-        if (savedLoc?.startsWith('starlight_') && !window.StarlightFair?.sync(this)) savedLoc = 'kaliwasch';
         if (!savedLoc || !WorldData.locations[savedLoc]) return;
         // Resume through the one real loader. Copying a few fields by hand used
         // to skip `sacred`, quests and the voyage ledger, so a page refresh could
@@ -2757,7 +2756,6 @@ const Game = {
 
     companionTurn() {
         return this.combatSequence(async () => {
-            window.StarlightFair?.elf(this);
             const active = this.state.companions.filter(c => c.hp > 0).slice(0, 3);
             for (const companion of active) {
                 if (!this.state.enemy || this.state.enemy.hp <= 0) break;

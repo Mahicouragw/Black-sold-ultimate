@@ -12,7 +12,6 @@ const sources = {
     gear: await readFile('gear-v800.js', 'utf8'),
     sets: await readFile('set-bonus-v801.js', 'utf8'),
     fishing: await readFile('fishing-catch-v801.js', 'utf8'),
-    foes: await readFile('christmas-foes-v801.js', 'utf8'),
     forest: await readFile('forest-words-v801.js', 'utf8'),
     economy: await readFile('economy-v801.js', 'utf8')
 };
@@ -184,19 +183,6 @@ test('examining a set piece says which set it is and what a set pays', () => {
 });
 
 // ── 2. Every water has its own fish ────────────────────────────────────
-test('the Christmas pond grows its own fish, and a trout the fair’s kitchen can cook', () => {
-    const pond = { id: 'starlight_pond', name: 'Ribbon Ice Pond', region: 'Christmas City' };
-    const { w } = world({ locations: { starlight_pond: pond } });
-    w.eval(sources.fishing);
-    const table = w.FishingTable.Fishing.tableFor(pond).map(([id]) => id);
-    assert.ok(table.includes('frost perch'));
-    assert.ok(table.includes('ribbon char'));
-    assert.ok(table.includes('lantern eel'), 'the ice has fish of its own');
-    // From 8.02 the pond also gives a trout, because the fair cooks herb trout and
-    // a quest sent players to this pond for it.
-    assert.ok(table.includes('silver trout'), 'the pond can be fished for the kitchen');
-    assert.ok(table.indexOf('silver trout') > 1, 'and it is not the commonest thing in the water');
-});
 
 test('a cast puts a fish from this water in the bag, once, and says it once', () => {
     const pond = { id: 'starlight_pond', name: 'Ribbon Ice Pond', region: 'Christmas City', features: ['fishing'] };
@@ -249,45 +235,7 @@ test('some casts give the boot, and skill tilts the table toward the good fish',
 });
 
 // ── 3. The Christmas map fights back ───────────────────────────────────
-test('the Christmas wilds hold monsters of a hundred to three hundred health', () => {
-    const locations = {
-        starlight_city_2_1: { id: 'starlight_city_2_1', name: 'Ginger Gate', region: 'Christmas City', enemies: ['glass-frost prowler'] },
-        starlight_city_3_4: { id: 'starlight_city_3_4', name: 'Snow Hare Warren', region: 'Christmas City', enemies: ['glass-frost prowler'] }
-    };
-    // The wood is fifteen rooms deep; the far snow is where the wyrm hunts.
-    for (let row = 0; row < 5; row++) {
-        for (let col = 0; col < 3; col++) {
-            const id = `christmas_wood_${col}_${row}`;
-            locations[id] = { id, name: `Wood ${col}-${row}`, region: 'The Christmas Wood', enemies: ['wood reindeer'] };
-        }
-    }
-    const { w, game, state } = world({ locations, enemies: { 'glass-frost prowler': { hp: 12, attack: 4 } } });
-    w.eval(sources.foes);
-    w.ChristmasFoes.install();
-    const enemies = w.WorldData.enemies;
-    const made = ['glass-frost stalker', 'ribbon wraith', 'mistletoe marauder', 'frostbell revenant', 'aurora wyrm'].map(id => enemies[id]);
-    assert.ok(made.every(Boolean), 'all five exist');
-    for (const foe of made) {
-        assert.ok(foe.hp >= 100 && foe.hp <= 300, `${foe.name} has ${foe.hp} health`);
-        assert.ok(foe.attack > 10 && foe.attack < 60, `${foe.name} hits for ${foe.attack}, not for its whole health`);
-    }
-    assert.ok(locations.starlight_city_2_1.enemies.includes('glass-frost stalker'), 'the near blocks are guarded');
-    assert.ok(locations.starlight_city_3_4.enemies.includes('aurora wyrm'), 'the far block holds the wyrm');
-    assert.ok(locations.christmas_wood_2_4.enemies.includes('aurora wyrm'), 'and so does the deep wood');
-    assert.ok(!locations.christmas_wood_0_0.enemies.includes('aurora wyrm'), 'the gate itself is not the wyrm’s ground');
-    assert.equal(new Set(locations.starlight_city_2_1.enemies).size, locations.starlight_city_2_1.enemies.length, 'no foe is listed twice');
-});
 
-test('every Christmas foe pays for the fight', () => {
-    const { w } = world({ locations: {} });
-    w.eval(sources.foes);
-    w.ChristmasFoes.install();
-    for (const id of ['glass-frost stalker', 'ribbon wraith', 'mistletoe marauder', 'frostbell revenant', 'aurora wyrm']) {
-        const foe = w.ChristmasFoes.Foes.read(id);
-        assert.ok(foe.xp >= 100, `${id} pays experience`);
-        assert.ok(foe.gold >= 50, `${id} pays gold`);
-    }
-});
 
 // ── 4. The woods get their own words ───────────────────────────────────
 test('no two woods read the same, and the old formula is gone', () => {

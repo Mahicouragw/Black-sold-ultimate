@@ -220,31 +220,7 @@ test('a failed posting keeps the present and says nothing raw', async t => {
 
 /* ───────────────────── Crier Bell’s own paper keeps no diamonds ───────────────────── */
 
-test('the crier wraps his own parcels, and they hold Christmas things only', async t => {
-    const { w, G } = await ready(t, { diamonds: 40 });
-    const crier = w.GiftShop.presents.find(p => p.id === 'criers_parcel');
-    assert.equal(crier.sold, false, 'his paper is not for sale on the counter');
-    assert.equal(crier.diamonds, 0);
-    assert.equal(G.buyPresent('criers_parcel'), false, 'the counter will not sell it');
 
-    G.addItemToInventory('criers_parcel', { ...w.WorldData.items.criers_parcel });
-    const opened = G.openGift('criers_parcel');
-    assert.equal(opened.diamonds, 0, 'nothing that spends comes out of his paper');
-    assert.equal(G.state.player.diamonds, 40);
-    assert.ok(G.state.inventory.some(i => i.id === 'gingerbread'));
-});
-
-test('a hero who hands the crier a gift is handed something worth less than the gift', async t => {
-    const { w, G } = await ready(t, { diamonds: 40 });
-    G.state.location = 'kaliwasch';
-    G.addItemToInventory('iron mace', { id: 'iron mace', name: 'Iron Mace', type: 'weapon', value: 220 });
-    G.processCommand('gift exchange iron mace');
-    assert.match(narrative(w), /Crier’s Hamper/);
-    assert.ok(G.state.inventory.some(i => i.id === 'criers_hamper'));
-    const hamper = w.WorldData.items.criers_hamper;
-    assert.ok(Number(hamper.value) < 220, 'the exchange never pays more than it takes');
-    assert.equal(w.GiftShop.sold.some(p => p.id === 'criers_hamper'), false);
-});
 
 /* ───────────────────────────── the purse and the report ───────────────────────────── */
 
