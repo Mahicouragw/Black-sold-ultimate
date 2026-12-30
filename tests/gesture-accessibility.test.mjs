@@ -76,6 +76,9 @@ test('diagonal thresholds and menu mapping are deterministic; double tap execute
     assert.equal(Gestures.direction(10, 10), null); assert.equal(Gestures.direction(80, -80), 'up-right');
     assert.equal(Gestures.direction(-90, 0), 'left');
     let calls = 0; UI.open('Test', [{ label: 'Choose', run: () => calls++ }]);
+    // 8.22.0 — a menu ignores a double tap in its first 700 ms (the second half of
+    // the double tap that opened it), so a deliberate choice waits a moment.
+    await wait(750);
     Gestures.down(evt(1, 90, 90)); Gestures.up(evt(1, 90, 90));
     Gestures.down(evt(2, 92, 90)); Gestures.up(evt(2, 92, 90)); await wait(380);
     assert.equal(calls, 1);

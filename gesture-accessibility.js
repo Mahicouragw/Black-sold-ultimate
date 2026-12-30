@@ -482,6 +482,9 @@
             if (settings.narration) A.stopVoice();
             if (push && this.menu) this.stack.push({ menu: this.menu, index: this.index });
             this.menu = { title, choices: [...choices, option('Return to game controls', () => this.close())] }; this.index = 0;
+            // 8.22.0 — the tap that opened this menu can arrive again as its double
+            // tap and choose the first item by itself. Choices wait a moment.
+            this.openedAt = Date.now();
             this.render();
             // Speak every action on opening, in bounded chunks rather than silently truncating.
             const labels = choices.map((c, i) => `${i + 1}. ${c.label}.`);
@@ -569,7 +572,11 @@
             this.index = (this.index + delta + this.menu.choices.length) % this.menu.choices.length; this.render();
             speak(this.menu.choices[this.index].label, false, 'menu');
         },
-        choose() { const c = this.menu?.choices[this.index]; if (c) c.run(); },
+        choose() {
+            // A double tap that opened this menu must not also choose its first item.
+            if (this.openedAt && Date.now() - this.openedAt < 700) return;
+            const c = this.menu?.choices[this.index]; if (c) c.run();
+        },
         async execute(fn) {
             if (this.busy) { speak('An action is still completing.'); return; }
             const fighting = this.active() && G.state.inCombat;
@@ -1075,7 +1082,7 @@
         },
         preferences() {
             this.open('Narrator and interface settings', [
-                option('Test narrator or enable narration', () => { settings.narration = true; persist(); A.setVoiceEnabled(true); A.resumeVoice(); speak('Narrator test. If you hear this, browser speech is working.'); }),
+                option('Turn narration on', () => { settings.narration = true; persist(); A.setVoiceEnabled(true); A.resumeVoice(); }),
                 option('Pause speech', () => A.pauseVoice()), option('Resume speech', () => A.resumeVoice()), option('Repeat last message', () => A.repeatVoice()),
                 option('Faster speech', () => this.rate(.1)), option('Slower speech', () => this.rate(-.1)),
                 option('Louder speech', () => { A.setVoiceVolume(Math.min(1, A.voiceVolume + .1)); speak(`Volume ${Math.round(A.voiceVolume * 100)} percent`); }),
