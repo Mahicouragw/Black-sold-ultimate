@@ -1554,7 +1554,7 @@ class AudioManagerController {
             utterance.onend = () => finish(true);
             utterance.onerror = event => {
                 if (this.currentSpeechItem !== item || item.cancelled) return;
-                this.voiceStatus(`Speech failed: ${event.error || 'engine error'}. Tap Test narrator to retry; text controls remain available.`);
+                this.voiceStatus(`Speech failed: ${event.error || 'engine error'}. Text controls remain available; try the narration again from Narrator settings.`);
                 finish(false);
             };
             this.speaking = true;
