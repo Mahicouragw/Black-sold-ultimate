@@ -191,42 +191,17 @@
         return true;
     };
 
-    /**
-     * One button in Settings that says a movement sentence in the chosen
-     * language. The owner asked whether Telugu is speaking at all; this answers
-     * that question without him having to walk to find out.
-     */
-    function addSettingsTest() {
-        const card = document.querySelector('#settings-panel .settings-card');
-        if (!card || document.getElementById('btn-test-narrator-language')) return false;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.id = 'btn-test-narrator-language';
-        button.className = 'menu-btn';
-        button.textContent = 'Test the narrator in my language';
-        button.setAttribute('aria-label', 'Test the narrator in the language chosen in Settings');
-        button.addEventListener('click', () => {
-            const lang = String(window.Narration?.lang?.() || 'en').slice(0, 2);
-            const tag = { te: 'te-IN', hi: 'hi-IN' }[lang] || 'en-US';
-            const sample = sentence({ direction: 'south', place: 'West Forest', exits: ['north', 'east'], lang });
-            const said = window.AudioManager?.playVoice?.(sample, { language: tag, priority: 'critical', channel: 'system' });
-            if (!said) window.Narration?.say?.('The narrator is switched off. Turn on "Device voice and TTS" above, then press this button again.', 'system');
-        });
-        card.appendChild(button);
-        return true;
-    }
-
     window.MovementVoice = {
         NAMES,
         STREETS,
         placeName,
         sentence,
         install,
-        addSettingsTest,
         get installed() { return Boolean(window.Narration?.__movementLanguage); }
     };
 
-    const begin = () => { install(); addSettingsTest(); };
+    // 8.23.0 — the Settings test-narrator button was removed; narration is tested by playing.
+    const begin = () => { install(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin);
     else begin();
     window.addEventListener('load', begin);

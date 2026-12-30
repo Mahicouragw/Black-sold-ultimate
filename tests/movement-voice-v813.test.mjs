@@ -136,16 +136,10 @@ test('every city street in the world can be said in Telugu', async t => {
     assert.deepEqual([...new Set(unsaid)].slice(0, 8), [], 'no city road is left in English');
 });
 
-test('Settings has one button that says a movement sentence in the chosen language', async t => {
-    const { doc, spoken } = await page(t);
-    const button = doc.getElementById('btn-test-narrator-language');
-    assert.ok(button, 'the button exists');
-    assert.match(button.textContent, /Test the narrator/);
-    button.click();
-    await wait(40);
-    const said = spoken.join(' | ');
-    assert.match(said, /చేరుకున్నారు/, 'it speaks a real Telugu movement sentence');
-    assert.match(said, /వెళ్లగల దిక్కులు/, 'with the ways out, so he can hear the whole thing');
+test('the Settings test-narrator button is gone; narration is never tested from the game menu', async t => {
+    const { doc } = await page(t);
+    assert.equal(doc.getElementById('btn-test-narrator-language'), null, 'no test button in Settings');
+    assert.ok(!/Test the narrator/.test(doc.body.textContent), 'no test-narrator text anywhere');
 });
 
 test('a place never describes itself as a fragment', async t => {

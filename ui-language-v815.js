@@ -77,6 +77,121 @@
         flee: ['🏃 పారిపో', '🏃 भागो']
     };
 
+    /**
+     * 8.22.0 — the game screen's own labels, matched by their exact English text.
+     * Each row is [Telugu, Hindi]; an empty Hindi entry keeps the English until
+     * it is translated. Names of people and places stay in English. Reviewed by a
+     * native speaker before release is still needed.
+     */
+    const BY_TEXT = {
+        'Location actions:': ['స్థల చర్యలు:', ''],
+        'Gift Shop': ['బహుమతుల దుకాణం', ''],
+        'Diamonds': ['వజ్రాలు', ''],
+        'Garden': ['తోట', ''],
+        'Harvest': ['పంట కోత', ''],
+        'Seed tray': ['విత్తన ట్రే', ''],
+        'Walk the story road': ['కథా మార్గంలో నడవండి', ''],
+        'Tap a direction for one step, or hold it to keep walking. Release to stop. With TalkBack, activate a button for one step': ['ఒక అడుగు వేయడానికి దిశను తాకండి, లేదా నడుస్తూ ఉండటానికి పట్టుకోండి. ఆపడానికి విడిచిపెట్టండి. TalkBack తో, ఒక అడుగుకు బటన్‌ను సక్రియం చేయండి.', ''],
+        'Story or map destination': ['కథ లేదా మ్యాప్ గమ్యం', ''],
+        'Walk toward destination': ['గమ్యం వైపు నడవండి', ''],
+        'Hear the road afresh': ['మార్గాన్ని మళ్ళీ వినండి', ''],
+        'Inspect living enemies': ['జీవించి ఉన్న శత్రువులను పరిశీలించండి', ''],
+        'Use these buttons, the command input, the keyboard, TalkBack, or voice input. Every method runs the same combat command.': ['ఈ బటన్లు, ఆదేశ ఇన్‌పుట్, కీబోర్డ్, TalkBack లేదా వాయిస్ ఇన్‌పుట్ ఉపయోగించండి. ప్రతి పద్ధతి ఒకే పోరాట ఆదేశాన్ని నడుపుతుంది.', ''],
+        'Saturday fair in the market': ['మార్కెట్‌లో శనివారం జాతర', ''],
+        'What is left this Saturday': ['ఈ శనివారం మిగిలినది ఏమిటి', ''],
+        "Take the fishwife's parcel": ['చేపల వ్యాపారి పొట్లాన్ని తీసుకో', ''],
+        'Help the potter': ['కుమ్మరికి సహాయం చేయి', ''],
+        '12 Lights: open tonight’s door': ['12 లైట్స్: ఈ రాత్రి తలుపు తెరువు', ''],
+        '12 Lights: hear this door’s story': ['12 లైట్స్: ఈ తలుపు కథ వినండి', ''],
+        '12 Lights: search this door’s room': ['12 లైట్స్: ఈ తలుపు గదిని వెతకండి', ''],
+        '12 Lights: open this door’s present': ['12 లైట్స్: ఈ తలుపు బహుమతిని తెరువు', ''],
+        '12 Lights: read all twenty-five doors': ['12 లైట్స్: ఇరవై ఐదు తలుపులన్నీ చదవండి', '']
+    };
+    // The same table, continued: gameplay labels (one row each, no icon needed).
+    Object.assign(BY_TEXT, {
+        "Tap a direction for one step, or hold it to keep walking. Release to stop. With TalkBack, activate a button for one step. Voice commands include “walk road”, “walk left” (west), “climb up”, and “open chat rooms”.": ["ఒక అడుగు వేయడానికి దిశను తాకండి, లేదా నడుస్తూ ఉండటానికి పట్టుకోండి. ఆపడానికి విడిచిపెట్టండి. TalkBack తో, ఒక అడుగుకు బటన్‌ను సక్రియం చేయండి. వాయిస్ ఆదేశాలు: “walk road”, “walk left” (పశ్చిమం), “climb up”, “open chat rooms”.", ''],
+        "Look Around": ["చుట్టూ చూడండి", ''],
+        "Look again": ["మళ్ళీ చూడండి", ''],
+        "Look": ["చూడు", ''],
+        "Where Am I": ["నేను ఎక్కడ ఉన్నాను", ''],
+        "Map": ["మ్యాప్", ''],
+        "The Realm Map": ["రాజ్య మ్యాప్", ''],
+        "The realm map": ["రాజ్య మ్యాప్", ''],
+        "Check ahead": ["ముందుకు చూడండి", ''],
+        "Again": ["మళ్ళీ", ''],
+        "Items": ["వస్తువులు", ''],
+        "Items, gold and shops": ["వస్తువులు, బంగారం మరియు దుకాణాలు", ''],
+        "Stats": ["గణాంకాలు", ''],
+        "Quests": ["పనులు", ''],
+        "Attack": ["దాడి", ''],
+        "Defend": ["రక్షణ", ''],
+        "Flee": ["పారిపో", ''],
+        "Healing Spell": ["స్వస్థత మంత్రం", ''],
+        "Spells": ["మంత్రాలు", ''],
+        "Spell Book": ["మంత్రాల పుస్తకం", ''],
+        "Multi Strike": ["బహుళ దెబ్బ", ''],
+        "Fighting": ["పోరాటం", ''],
+        "Help": ["సహాయం", ''],
+        "Open help": ["సహాయం తెరువు", ''],
+        "Speak": ["మాట్లాడు", ''],
+        "Search": ["వెతుకు", ''],
+        "Shop": ["దుకాణం", ''],
+        "Achievements": ["విజయాలు", ''],
+        "Racing": ["పరుగు పందెం", ''],
+        "Guild": ["గిల్డ్", ''],
+        "Companions": ["సహచరులు", ''],
+        "My companions": ["నా సహచరులు", ''],
+        "Your companions": ["మీ సహచరులు", ''],
+        "Check fishing spot": ["చేపల స్థలాన్ని చూడండి", ''],
+        "Cast fishing line": ["గాలం వేయండి", ''],
+        "Cooking recipes": ["వంట వంటకాలు", ''],
+        "Ingredient": ["పదార్థం", ''],
+        "Cook selected ingredient": ["ఎంచుకున్న పదార్థంతో వండు", ''],
+        "Rest — 10 Rupees": ["విశ్రాంతి — 10 రూపాయలు", ''],
+        "Close": ["మూసివేయి", ''],
+        "Back": ["వెనక్కి", ''],
+        "Cancel": ["రద్దు", ''],
+        "Send": ["పంపు", ''],
+        "Copy": ["కాపీ చేయి", ''],
+        "Show me": ["నాకు చూపించు", ''],
+        "People here": ["ఇక్కడ ఉన్నవారు", ''],
+        "Ask someone here": ["ఇక్కడ ఎవరినైనా అడగండి", ''],
+        "Players": ["ఆటగాళ్ళు", ''],
+        "Heroes": ["హీరోలు", ''],
+        "Friends": ["స్నేహితులు", ''],
+        "Chat Rooms": ["చాట్ గదులు", ''],
+        "Everyone": ["అందరూ", ''],
+        "Solo": ["ఒంటరిగా", ''],
+        "Enemy": ["శత్రువు", ''],
+        "Execute": ["అమలు చేయి", ''],
+        "Battle Prayer": ["యుద్ధ ప్రార్థన", ''],
+        "Down": ["కిందకు", ''],
+        "Read it aloud": ["బిగ్గరగా చదువు", ''],
+        "Send Gift": ["బహుమతి పంపు", ''],
+        "Send Feedback": ["అభిప్రాయం పంపు", ''],
+        "Tell a Friend": ["స్నేహితుడికి చెప్పు", ''],
+        "Notifications": ["నోటిఫికేషన్లు", ''],
+        "Social": ["సామాజికం", ''],
+        "Ask for Friendship": ["స్నేహం అడగండి", ''],
+        "Sign Out": ["సైన్ అవుట్", ''],
+        "Getting started": ["ప్రారంభించడం", ''],
+        "Wayfinder": ["దారి చూపేవాడు", ''],
+        "Looking and walking": ["చూడటం మరియు నడవడం", ''],
+        "If something goes wrong": ["ఏదైనా తప్పు జరిగితే", ''],
+        "Gold to add": ["జోడించవలసిన బంగారం", ''],
+        "Story clips": ["కథ క్లిప్‌లు", ''],
+        "Kaliwasch Market Square": ["కాలివాష్ మార్కెట్ చతురస్రం", ''],
+        "Tap a direction for one step, or hold it to keep walking. Release to stop. With TalkBack, activate a button for one step": ["ఒక అడుగు వేయడానికి దిశను తాకండి, లేదా నడుస్తూ ఉండటానికి పట్టుకోండి. ఆపడానికి విడిచిపెట్టండి. TalkBack తో, ఒక అడుగుకు బటన్‌ను సక్రియం చేయండి.", ''],
+    });
+
+    /** Patterns for labels that carry a name: the name stays English. */
+    const BY_TEXT_PATTERNS = [
+        [/^Talk to (.+)$/, (match, column) => column === 0 ? `${match[1]} తో మాట్లాడండి` : '']
+    ];
+
+    /** The game screen's labels, found by the screen they are on. */
+    const GAME_SCREEN_IDS = ['game-screen', 'context-actions', 'room-speaker-actions', 'story-road', 'road-target'];
+
     /** Wording that lives in a placeholder rather than in a label. */
     const PLACEHOLDERS = {
         'cmd-input': ['ఆదేశం టైప్ చేయండి లేదా మాట్లాడండి…', 'आदेश लिखें या बोलें…'],
@@ -132,6 +247,31 @@
             const label = column === undefined ? remember(element) : words[column];
             if (setText(element, label)) changed += 1;
         }
+        // The game screen's own labels, by their exact English text.
+        for (const id of GAME_SCREEN_IDS) {
+            const root = doc.getElementById(id);
+            if (!root) continue;
+            for (const element of root.querySelectorAll('button, summary, label, h2, h3, p, span, strong, li, div')) {
+                if (element.children.length) continue;
+                const source = (element.dataset.uiEnglish ?? element.textContent ?? '').trim();
+                if (!source) continue;
+                // An icon before the words is kept as it is; the words are looked up.
+                const icon = (source.match(/^[^\p{L}\p{N}“”‘’"']+/u) || [''])[0];
+                const bare = source.slice(icon.length);
+                let words = BY_TEXT[source] || BY_TEXT[bare];
+                if (words && BY_TEXT[bare] && !BY_TEXT[source]) words = [words[0] ? icon + words[0] : '', words[1] ? icon + words[1] : ''];
+                let patternLabel = null;
+                if (!words) {
+                    for (const [pattern, make] of BY_TEXT_PATTERNS) {
+                        const match = pattern.exec(source);
+                        if (match) { patternLabel = column === undefined ? null : make(match, column); words = [patternLabel, '']; break; }
+                    }
+                }
+                if (!words) continue;
+                const translated = column === undefined || !words[column] ? remember(element) : words[column];
+                if (setText(element, translated)) changed += 1;
+            }
+        }
         for (const [id, words] of Object.entries(PLACEHOLDERS)) {
             const input = doc.getElementById(id);
             if (!input) continue;
@@ -146,6 +286,7 @@
         BY_ID,
         BY_COMBAT,
         PLACEHOLDERS,
+        BY_TEXT,
         extra: {},
         lang,
         apply,
@@ -164,6 +305,16 @@
                 if (w.__uiLanguagePass) return;
                 w.__uiLanguagePass = setTimeout(() => { w.__uiLanguagePass = null; apply(); }, 60);
             }, true);
+        }
+        // The game draws its buttons and room text without a click, so a change in
+        // the game's own screens is dressed too. Re-applying is idempotent: a label
+        // already in its language is left alone, so this settles after one pass.
+        const schedule = () => {
+            if (w.__uiLanguagePass) return;
+            w.__uiLanguagePass = setTimeout(() => { w.__uiLanguagePass = null; apply(); }, 60);
+        };
+        if (typeof MutationObserver === 'function' && doc.body) {
+            new MutationObserver(schedule).observe(doc.body, { childList: true, subtree: true, characterData: true });
         }
     };
 

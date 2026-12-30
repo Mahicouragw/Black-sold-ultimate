@@ -132,7 +132,12 @@ test('the default window is the three seconds the owner asked for', async t => {
         text: 'Newest.', language: 'en-IN', lang: 'en-US', priority: 'normal', pitch: 1, rate: 1,
         enqueuedAt: Date.now(), resolve() {}, cancelled: false, cancelSpeech: null, cancelEffect: null
     });
-    assert.equal(manager.dropStale(), 0, 'two seconds is still the moment');
+    // 8.23.0 — only the current event is read: an older line waiting behind a newer one is not read, whatever its age.
+    assert.equal(manager.dropStale(), 1, 'a line older than the newest is not read');
+    // A lone line is read even when it is old: nothing newer has replaced it.
+    manager.speechQueue[0].enqueuedAt = Date.now() - 3100;
+    assert.equal(manager.dropStale(), 0, 'a lone old line is still read');
+    queue(manager, 'Older than three seconds.');
     manager.speechQueue[0].enqueuedAt = Date.now() - 3100;
     assert.equal(manager.dropStale(), 1, 'three seconds and more is history');
 });

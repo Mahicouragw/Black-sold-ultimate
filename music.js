@@ -1444,9 +1444,17 @@ class AudioManagerController {
         });
         if (keepIndex < 0) keepIndex = queue.length - 1;
         if (keepIndex === 0) return 0;
+        // 8.23.0 — only the current event is read. An ordinary line waiting more
+        // than a quarter second before the newest line is dropped, so events never
+        // pile up into a backlog. Lines queued together by one action (a reason and
+        // the result it explains) are one event and are all read. A critical line
+        // is never dropped.
+        const newestAt = Number(queue[keepIndex]?.enqueuedAt) || now;
         const dropped = [];
         this.speechQueue = queue.filter((item, index) => {
-            if (index >= keepIndex || !stale(item)) return true;
+            if (index >= keepIndex || item.priority === 'critical') return true;
+            const older = item.enqueuedAt && newestAt - item.enqueuedAt > 250;
+            if (!stale(item) && !older) return true;
             dropped.push(item);
             return false;
         });
