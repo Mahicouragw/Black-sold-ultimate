@@ -59,15 +59,16 @@
         const p = G.state?.player;
         if (!p) return { arko: false, fallen: false };
         if (isArko(p)) {
-            // The temple keeps its own. The spirit walks; the body waits.
+            // 8.24.0 — the temple keeps its own. The hero wakes in the Grand Temple
+            // at once, with full health and full magic, and loses one carried item.
             p.permadead = false;
-            p.pendingTempleRevival = true;
-            p.hp = 0;
-            p.mp = 0;
             p.dead = false;
+            p.pendingTempleRevival = false;
             G.state.inCombat = false;
             G.state.enemy = null;
             G.state.location = TEMPLE;
+            if (typeof G.restoreAtTemple === 'function') G.restoreAtTemple();
+            else { p.pendingTempleRevival = true; p.hp = 0; p.mp = 0; }
             return { arko: true, fallen: false };
         }
         // Not Arko: this is the end of the hero, not of the account.
@@ -94,9 +95,9 @@
             const verdict = markDeath(this);
 
             if (verdict.arko) {
-                tell(`${p.name} falls, and Auralis does not let the spirit go. The Grand Temple holds you until you pray for the body's return.`, 'magic');
-                try { this.save?.(); } catch { /* keep the screen alive */ }
-                return oldGameOver?.(...args);
+                // The hero is already back in the temple (markDeath restored them).
+                try { this.updateHUD?.(); this.updateContextActions?.(); this.save?.(); } catch { /* keep the screen alive */ }
+                return undefined;
             }
 
             // A hero who is not Arko is gone. The roster keeps the record, so the

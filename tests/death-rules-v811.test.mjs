@@ -56,13 +56,21 @@ function deathWorld({ mode = 'standard', dead = false } = {}) {
     return { window, Game: window.Game, told, released, saved, state };
 }
 
-test('an Arko hero is carried to the temple, not killed', () => {
+test('an Arko hero wakes in the temple at once, whole, and loses one item', () => {
     const { Game, state } = deathWorld({ mode: 'archo' });
+    // The temple's revival (prayer-rules-v824) is the one that restores the hero.
+    Game.restoreAtTemple = function () {
+        this.state.player.hp = this.state.player.maxHp;
+        this.state.player.mp = this.state.player.maxMp;
+        this.state.player.pendingTempleRevival = false;
+        this.state.location = 'grand_temple';
+        this.restoredAt = 'grand_temple';
+    };
     Game.gameOver();
-    assert.equal(state.player.pendingTempleRevival, true, 'the spirit waits for Auralis');
+    assert.equal(Game.restoredAt, 'grand_temple', 'the hero is restored at the temple');
+    assert.equal(state.player.pendingTempleRevival, false, 'nobody has to walk or pray to come back');
     assert.equal(state.player.dead, false, 'the hero is not dead for good');
-    assert.equal(state.location, 'grand_temple', 'the spirit walks to the temple');
-    assert.equal(Game.oldGameOverRan, true, 'the temple path still runs the game as it did');
+    assert.equal(state.location, 'grand_temple');
     assert.equal(Game.startedNew, undefined, 'no new adventure is forced on an Arko hero');
 });
 

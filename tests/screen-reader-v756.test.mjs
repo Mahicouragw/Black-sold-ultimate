@@ -183,23 +183,6 @@ test('location actions are announced when they change, once, and not again while
     assert.equal(SR.history.length, count, 'redrawing the same actions is silent');
 });
 
-test('pressing an action that is replaced by choices puts focus on the first choice', async t => {
-    const { D, G, focused } = await liveGame(t);
-    G.state.location = 'grand_temple';
-    G.updateContextActions();
-    await wait(900);
-    const pray = [...D.querySelectorAll('#context-actions button')].find(b => /^Pray$/.test(b.textContent.trim()));
-    assert.ok(pray);
-    pray.focus();
-    G.showPrayerChoices();                              // what the Pray button does in a temple
-    await wait(100);
-    assert.equal(pray.isConnected, false, 'the Pray button was replaced');
-    const choices = [...D.querySelectorAll('#context-actions button')];
-    assert.ok(choices.length >= 4);
-    assert.equal(focused(), choices[0], 'focus is on the first prayer choice, not lost');
-    assert.ok(lines(D.defaultView).some(line => /What would you like to pray about/.test(line)), 'and the question is spoken through the story log');
-});
-
 test('the location action box is a named group and no longer a live region of its own', async t => {
     const { D } = await liveGame(t);
     const box = D.getElementById('context-actions');

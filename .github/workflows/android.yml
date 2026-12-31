@@ -91,6 +91,19 @@ jobs:
           SHA=$(grep -m1 -i 'SHA-1 digest' /tmp/certs.txt | sed 's/.*: //' || true)
           echo "SHA1=$SHA" >> "$GITHUB_ENV"
 
+      - name: Refuse a build signed with the wrong key
+        # The release key is the committed blacksword-release.p12 (SHA-1 below).
+        # A different key would not install over the players' app and would not be
+        # the one registered for Google sign-in, so nothing is uploaded or published.
+        run: |
+          EXPECTED=8ebad51a4ddbd5172518e97339d636580c5c1e72
+          GOT=$(echo "${SHA1:-}" | tr -d ':' | tr 'A-F' 'a-f')
+          if [ "$GOT" != "$EXPECTED" ]; then
+            echo "::error::APK signed with ${GOT:-no certificate}, not the release key $EXPECTED. Fix the ANDROID_KEYSTORE_* secrets to match android/keystore/blacksword-release.p12 and rerun. Nothing was published."
+            exit 1
+          fi
+          echo "Signed with the release key $EXPECTED"
+
       - name: Upload the build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

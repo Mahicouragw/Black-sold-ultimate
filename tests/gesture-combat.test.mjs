@@ -264,6 +264,8 @@ test('(16/21) mastery and combat progress survive a save and reload', async t =>
 test('(17/21) two-finger swipes browse what is really nearby and describe it truthfully', async t => {
     const { G, UI, spoken, w } = await ready(t);
     G.enterLocation('kaliwasch');
+    // The room's own narration is read first; a player's gesture comes after it, as in play.
+    await wait(300);
     const expected = (w.WorldData.npcs[G.state.location] || []).length + (w.WorldData.locations[G.state.location].items || []).length;
     UI.handle('two-right');
     await wait(150);

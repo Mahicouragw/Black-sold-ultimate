@@ -1281,6 +1281,11 @@ class AudioManagerController {
         const words = String(text || '');
         if (/[\u0C00-\u0C7F]/.test(words)) return 'te-IN';
         if (/[\u0900-\u097F]/.test(words)) return 'hi-IN';
+        // 8.22.0 — the words decide the voice, not the menu language. An English
+        // line read by a Telugu voice is the garbled \"English in Telugu\" the owner
+        // heard. A line with no letters at all (a number, a symbol) keeps the
+        // chosen language's voice.
+        if (/[A-Za-z]/.test(words)) return 'en-US';
         let chosen = 'en';
         try { chosen = String(window.Narration?.lang?.() || 'en').slice(0, 2); } catch { chosen = 'en'; }
         return { te: 'te-IN', hi: 'hi-IN', en: 'en-US' }[chosen] || 'en-US';
@@ -1439,9 +1444,17 @@ class AudioManagerController {
         });
         if (keepIndex < 0) keepIndex = queue.length - 1;
         if (keepIndex === 0) return 0;
+        // 8.23.0 — only the current event is read. An ordinary line waiting more
+        // than a quarter second before the newest line is dropped, so events never
+        // pile up into a backlog. Lines queued together by one action (a reason and
+        // the result it explains) are one event and are all read. A critical line
+        // is never dropped.
+        const newestAt = Number(queue[keepIndex]?.enqueuedAt) || now;
         const dropped = [];
         this.speechQueue = queue.filter((item, index) => {
-            if (index >= keepIndex || !stale(item)) return true;
+            if (index >= keepIndex || item.priority === 'critical') return true;
+            const older = item.enqueuedAt && newestAt - item.enqueuedAt > 250;
+            if (!stale(item) && !older) return true;
             dropped.push(item);
             return false;
         });
@@ -1541,7 +1554,7 @@ class AudioManagerController {
             utterance.onend = () => finish(true);
             utterance.onerror = event => {
                 if (this.currentSpeechItem !== item || item.cancelled) return;
-                this.voiceStatus(`Speech failed: ${event.error || 'engine error'}. Tap Test narrator to retry; text controls remain available.`);
+                this.voiceStatus(`Speech failed: ${event.error || 'engine error'}. Text controls remain available; try the narration again from Narrator settings.`);
                 finish(false);
             };
             this.speaking = true;
