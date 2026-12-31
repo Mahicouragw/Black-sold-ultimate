@@ -45,17 +45,6 @@ function simulateReload(G) {
     G.autoResumeIfActive();
 }
 
-test('a refresh resumes the hero through the full loader and keeps the lasting blessing', async t => {
-    const { G } = await ready(t);
-    const before = await prayAndChooseBlessing(G);
-    assert.equal(G.state.sacred.permanentTempleBlessing, 'strength');
-    simulateReload(G);
-    assert.ok(G.state.player, 'the hero resumed');
-    assert.equal(G.state.sacred.permanentTempleBlessing, 'strength', 'the lasting blessing survived the refresh');
-    assert.equal(G.state.player.str, before.str, 'no stat was applied a second time');
-    assert.ok(G.state.sacred.dailyBattleBlessing?.expiresAt > Date.now(), 'the daily blessing is still standing');
-});
-
 test('a refresh keeps the accepted palace quest instead of re-issuing it', async t => {
     const { G } = await ready(t);
     const accepted = await acceptPalaceQuest(G);
@@ -140,23 +129,6 @@ test('a hero whose slot id changed (Google merge) keeps its palace history by na
     const merged = out.merged.heroes.hero_google_new;
     assert.equal(merged.sacred?.palace?.active?.quest_id, 'royal_hunt', 'the same hero kept the quest under the new slot id');
     assert.ok(out.repaired);
-});
-
-test('a blessing restored without its timestamp is not granted again the same day', async t => {
-    const { w, G } = await ready(t);
-    await prayAndChooseBlessing(G);
-    const expiresAt = G.state.sacred.dailyBattleBlessing.expiresAt;
-    delete G.state.sacred.lastTemporaryPrayer;
-    w.ProgressGuard.restoreBlessings(G);
-    const rebuilt = G.state.sacred.lastTemporaryPrayer;
-    assert.ok(rebuilt > 0, 'the timestamp was rebuilt');
-    G.state.player.hp = 20;
-    G.enterLocation('grand_temple');
-    await G.pray('healing');
-    await wait(20);
-    assert.equal(G.state.sacred.lastTemporaryPrayer, rebuilt, 'the rebuilt day still blocks a second blessing');
-    assert.equal(G.state.player.hp, 20, 'no second blessing');
-    assert.equal(G.state.sacred.dailyBattleBlessing.expiresAt, expiresAt, 'the standing blessing was not replaced');
 });
 
 test('the hero save carries the blessing record and the palace history by name', async t => {

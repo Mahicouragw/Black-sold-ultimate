@@ -19,7 +19,7 @@
     const N = window.Narration;
     if (!N) return;
 
-    const THRESHOLD = 0.15, TURNS = 5, HEAL_CHANCE = 0.3, BATTLE_SHARE = 0.2;
+    const THRESHOLD = 0.30, TURNS = 5, HEAL_CHANCE = 0.3, BATTLE_SHARE = 0.2;
     const ANGELS = [
         { id: 'light', attack: 15, heal: 20 },
         { id: 'grace', attack: 10, heal: 30 },
